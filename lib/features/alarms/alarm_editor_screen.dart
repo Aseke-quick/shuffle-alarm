@@ -12,6 +12,7 @@ import 'package:shuffle_alarm/design/components/day_keys.dart';
 import 'package:shuffle_alarm/design/components/glass_card.dart';
 import 'package:shuffle_alarm/design/components/layout.dart';
 import 'package:shuffle_alarm/design/components/section_label.dart';
+import 'package:shuffle_alarm/design/components/setting_switch_row.dart';
 import 'package:shuffle_alarm/design/components/status_view.dart';
 import 'package:shuffle_alarm/design/components/time_wheels.dart';
 import 'package:shuffle_alarm/design/components/wide_button.dart';
@@ -99,6 +100,7 @@ class _AlarmFormState extends ConsumerState<_AlarmForm> {
   late final Set<int> _days;
   late final Set<String> _genres;
   late final TextEditingController _label;
+  late bool _holdToStop;
 
   /// Whether a save or a delete is under way.
   var _busy = false;
@@ -120,6 +122,7 @@ class _AlarmFormState extends ConsumerState<_AlarmForm> {
     _days = {..._original.repeatDays};
     _genres = {..._original.genres};
     _label = TextEditingController(text: _original.label);
+    _holdToStop = _original.holdToStop;
   }
 
   @override
@@ -134,6 +137,7 @@ class _AlarmFormState extends ConsumerState<_AlarmForm> {
     repeatDays: _days,
     label: _label.text.trim(),
     genres: _genres,
+    holdToStop: _holdToStop,
     enabled: true,
   );
 
@@ -248,6 +252,14 @@ class _AlarmFormState extends ConsumerState<_AlarmForm> {
             chosen ? _genres.add(genre) : _genres.remove(genre);
           }),
         ),
+      ),
+      SectionLabel(tr.ringingSection),
+      SettingSwitchRow(
+        title: tr.holdToStop,
+        description: tr.holdToStopDescription,
+        status: _holdToStop ? tr.on : tr.off,
+        value: _holdToStop,
+        onChanged: (on) => setState(() => _holdToStop = on),
       ),
       const SizedBox(height: Space.s24),
     ];

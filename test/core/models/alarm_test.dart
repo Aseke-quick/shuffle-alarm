@@ -136,6 +136,15 @@ void main() {
       'rotation',
     ]);
   });
+
+  test('holdToStop (task 2.10) is off by default and part of ==', () {
+    final alarm = Alarm(id: 'a', time: ClockTime(hour: 7, minute: 0));
+    expect(alarm.holdToStop, isFalse);
+    final hard = alarm.copyWith(holdToStop: true);
+    expect(hard.holdToStop, isTrue);
+    expect(hard, isNot(alarm));
+    expect(hard.copyWith(label: 'x').holdToStop, isTrue);
+  });
 }
 
 /// An alarm with a value in every field, so a test can change any one of

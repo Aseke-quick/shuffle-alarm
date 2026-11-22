@@ -13,6 +13,7 @@ import 'package:shuffle_alarm/data/providers.dart';
 import 'package:shuffle_alarm/data/sound_repository.dart';
 import 'package:shuffle_alarm/design/components/alarm_track_row.dart';
 import 'package:shuffle_alarm/design/components/nav_bar.dart';
+import 'package:shuffle_alarm/design/components/setting_switch_row.dart';
 import 'package:shuffle_alarm/design/components/time_wheels.dart';
 import 'package:shuffle_alarm/features/alarms/alarm_editor_screen.dart';
 import 'package:shuffle_alarm/router.dart';
@@ -121,6 +122,23 @@ void main() {
   });
 
   group('An alarm', () {
+    testWidgets('"Hard to stop" is a switch that Save keeps', (tester) async {
+      await alarms.save(Alarm(id: 'work', time: ClockTime(hour: 7, minute: 0)));
+      await openAlarms(tester, db: db, now: wednesdayEvening);
+
+      await tester.tap(_row('7:00 AM'));
+      await tester.pumpAndSettle();
+      final row = find.widgetWithText(SettingSwitchRow, 'Hard to stop');
+      await tester.ensureVisible(row);
+      expect(tester.widget<SettingSwitchRow>(row).value, isFalse);
+      await tester.tap(find.descendant(of: row, matching: find.byType(Switch)));
+      await tester.pump();
+      await tester.tap(find.text('Save alarm'));
+      await tester.pumpAndSettle();
+
+      expect((await alarms.byId('work'))!.holdToStop, isTrue);
+    });
+
     testWidgets('changes, and Save switches it on', (tester) async {
       await alarms.save(
         Alarm(

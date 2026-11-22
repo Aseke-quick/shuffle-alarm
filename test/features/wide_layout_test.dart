@@ -86,9 +86,9 @@ void main() {
 
       await tester.tap(find.text('New alarm'));
       await tester.pumpAndSettle();
-      // The wheels on the left, Save in the column on the right.
+      // The wheels on the left, the form (Repeat first) on the right.
       final wheels = tester.getRect(find.byType(TimeWheels));
-      final save = tester.getRect(find.text('Save alarm'));
+      final save = tester.getRect(find.text('Repeat'));
       expect(wheels.right, lessThan(save.left));
       await tester.pageBack();
       await tester.pumpAndSettle();

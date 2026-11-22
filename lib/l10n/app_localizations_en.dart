@@ -847,4 +847,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get stopMovesDescription =>
       'At each ring the Stop button is in a different place, so a half-asleep tap does not find it by habit.';
+
+  @override
+  String get holdToStop => 'Hard to stop';
+
+  @override
+  String get holdToStopDescription =>
+      'Stop must be held for 3 seconds. Snooze stays a tap.';
+
+  @override
+  String get holdToStopHint => 'Hold for 3 seconds';
 }

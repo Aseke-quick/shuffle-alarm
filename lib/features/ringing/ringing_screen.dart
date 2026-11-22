@@ -7,6 +7,7 @@ import 'package:shuffle_alarm/core/ring_sequence.dart';
 import 'package:shuffle_alarm/core/snooze.dart';
 import 'package:shuffle_alarm/core/stop_place.dart';
 import 'package:shuffle_alarm/design/components/glass_card.dart';
+import 'package:shuffle_alarm/design/components/hold_button.dart';
 import 'package:shuffle_alarm/design/components/layout.dart';
 import 'package:shuffle_alarm/design/components/mix_bars.dart';
 import 'package:shuffle_alarm/design/components/time_text.dart';
@@ -127,13 +128,22 @@ class _RingingScreenState extends ConsumerState<RingingScreen> {
                           ? null
                           : () => unawaited(_thenLeave(controller.snooze)),
                     );
-              final stop = WideButton(
-                label: over ? tr.close : tr.stop,
-                tall: true,
-                onPressed: ringing == null
-                    ? null
-                    : () => unawaited(_thenLeave(controller.stop)),
-              );
+              final hold = shown?.due.alarm.holdToStop ?? false;
+              final stop = hold && !over
+                  ? HoldButton(
+                      label: tr.stop,
+                      hint: tr.holdToStopHint,
+                      onHeld: ringing == null
+                          ? null
+                          : () => unawaited(_thenLeave(controller.stop)),
+                    )
+                  : WideButton(
+                      label: over ? tr.close : tr.stop,
+                      tall: true,
+                      onPressed: ringing == null
+                          ? null
+                          : () => unawaited(_thenLeave(controller.stop)),
+                    );
               final above = moves && _stopPlace.aboveSnooze;
               return Column(
                 mainAxisSize: MainAxisSize.min,

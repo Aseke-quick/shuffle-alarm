@@ -23,6 +23,7 @@ class Alarm {
     this.enabled = true,
     Set<String> genres = const {},
     this.gentleStart = true,
+    this.holdToStop = false,
     this.experimentGroup,
   }) : repeatDays = Set.unmodifiable(repeatDays),
        genres = Set.unmodifiable(genres) {
@@ -60,6 +61,10 @@ class Alarm {
   /// Whether it starts with a gentle sound and gets stronger (task 1.4).
   final bool gentleStart;
 
+  /// Whether Stop must be held for 3 s to end a ring (task 2.10), so a
+  /// half-asleep tap does not end it.
+  final bool holdToStop;
+
   /// The experiment condition it follows, or null outside experiment mode.
   final ExperimentGroup? experimentGroup;
 
@@ -74,6 +79,7 @@ class Alarm {
     bool? enabled,
     Set<String>? genres,
     bool? gentleStart,
+    bool? holdToStop,
   }) => Alarm(
     id: id,
     time: time ?? this.time,
@@ -82,6 +88,7 @@ class Alarm {
     enabled: enabled ?? this.enabled,
     genres: genres ?? this.genres,
     gentleStart: gentleStart ?? this.gentleStart,
+    holdToStop: holdToStop ?? this.holdToStop,
     experimentGroup: experimentGroup,
   );
 
@@ -95,6 +102,7 @@ class Alarm {
       other.enabled == enabled &&
       _sameSet(other.genres, genres) &&
       other.gentleStart == gentleStart &&
+      other.holdToStop == holdToStop &&
       other.experimentGroup == experimentGroup;
 
   @override
@@ -106,6 +114,7 @@ class Alarm {
     enabled,
     Object.hashAllUnordered(genres),
     gentleStart,
+    holdToStop,
     experimentGroup,
   );
 
@@ -113,7 +122,7 @@ class Alarm {
   String toString() =>
       'Alarm(id: $id, time: $time, repeatDays: $repeatDays, label: $label, '
       'enabled: $enabled, genres: $genres, gentleStart: $gentleStart, '
-      'experimentGroup: $experimentGroup)';
+      'holdToStop: $holdToStop, experimentGroup: $experimentGroup)';
 }
 
 bool _sameSet<T>(Set<T> a, Set<T> b) =>

@@ -78,7 +78,7 @@ Goal: a working alarm in the browser to try the idea with real people.
 - [x] 2.7 Voice messages: record up to 30 s, give it a name ("Mom", "Best friend"), use it in the rotation.
 - [x] 2.8 Analytics tab (was Insights; the user's choice, 2026-11-14): a calendar with a mark on each day an alarm rang, and the mornings, time to Stop, snoozes and sounds played of a day, week, month or year.
 - [x] 2.9 Three languages (the user's idea, 2026-11-14): every text of the app in English, Russian and Kazakh, in `lib/l10n/app_*.arb` (English is the template); a Language setting, which follows the device by default; dates, times and the texts of Flutter's own widgets in that language too. Sound titles stay as the library names them.
-- [ ] 2.10 A Stop that is hard to hit half asleep (the user's idea, 2026-11-14), two settings, both off by default: "Stop moves": the Stop button is in a different place of the ringing page at each ring, one of a few fixed places, never over the clock, and stays a full touch target; and, per alarm, "Hard to stop": Stop must be held for 3 s. The user first asked for a morning mode with no Stop at all, only Snooze; recommended against, as an alarm must always have a way to end. Ask the user which of the two before building the second. Keyboard and screen-reader use, and the alarm test checklist, must hold. **Half done 2026-11-23: "Stop moves" built (Settings > Ringing, six fixed places); per-alarm "Hard to stop" still open, so this stays unticked.**
+- [x] 2.10 A Stop that is hard to hit half asleep (the user's idea, 2026-11-14), two settings, both off by default: "Stop moves": the Stop button is in a different place of the ringing page at each ring, one of a few fixed places, never over the clock, and stays a full touch target; and, per alarm, "Hard to stop": Stop must be held for 3 s. The user first asked for a morning mode with no Stop at all, only Snooze; recommended against, as an alarm must always have a way to end. Ask the user which of the two before building the second. Keyboard and screen-reader use, and the alarm test checklist, must hold.
 
 Done when: in Chrome, an alarm set 1 minute ahead rings after "Arm alarms" with rotating sounds of max 30 s each (on time when the tab is visible, at most about 1 minute late in a background tab); Stop and Snooze are logged; the live site behaves the same.
 
@@ -172,6 +172,7 @@ Done when: testers can install the app on every platform.
 - 2026-11-15 · Published: redesign 2, Analytics and the three languages are live. The repo is public by the owner's choice, and the site moved to https://aseke-quick.github.io/shuffle-alarm/.
 - 2026-11-23 · 2.6 · Library tab: "Add a song" (mp3, m4a, wav) with a start slider, a 30-s preview and a name; the file is kept in a new `UserAudios` table (schema 4) on the device; the web player decodes it from there; real-browser import not run yet (tests only).
 - 2026-11-23 · 2.7 · Voice messages: record up to 30 s in Library (PCM stream as WAV via `record`), name it, it joins every ring.
+- 2026-11-23 · 2.10 · "Stop moves" (global, six fixed places) and per-alarm "Hard to stop" (hold Stop 3 s, schema v5 table `alarm_options`), both off by default.
 
 ## References
 - Unfamiliar voices in sleep: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8896625/

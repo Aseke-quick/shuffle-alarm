@@ -857,4 +857,14 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get stopMovesDescription =>
       'При каждом звонке «Стоп» стоит в другом месте, чтобы спросонья нельзя было нажать её по привычке.';
+
+  @override
+  String get holdToStop => 'Трудно выключить';
+
+  @override
+  String get holdToStopDescription =>
+      '«Стоп» нужно удерживать 3 секунды. «Отложить» остаётся обычным нажатием.';
+
+  @override
+  String get holdToStopHint => 'Удерживайте 3 секунды';
 }

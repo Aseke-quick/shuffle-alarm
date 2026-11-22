@@ -23,6 +23,29 @@ void main() {
   tearDown(() => db.close());
 
   group('AlarmRepository', () {
+    test(
+      'keeps "Hard to stop" (task 2.10), by id too, and drops it on delete',
+      () async {
+        final hard = Alarm(
+          id: 'hard',
+          time: ClockTime(hour: 6, minute: 0),
+          holdToStop: true,
+        );
+        await alarms.save(hard);
+        await alarms.save(
+          Alarm(id: 'easy', time: ClockTime(hour: 7, minute: 0)),
+        );
+        expect((await alarms.byId('hard'))!.holdToStop, isTrue);
+        expect((await alarms.byId('easy'))!.holdToStop, isFalse);
+        expect((await alarms.all()).map((a) => a.holdToStop), [true, false]);
+        expect((await alarms.watchAll().first).first, hard);
+        await alarms.save(hard.copyWith(holdToStop: false));
+        expect((await alarms.byId('hard'))!.holdToStop, isFalse);
+        await alarms.delete('hard');
+        expect(await db.select(db.alarmOptions).get(), hasLength(1));
+      },
+    );
+
     test('saves an alarm and reads back the same alarm', () async {
       final alarm = Alarm(
         id: 'gym',

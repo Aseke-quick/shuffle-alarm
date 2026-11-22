@@ -11,39 +11,58 @@ class AlarmRepository {
   final AppDatabase _db;
 
   /// Every alarm, by time of day.
-  Future<List<Alarm>> all() => _byTimeOfDay().get();
+  Future<List<Alarm>> all() async => _join(await _byTimeOfDay().get());
 
   /// Every alarm, by time of day: now, and again after each change.
-  Stream<List<Alarm>> watchAll() => _byTimeOfDay().watch();
+  Stream<List<Alarm>> watchAll() => _byTimeOfDay().watch().map(_join);
 
   /// The alarm with [id], or null if there is none.
   Future<Alarm?> byId(String id) async {
-    final row = await (_db.select(
-      _db.alarms,
-    )..where((alarm) => alarm.id.equals(id))).getSingleOrNull();
-    return row == null ? null : _fromRow(row);
+    final rows = await (_byTimeOfDay()..where(_db.alarms.id.equals(id))).get();
+    return rows.isEmpty ? null : _join(rows).first;
   }
 
   /// Saves [alarm]: a new alarm, or new values for the alarm with its id.
-  Future<void> save(Alarm alarm) async {
+  Future<void> save(Alarm alarm) => _db.transaction(() async {
     await _db.into(_db.alarms).insertOnConflictUpdate(_toRow(alarm));
-  }
+    await _db
+        .into(_db.alarmOptions)
+        .insertOnConflictUpdate(
+          AlarmOptionsCompanion.insert(
+            alarmId: alarm.id,
+            holdToStop: alarm.holdToStop,
+          ),
+        );
+  });
 
   /// Deletes the alarm with [id], if there is one. Its ring history stays.
   Future<void> delete(String id) async {
     await (_db.delete(_db.alarms)..where((alarm) => alarm.id.equals(id))).go();
   }
 
-  Selectable<Alarm> _byTimeOfDay() =>
+  JoinedSelectStatement<HasResultSet, dynamic> _byTimeOfDay() =>
       (_db.select(_db.alarms)..orderBy([
             (alarm) => OrderingTerm(expression: alarm.hour),
             (alarm) => OrderingTerm(expression: alarm.minute),
             (alarm) => OrderingTerm(expression: alarm.id),
           ]))
-          .map(_fromRow);
+          .join([
+            leftOuterJoin(
+              _db.alarmOptions,
+              _db.alarmOptions.alarmId.equalsExp(_db.alarms.id),
+            ),
+          ]);
+
+  List<Alarm> _join(List<TypedResult> rows) => [
+    for (final row in rows)
+      _fromRow(
+        row.readTable(_db.alarms),
+        row.readTableOrNull(_db.alarmOptions),
+      ),
+  ];
 }
 
-Alarm _fromRow(AlarmRow row) => Alarm(
+Alarm _fromRow(AlarmRow row, AlarmOptionsRow? options) => Alarm(
   id: row.id,
   time: ClockTime(hour: row.hour, minute: row.minute),
   repeatDays: row.repeatDays,
@@ -51,6 +70,7 @@ Alarm _fromRow(AlarmRow row) => Alarm(
   enabled: row.enabled,
   genres: row.genres,
   gentleStart: row.gentleStart,
+  holdToStop: options?.holdToStop ?? false,
   experimentGroup: row.experimentGroup,
 );
 

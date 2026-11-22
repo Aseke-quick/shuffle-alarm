@@ -2900,6 +2900,235 @@ class UserAudiosCompanion extends UpdateCompanion<UserAudioRow> {
   }
 }
 
+class $AlarmOptionsTable extends AlarmOptions
+    with TableInfo<$AlarmOptionsTable, AlarmOptionsRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AlarmOptionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _alarmIdMeta = const VerificationMeta(
+    'alarmId',
+  );
+  @override
+  late final GeneratedColumn<String> alarmId = GeneratedColumn<String>(
+    'alarm_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES alarms (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _holdToStopMeta = const VerificationMeta(
+    'holdToStop',
+  );
+  @override
+  late final GeneratedColumn<bool> holdToStop = GeneratedColumn<bool>(
+    'hold_to_stop',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("hold_to_stop" IN (0, 1))',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [alarmId, holdToStop];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'alarm_options';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AlarmOptionsRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('alarm_id')) {
+      context.handle(
+        _alarmIdMeta,
+        alarmId.isAcceptableOrUnknown(data['alarm_id']!, _alarmIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_alarmIdMeta);
+    }
+    if (data.containsKey('hold_to_stop')) {
+      context.handle(
+        _holdToStopMeta,
+        holdToStop.isAcceptableOrUnknown(
+          data['hold_to_stop']!,
+          _holdToStopMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_holdToStopMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {alarmId};
+  @override
+  AlarmOptionsRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AlarmOptionsRow(
+      alarmId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}alarm_id'],
+      )!,
+      holdToStop: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}hold_to_stop'],
+      )!,
+    );
+  }
+
+  @override
+  $AlarmOptionsTable createAlias(String alias) {
+    return $AlarmOptionsTable(attachedDatabase, alias);
+  }
+}
+
+class AlarmOptionsRow extends DataClass implements Insertable<AlarmOptionsRow> {
+  final String alarmId;
+  final bool holdToStop;
+  const AlarmOptionsRow({required this.alarmId, required this.holdToStop});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['alarm_id'] = Variable<String>(alarmId);
+    map['hold_to_stop'] = Variable<bool>(holdToStop);
+    return map;
+  }
+
+  AlarmOptionsCompanion toCompanion(bool nullToAbsent) {
+    return AlarmOptionsCompanion(
+      alarmId: Value(alarmId),
+      holdToStop: Value(holdToStop),
+    );
+  }
+
+  factory AlarmOptionsRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AlarmOptionsRow(
+      alarmId: serializer.fromJson<String>(json['alarmId']),
+      holdToStop: serializer.fromJson<bool>(json['holdToStop']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'alarmId': serializer.toJson<String>(alarmId),
+      'holdToStop': serializer.toJson<bool>(holdToStop),
+    };
+  }
+
+  AlarmOptionsRow copyWith({String? alarmId, bool? holdToStop}) =>
+      AlarmOptionsRow(
+        alarmId: alarmId ?? this.alarmId,
+        holdToStop: holdToStop ?? this.holdToStop,
+      );
+  AlarmOptionsRow copyWithCompanion(AlarmOptionsCompanion data) {
+    return AlarmOptionsRow(
+      alarmId: data.alarmId.present ? data.alarmId.value : this.alarmId,
+      holdToStop: data.holdToStop.present
+          ? data.holdToStop.value
+          : this.holdToStop,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AlarmOptionsRow(')
+          ..write('alarmId: $alarmId, ')
+          ..write('holdToStop: $holdToStop')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(alarmId, holdToStop);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AlarmOptionsRow &&
+          other.alarmId == this.alarmId &&
+          other.holdToStop == this.holdToStop);
+}
+
+class AlarmOptionsCompanion extends UpdateCompanion<AlarmOptionsRow> {
+  final Value<String> alarmId;
+  final Value<bool> holdToStop;
+  final Value<int> rowid;
+  const AlarmOptionsCompanion({
+    this.alarmId = const Value.absent(),
+    this.holdToStop = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AlarmOptionsCompanion.insert({
+    required String alarmId,
+    required bool holdToStop,
+    this.rowid = const Value.absent(),
+  }) : alarmId = Value(alarmId),
+       holdToStop = Value(holdToStop);
+  static Insertable<AlarmOptionsRow> custom({
+    Expression<String>? alarmId,
+    Expression<bool>? holdToStop,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (alarmId != null) 'alarm_id': alarmId,
+      if (holdToStop != null) 'hold_to_stop': holdToStop,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AlarmOptionsCompanion copyWith({
+    Value<String>? alarmId,
+    Value<bool>? holdToStop,
+    Value<int>? rowid,
+  }) {
+    return AlarmOptionsCompanion(
+      alarmId: alarmId ?? this.alarmId,
+      holdToStop: holdToStop ?? this.holdToStop,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (alarmId.present) {
+      map['alarm_id'] = Variable<String>(alarmId.value);
+    }
+    if (holdToStop.present) {
+      map['hold_to_stop'] = Variable<bool>(holdToStop.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AlarmOptionsCompanion(')
+          ..write('alarmId: $alarmId, ')
+          ..write('holdToStop: $holdToStop, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   late final $AlarmsTable alarms = $AlarmsTable(this);
@@ -2910,6 +3139,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $RingPlansTable ringPlans = $RingPlansTable(this);
   late final $MorningAnswersTable morningAnswers = $MorningAnswersTable(this);
   late final $UserAudiosTable userAudios = $UserAudiosTable(this);
+  late final $AlarmOptionsTable alarmOptions = $AlarmOptionsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2923,6 +3153,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     ringPlans,
     morningAnswers,
     userAudios,
+    alarmOptions,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -2960,6 +3191,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('user_audios', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'alarms',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('alarm_options', kind: UpdateKind.delete)],
     ),
   ]);
 }

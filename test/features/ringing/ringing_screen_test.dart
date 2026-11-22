@@ -126,6 +126,27 @@ void main() {
       expect(snooze.width, lessThan(stop.width));
     });
 
+    testWidgets('Hard to stop: Stop needs a 3-s hold', (tester) async {
+      final alarm = _alarm().copyWith(holdToStop: true);
+      await open(tester, alarm);
+      await ring(tester, alarm);
+
+      await tester.tap(find.text('Stop'));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(RingingScreen), findsOneWidget);
+      expect(find.text('Hold for 3 seconds'), findsOneWidget);
+      expect(find.text('Snooze 5 min'), findsOneWidget);
+
+      final hold = await tester.startGesture(
+        tester.getCenter(find.text('Stop')),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 3100));
+      await hold.up();
+      await tester.pumpAndSettle();
+      expect(find.byType(RingingScreen), findsNothing);
+    });
+
     testWidgets('Stop moves: a narrower Stop that still stops', (tester) async {
       movesOn = true;
       final alarm = _alarm();

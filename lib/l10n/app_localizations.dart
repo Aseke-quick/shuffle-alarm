@@ -1461,6 +1461,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'At each ring the Stop button is in a different place, so a half-asleep tap does not find it by habit.'**
   String get stopMovesDescription;
+
+  /// No description provided for @holdToStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard to stop'**
+  String get holdToStop;
+
+  /// No description provided for @holdToStopDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop must be held for 3 seconds. Snooze stays a tap.'**
+  String get holdToStopDescription;
+
+  /// No description provided for @holdToStopHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold for 3 seconds'**
+  String get holdToStopHint;
 }
 
 class _AppLocalizationsDelegate

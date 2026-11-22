@@ -827,4 +827,14 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get stopMovesDescription =>
       'Әр қоңырауда «Тоқтату» басқа жерде тұрады, ұйқылы-ояу күйде әдетпен баса алмайсыз.';
+
+  @override
+  String get holdToStop => 'Өшіру қиын';
+
+  @override
+  String get holdToStopDescription =>
+      '«Тоқтату» түймесін 3 секунд ұстап тұру керек. «Кейінге қалдыру» әдеттегідей басылады.';
+
+  @override
+  String get holdToStopHint => '3 секунд ұстап тұрыңыз';
 }

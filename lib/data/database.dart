@@ -34,6 +34,7 @@ const webWorkerFile = 'drift_worker.js';
     RingPlans,
     MorningAnswers,
     UserAudios,
+    AlarmOptions,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -63,7 +64,7 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -79,6 +80,9 @@ class AppDatabase extends _$AppDatabase {
       // Version 4 (task 2.6): the audio of the songs the user imported, a
       // table of its own for the same reason.
       if (from < 4) await migrator.createTable(userAudios);
+      // Version 5 (task 2.10): the options of an alarm that came later, a
+      // table of its own for the same reason.
+      if (from < 5) await migrator.createTable(alarmOptions);
     },
     beforeOpen: (details) async {
       // SQLite checks foreign keys only on a connection that asks for it.
@@ -106,6 +110,18 @@ class Alarms extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {id};
+}
+
+/// The options of an alarm that came after version 1, one row per alarm that
+/// has any: no row means every option is at its default.
+@DataClassName('AlarmOptionsRow')
+class AlarmOptions extends Table {
+  TextColumn get alarmId =>
+      text().references(Alarms, #id, onDelete: KeyAction.cascade)();
+  BoolColumn get holdToStop => boolean()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {alarmId};
 }
 
 /// Every `Sound`, with where its audio is (`StoredSound`).
