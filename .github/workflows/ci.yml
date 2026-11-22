@@ -56,6 +56,11 @@ jobs:
       - name: Test
         run: flutter test
 
+      # Every bundled clip has a manifest entry, an allowed license and at
+      # most 29 s (CLAUDE.md, task 3.5).
+      - name: Check the audio licenses
+        run: dart run tool/check_licenses.dart
+
       # The tests of the clock changes of daylight saving time run only in a
       # time zone that has them, and CI runs in UTC (docs/DECISIONS.md, 2.2
       # and 2.2a).

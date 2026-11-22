@@ -87,8 +87,8 @@ Goal: a real genre library that is 100% legal.
 - [x] 3.1 Genres v1: Pop, Rock, Hip-Hop, Electronic, Lo-fi, Classical, Jazz, Acoustic, plus Nature sounds.
 - [x] 3.2 `docs/MUSIC_SOURCING.md`: allowed licenses, candidate sources (Freesound with the CC0 filter; Free Music Archive and Incompetech after checking each track's license; Pixabay Music only after reading its Content License) and how to keep proof (license URL + date saved). You choose and download tracks; Claude Code processes them.
 - [x] 3.3 `tool/prepare_audio.sh` (ffmpeg): cut to max 29 s, 0.5 s fade in/out, normalize all clips to the same loudness (e.g. −14 LUFS), export `.mp3` (Android, desktop, web) and `.caf` (iOS, in a format iOS alarm sounds accept).
-- [ ] 3.4 `manifest.json` fields: id, title, artist, genre, intensity (1–3), file, durationSec, license, sourceUrl, attribution.
-- [ ] 3.5 `tool/check_licenses.dart`: fails if any audio file has no manifest entry, a disallowed license, or is longer than 29 s. Runs in CI.
+- [x] 3.4 `manifest.json` fields: id, title, artist, genre, intensity (1–3), file, durationSec, license, sourceUrl, attribution.
+- [x] 3.5 `tool/check_licenses.dart`: fails if any audio file has no manifest entry, a disallowed license, or is longer than 29 s. Runs in CI.
 - [ ] 3.6 Credits screen with all attributions (required for CC BY).
 - [ ] 3.7 Library screen: browse by genre, preview, choose genres per alarm.
 
@@ -176,6 +176,8 @@ Done when: testers can install the app on every platform.
 - 2026-11-23 · 3.1 · Genres v1 fixed in `lib/core/genres.dart` (nine ids, library order) with names in en/ru/kk; the clips themselves come with 3.2 to 3.4.
 - 2026-11-23 · 3.2 · `docs/MUSIC_SOURCING.md`: allowed licenses, sources, proof files in `docs/music_proof/`, the path from a download to a clip.
 - 2026-11-23 · 3.3 · `tool/prepare_audio.sh [-s START] INPUT OUT_DIR ID`: 29-s cut, 0.5 s fades, two-pass loudnorm to -14 LUFS, writes `.mp3` and `.caf`; tried on a 40-s input (-14.0 LUFS caf, 29.0 s).
+- 2026-11-23 · 3.4 · Manifest fields (id, title, artist, genre, intensity, file, durationSec, license, sourceUrl, attribution) already stood since 2.3 and `LibraryEntry` checks each; nothing to change.
+- 2026-11-23 · 3.5 · `tool/check_licenses.dart`: fails on a file without an entry, a missing file, a disallowed license, a clip over 29 s or a licensed track without `docs/music_proof/<id>.md`; runs in CI.
 
 ## References
 - Unfamiliar voices in sleep: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8896625/
