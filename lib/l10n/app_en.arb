@@ -597,5 +597,14 @@
   "stopMovesDescription": "At each ring the Stop button is in a different place, so a half-asleep tap does not find it by habit.",
   "holdToStop": "Hard to stop",
   "holdToStopDescription": "Stop must be held for 3 seconds. Snooze stays a tap.",
-  "holdToStopHint": "Hold for 3 seconds"
+  "holdToStopHint": "Hold for 3 seconds",
+  "genrePop": "Pop",
+  "genreRock": "Rock",
+  "genreHipHop": "Hip-hop",
+  "genreElectronic": "Electronic",
+  "genreLoFi": "Lo-fi",
+  "genreClassical": "Classical",
+  "genreJazz": "Jazz",
+  "genreAcoustic": "Acoustic",
+  "genreNature": "Nature sounds"
 }

@@ -1479,6 +1479,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hold for 3 seconds'**
   String get holdToStopHint;
+
+  /// No description provided for @genrePop.
+  ///
+  /// In en, this message translates to:
+  /// **'Pop'**
+  String get genrePop;
+
+  /// No description provided for @genreRock.
+  ///
+  /// In en, this message translates to:
+  /// **'Rock'**
+  String get genreRock;
+
+  /// No description provided for @genreHipHop.
+  ///
+  /// In en, this message translates to:
+  /// **'Hip-hop'**
+  String get genreHipHop;
+
+  /// No description provided for @genreElectronic.
+  ///
+  /// In en, this message translates to:
+  /// **'Electronic'**
+  String get genreElectronic;
+
+  /// No description provided for @genreLoFi.
+  ///
+  /// In en, this message translates to:
+  /// **'Lo-fi'**
+  String get genreLoFi;
+
+  /// No description provided for @genreClassical.
+  ///
+  /// In en, this message translates to:
+  /// **'Classical'**
+  String get genreClassical;
+
+  /// No description provided for @genreJazz.
+  ///
+  /// In en, this message translates to:
+  /// **'Jazz'**
+  String get genreJazz;
+
+  /// No description provided for @genreAcoustic.
+  ///
+  /// In en, this message translates to:
+  /// **'Acoustic'**
+  String get genreAcoustic;
+
+  /// No description provided for @genreNature.
+  ///
+  /// In en, this message translates to:
+  /// **'Nature sounds'**
+  String get genreNature;
 }
 
 class _AppLocalizationsDelegate

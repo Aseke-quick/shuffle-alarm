@@ -141,10 +141,22 @@ String fullDayName(int weekday) => [
   tr.daySunday,
 ][weekday - DateTime.monday];
 
-/// A genre as the user reads it: its name in the library with a capital
-/// first letter, such as "Pop" for `pop` and "Hip-hop" for `hip-hop`.
-String genreName(String genre) =>
-    genre.isEmpty ? genre : genre[0].toUpperCase() + genre.substring(1);
+/// A genre as the user reads it, in the app's language: "Pop" for `pop`,
+/// "Hip-hop" for `hip-hop`. A genre the app does not know gets a capital
+/// first letter.
+String genreName(String genre) => switch (genre) {
+  'pop' => tr.genrePop,
+  'rock' => tr.genreRock,
+  'hip-hop' => tr.genreHipHop,
+  'electronic' => tr.genreElectronic,
+  'lo-fi' => tr.genreLoFi,
+  'classical' => tr.genreClassical,
+  'jazz' => tr.genreJazz,
+  'acoustic' => tr.genreAcoustic,
+  'nature' => tr.genreNature,
+  '' => genre,
+  _ => genre[0].toUpperCase() + genre.substring(1),
+};
 
 /// How many sounds these are: "9 sounds", or "1 sound".
 String soundCount(int count) => tr.soundCount(count);

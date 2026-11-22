@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:shuffle_alarm/core/genres.dart';
 import 'package:shuffle_alarm/core/models/alarm.dart';
 import 'package:shuffle_alarm/core/models/sound.dart';
 import 'package:shuffle_alarm/data/alarm_repository.dart';
@@ -81,10 +82,10 @@ final genresProvider = StreamProvider<List<String>>(
       .watch(soundRepositoryProvider)
       .watchAll()
       .map(
-        (sounds) => {
+        (sounds) => sortGenres({
           for (final stored in sounds)
             if (stored.sound.source == SoundSource.builtin) stored.sound.genre,
-        }.toList()..sort(),
+        }),
       ),
 );
 

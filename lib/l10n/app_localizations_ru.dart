@@ -867,4 +867,31 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get holdToStopHint => 'Удерживайте 3 секунды';
+
+  @override
+  String get genrePop => 'Поп';
+
+  @override
+  String get genreRock => 'Рок';
+
+  @override
+  String get genreHipHop => 'Хип-хоп';
+
+  @override
+  String get genreElectronic => 'Электроника';
+
+  @override
+  String get genreLoFi => 'Лоу-фай';
+
+  @override
+  String get genreClassical => 'Классика';
+
+  @override
+  String get genreJazz => 'Джаз';
+
+  @override
+  String get genreAcoustic => 'Акустика';
+
+  @override
+  String get genreNature => 'Звуки природы';
 }

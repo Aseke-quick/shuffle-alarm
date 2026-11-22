@@ -857,4 +857,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get holdToStopHint => 'Hold for 3 seconds';
+
+  @override
+  String get genrePop => 'Pop';
+
+  @override
+  String get genreRock => 'Rock';
+
+  @override
+  String get genreHipHop => 'Hip-hop';
+
+  @override
+  String get genreElectronic => 'Electronic';
+
+  @override
+  String get genreLoFi => 'Lo-fi';
+
+  @override
+  String get genreClassical => 'Classical';
+
+  @override
+  String get genreJazz => 'Jazz';
+
+  @override
+  String get genreAcoustic => 'Acoustic';
+
+  @override
+  String get genreNature => 'Nature sounds';
 }

@@ -193,7 +193,7 @@ void main() {
       expect(plan.save, saved);
       expect(await SoundRepository(db).all(), unorderedEquals(saved));
       final genres = container.listen(genresProvider.future, (_, _) {});
-      expect(await genres.read(), ['acoustic', 'electronic', 'lo-fi']);
+      expect(await genres.read(), ['electronic', 'lo-fi', 'acoustic']);
       expect(logs, [startsWith('Saved the built-in library: ')]);
 
       // The next start finds the library saved, and says nothing.

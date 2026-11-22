@@ -44,7 +44,7 @@ void main() {
   });
 
   test(
-    'the genres are those of the built-in sounds, A to Z, once each',
+    'the genres are those of the built-in sounds, in library order, once each',
     () async {
       final sounds = SoundRepository(db);
       for (final (id, source, genre) in [
@@ -71,7 +71,7 @@ void main() {
 
       // Riverpod pauses a provider that nobody listens to.
       final genres = container.listen(genresProvider.future, (_, _) {});
-      expect(await genres.read(), ['jazz', 'pop']);
+      expect(await genres.read(), ['pop', 'jazz']);
     },
   );
 

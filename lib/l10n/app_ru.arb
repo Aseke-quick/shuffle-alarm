@@ -229,5 +229,14 @@
   "stopMovesDescription": "При каждом звонке «Стоп» стоит в другом месте, чтобы спросонья нельзя было нажать её по привычке.",
   "holdToStop": "Трудно выключить",
   "holdToStopDescription": "«Стоп» нужно удерживать 3 секунды. «Отложить» остаётся обычным нажатием.",
-  "holdToStopHint": "Удерживайте 3 секунды"
+  "holdToStopHint": "Удерживайте 3 секунды",
+  "genrePop": "Поп",
+  "genreRock": "Рок",
+  "genreHipHop": "Хип-хоп",
+  "genreElectronic": "Электроника",
+  "genreLoFi": "Лоу-фай",
+  "genreClassical": "Классика",
+  "genreJazz": "Джаз",
+  "genreAcoustic": "Акустика",
+  "genreNature": "Звуки природы"
 }

@@ -837,4 +837,31 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get holdToStopHint => '3 секунд ұстап тұрыңыз';
+
+  @override
+  String get genrePop => 'Поп';
+
+  @override
+  String get genreRock => 'Рок';
+
+  @override
+  String get genreHipHop => 'Хип-хоп';
+
+  @override
+  String get genreElectronic => 'Электронды';
+
+  @override
+  String get genreLoFi => 'Лоу-фай';
+
+  @override
+  String get genreClassical => 'Классикалық';
+
+  @override
+  String get genreJazz => 'Джаз';
+
+  @override
+  String get genreAcoustic => 'Акустикалық';
+
+  @override
+  String get genreNature => 'Табиғат дыбыстары';
 }
