@@ -916,4 +916,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get creditsError => 'Не удалось прочитать список авторов.';
+
+  @override
+  String get soundLibrary => 'Библиотека звуков';
 }

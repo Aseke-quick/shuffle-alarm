@@ -613,5 +613,6 @@
   "creditsMusic": "Music and sounds by others",
   "creditsOwn": "Made for Wakemix",
   "creditsEmpty": "No sounds to credit yet.",
-  "creditsError": "The credits could not be read."
+  "creditsError": "The credits could not be read.",
+  "soundLibrary": "Sound library"
 }

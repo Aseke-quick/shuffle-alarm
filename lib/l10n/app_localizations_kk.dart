@@ -886,4 +886,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get creditsError => 'Авторлар тізімін оқу мүмкін болмады.';
+
+  @override
+  String get soundLibrary => 'Дыбыстар кітапханасы';
 }

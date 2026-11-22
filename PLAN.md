@@ -90,7 +90,7 @@ Goal: a real genre library that is 100% legal.
 - [x] 3.4 `manifest.json` fields: id, title, artist, genre, intensity (1–3), file, durationSec, license, sourceUrl, attribution.
 - [x] 3.5 `tool/check_licenses.dart`: fails if any audio file has no manifest entry, a disallowed license, or is longer than 29 s. Runs in CI.
 - [x] 3.6 Credits screen with all attributions (required for CC BY).
-- [ ] 3.7 Library screen: browse by genre, preview, choose genres per alarm.
+- [x] 3.7 Library screen: browse by genre, preview, choose genres per alarm.
 
 Done when: every genre has at least 8 clips, the license check passes in CI, and every CC BY track appears in Credits.
 
@@ -179,6 +179,7 @@ Done when: testers can install the app on every platform.
 - 2026-11-23 · 3.4 · Manifest fields (id, title, artist, genre, intensity, file, durationSec, license, sourceUrl, attribution) already stood since 2.3 and `LibraryEntry` checks each; nothing to change.
 - 2026-11-23 · 3.5 · `tool/check_licenses.dart`: fails on a file without an entry, a missing file, a disallowed license, a clip over 29 s or a licensed track without `docs/music_proof/<id>.md`; runs in CI.
 - 2026-11-23 · 3.6 · Credits screen (`/credits`, from Settings > About): the attribution, license and source of every manifest entry, others' music first.
+- 2026-11-23 · 3.7 · Library tab: "Sound library" with a folder per genre (library order), clips gentle to strong, each with a preview; per-alarm genre choice already stood in the editor and now follows the same order.
 
 ## References
 - Unfamiliar voices in sleep: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8896625/

@@ -906,4 +906,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get creditsError => 'The credits could not be read.';
+
+  @override
+  String get soundLibrary => 'Sound library';
 }

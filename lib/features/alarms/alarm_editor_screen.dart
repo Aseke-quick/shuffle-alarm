@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:shuffle_alarm/core/bedtime.dart';
+import 'package:shuffle_alarm/core/genres.dart';
 import 'package:shuffle_alarm/core/models/alarm.dart';
 import 'package:shuffle_alarm/core/models/clock_time.dart';
 import 'package:shuffle_alarm/core/next_ring.dart';
@@ -372,7 +373,7 @@ class _GenreChoice extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final library = ref.watch(genresProvider).value ?? <String>[];
     // Also a chosen genre the library no longer has, so it can be taken off.
-    final genres = {...library, ...chosen}.toList()..sort();
+    final genres = sortGenres({...library, ...chosen});
     final hint = Theme.of(context).textTheme.bodySmall!
         .copyWith(color: WakemixColors.of(context).textMuted);
     if (genres.isEmpty) {

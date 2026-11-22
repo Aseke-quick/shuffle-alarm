@@ -1575,6 +1575,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The credits could not be read.'**
   String get creditsError;
+
+  /// No description provided for @soundLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound library'**
+  String get soundLibrary;
 }
 
 class _AppLocalizationsDelegate
