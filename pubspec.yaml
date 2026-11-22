@@ -39,6 +39,7 @@ dependencies:
   # the files together (test/data/web_files_test.dart checks them).
   drift: 2.35.3
   drift_flutter: ^0.3.1
+  file_picker: ^13.4.1
   flutter:
     sdk: flutter
   # The texts of Flutter's own widgets, dates and times in English, Russian

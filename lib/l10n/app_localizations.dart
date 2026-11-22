@@ -1275,6 +1275,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{mornings} missed.'**
   String chartMissed(String mornings);
+
+  /// No description provided for @mySongs.
+  ///
+  /// In en, this message translates to:
+  /// **'My songs'**
+  String get mySongs;
+
+  /// No description provided for @mySongsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a song from this device. Its 30-s part joins your wake-up mix.'**
+  String get mySongsEmpty;
+
+  /// No description provided for @addSong.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a song'**
+  String get addSong;
+
+  /// No description provided for @songFileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'mp3, m4a or wav. The file stays on this device and is never uploaded.'**
+  String get songFileHint;
+
+  /// No description provided for @chooseSongFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a file'**
+  String get chooseSongFile;
+
+  /// No description provided for @songName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get songName;
+
+  /// No description provided for @songStartsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Part starts at {time}'**
+  String songStartsAt(String time);
+
+  /// No description provided for @songPartLength.
+  ///
+  /// In en, this message translates to:
+  /// **'{length} s of it plays'**
+  String songPartLength(String length);
+
+  /// No description provided for @previewPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get previewPart;
+
+  /// No description provided for @saveSong.
+  ///
+  /// In en, this message translates to:
+  /// **'Save song'**
+  String get saveSong;
+
+  /// No description provided for @songCannotRead.
+  ///
+  /// In en, this message translates to:
+  /// **'This file cannot be read. Try an mp3, m4a or wav.'**
+  String get songCannotRead;
+
+  /// No description provided for @songSoundBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your browser blocks the sound. Tap Preview again.'**
+  String get songSoundBlocked;
+
+  /// No description provided for @songClip.
+  ///
+  /// In en, this message translates to:
+  /// **'{length} s from {time}'**
+  String songClip(String length, String time);
+
+  /// No description provided for @deleteSongLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {title}'**
+  String deleteSongLabel(String title);
+
+  /// No description provided for @songCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get songCancel;
 }
 
 class _AppLocalizationsDelegate

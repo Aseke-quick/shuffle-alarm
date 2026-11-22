@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:shuffle_alarm/core/due_rings.dart';
 import 'package:shuffle_alarm/core/models/alarm.dart';
@@ -68,6 +69,21 @@ class FakeSoundPlayer implements SoundPlayer {
 
   @override
   bool needsUnlock;
+
+  @override
+  void useUserAudio(UserAudioLoader? loader) {}
+
+  /// The length [addAudio] reports, or null for a file it cannot read.
+  Duration? audioLength = const Duration(minutes: 3);
+
+  /// The paths [addAudio] was given.
+  final addedAudio = <String>[];
+
+  @override
+  Future<Duration?> addAudio(String audioPath, Uint8List bytes) async {
+    addedAudio.add(audioPath);
+    return audioLength;
+  }
 
   /// Whether [unlock] works.
   bool unlocks;

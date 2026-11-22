@@ -16,6 +16,7 @@ import 'package:shuffle_alarm/data/ring_plan_repository.dart';
 import 'package:shuffle_alarm/data/ring_session_repository.dart';
 import 'package:shuffle_alarm/data/settings_repository.dart';
 import 'package:shuffle_alarm/data/sound_repository.dart';
+import 'package:shuffle_alarm/data/user_song_repository.dart';
 import 'package:shuffle_alarm/data/weight_repository.dart';
 
 /// The app's database: opened once, when the app first needs it, and closed
@@ -43,6 +44,10 @@ final soundRepositoryProvider = Provider<SoundRepository>(
 );
 
 /// Every sound in the database, by id: now, and again after each change.
+final userSongRepositoryProvider = Provider<UserSongRepository>(
+  (ref) => UserSongRepository(ref.watch(databaseProvider)),
+);
+
 final storedSoundsProvider = StreamProvider<List<StoredSound>>(
   (ref) => ref.watch(soundRepositoryProvider).watchAll(),
 );

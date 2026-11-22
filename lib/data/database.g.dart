@@ -2685,6 +2685,221 @@ class MorningAnswersCompanion extends UpdateCompanion<MorningAnswerRow> {
   }
 }
 
+class $UserAudiosTable extends UserAudios
+    with TableInfo<$UserAudiosTable, UserAudioRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UserAudiosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _soundIdMeta = const VerificationMeta(
+    'soundId',
+  );
+  @override
+  late final GeneratedColumn<String> soundId = GeneratedColumn<String>(
+    'sound_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES sounds (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _bytesMeta = const VerificationMeta('bytes');
+  @override
+  late final GeneratedColumn<Uint8List> bytes = GeneratedColumn<Uint8List>(
+    'bytes',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [soundId, bytes];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'user_audios';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<UserAudioRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('sound_id')) {
+      context.handle(
+        _soundIdMeta,
+        soundId.isAcceptableOrUnknown(data['sound_id']!, _soundIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_soundIdMeta);
+    }
+    if (data.containsKey('bytes')) {
+      context.handle(
+        _bytesMeta,
+        bytes.isAcceptableOrUnknown(data['bytes']!, _bytesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bytesMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {soundId};
+  @override
+  UserAudioRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UserAudioRow(
+      soundId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sound_id'],
+      )!,
+      bytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}bytes'],
+      )!,
+    );
+  }
+
+  @override
+  $UserAudiosTable createAlias(String alias) {
+    return $UserAudiosTable(attachedDatabase, alias);
+  }
+}
+
+class UserAudioRow extends DataClass implements Insertable<UserAudioRow> {
+  final String soundId;
+  final Uint8List bytes;
+  const UserAudioRow({required this.soundId, required this.bytes});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['sound_id'] = Variable<String>(soundId);
+    map['bytes'] = Variable<Uint8List>(bytes);
+    return map;
+  }
+
+  UserAudiosCompanion toCompanion(bool nullToAbsent) {
+    return UserAudiosCompanion(soundId: Value(soundId), bytes: Value(bytes));
+  }
+
+  factory UserAudioRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UserAudioRow(
+      soundId: serializer.fromJson<String>(json['soundId']),
+      bytes: serializer.fromJson<Uint8List>(json['bytes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'soundId': serializer.toJson<String>(soundId),
+      'bytes': serializer.toJson<Uint8List>(bytes),
+    };
+  }
+
+  UserAudioRow copyWith({String? soundId, Uint8List? bytes}) => UserAudioRow(
+    soundId: soundId ?? this.soundId,
+    bytes: bytes ?? this.bytes,
+  );
+  UserAudioRow copyWithCompanion(UserAudiosCompanion data) {
+    return UserAudioRow(
+      soundId: data.soundId.present ? data.soundId.value : this.soundId,
+      bytes: data.bytes.present ? data.bytes.value : this.bytes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserAudioRow(')
+          ..write('soundId: $soundId, ')
+          ..write('bytes: $bytes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(soundId, $driftBlobEquality.hash(bytes));
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UserAudioRow &&
+          other.soundId == this.soundId &&
+          $driftBlobEquality.equals(other.bytes, this.bytes));
+}
+
+class UserAudiosCompanion extends UpdateCompanion<UserAudioRow> {
+  final Value<String> soundId;
+  final Value<Uint8List> bytes;
+  final Value<int> rowid;
+  const UserAudiosCompanion({
+    this.soundId = const Value.absent(),
+    this.bytes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  UserAudiosCompanion.insert({
+    required String soundId,
+    required Uint8List bytes,
+    this.rowid = const Value.absent(),
+  }) : soundId = Value(soundId),
+       bytes = Value(bytes);
+  static Insertable<UserAudioRow> custom({
+    Expression<String>? soundId,
+    Expression<Uint8List>? bytes,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (soundId != null) 'sound_id': soundId,
+      if (bytes != null) 'bytes': bytes,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  UserAudiosCompanion copyWith({
+    Value<String>? soundId,
+    Value<Uint8List>? bytes,
+    Value<int>? rowid,
+  }) {
+    return UserAudiosCompanion(
+      soundId: soundId ?? this.soundId,
+      bytes: bytes ?? this.bytes,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (soundId.present) {
+      map['sound_id'] = Variable<String>(soundId.value);
+    }
+    if (bytes.present) {
+      map['bytes'] = Variable<Uint8List>(bytes.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserAudiosCompanion(')
+          ..write('soundId: $soundId, ')
+          ..write('bytes: $bytes, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   late final $AlarmsTable alarms = $AlarmsTable(this);
@@ -2694,6 +2909,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $RingEventsTable ringEvents = $RingEventsTable(this);
   late final $RingPlansTable ringPlans = $RingPlansTable(this);
   late final $MorningAnswersTable morningAnswers = $MorningAnswersTable(this);
+  late final $UserAudiosTable userAudios = $UserAudiosTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2706,6 +2922,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     ringEvents,
     ringPlans,
     morningAnswers,
+    userAudios,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -2736,6 +2953,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('morning_answers', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'sounds',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('user_audios', kind: UpdateKind.delete)],
     ),
   ]);
 }

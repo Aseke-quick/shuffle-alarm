@@ -33,6 +33,7 @@ const webWorkerFile = 'drift_worker.js';
     RingEvents,
     RingPlans,
     MorningAnswers,
+    UserAudios,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -62,7 +63,7 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -75,6 +76,9 @@ class AppDatabase extends _$AppDatabase {
       // sets the version back when it opens the database, and an error in this
       // step would mean no alarm at all.
       if (from < 3) await migrator.createTable(morningAnswers);
+      // Version 4 (task 2.6): the audio of the songs the user imported, a
+      // table of its own for the same reason.
+      if (from < 4) await migrator.createTable(userAudios);
     },
     beforeOpen: (details) async {
       // SQLite checks foreign keys only on a connection that asks for it.
@@ -122,6 +126,19 @@ class Sounds extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {id};
+}
+
+/// The audio file of each imported song (a `Sound` of source `user`), as the
+/// user picked it. It stays in this database, on the device, and goes with
+/// its sound.
+@DataClassName('UserAudioRow')
+class UserAudios extends Table {
+  TextColumn get soundId =>
+      text().references(Sounds, #id, onDelete: KeyAction.cascade)();
+  BlobColumn get bytes => blob()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {soundId};
 }
 
 /// The adaptive weight (`SoundWeights`) of each sound that has one. A weight

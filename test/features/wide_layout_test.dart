@@ -116,7 +116,7 @@ void main() {
     await open(tester);
 
     for (final (tab, text) in [
-      ('Library', 'No sounds yet.'),
+      ('Library', 'My songs'),
       ('Analytics', 'No mornings to show yet.'),
     ]) {
       await tester.tap(

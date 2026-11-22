@@ -518,5 +518,51 @@
         "type": "String"
       }
     }
-  }
+  },
+  "mySongs": "My songs",
+  "mySongsEmpty": "Add a song from this device. Its 30-s part joins your wake-up mix.",
+  "addSong": "Add a song",
+  "songFileHint": "mp3, m4a or wav. The file stays on this device and is never uploaded.",
+  "chooseSongFile": "Choose a file",
+  "songName": "Name",
+  "songStartsAt": "Part starts at {time}",
+  "@songStartsAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "songPartLength": "{length} s of it plays",
+  "@songPartLength": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "previewPart": "Preview",
+  "saveSong": "Save song",
+  "songCannotRead": "This file cannot be read. Try an mp3, m4a or wav.",
+  "songSoundBlocked": "Your browser blocks the sound. Tap Preview again.",
+  "songClip": "{length} s from {time}",
+  "@songClip": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteSongLabel": "Delete {title}",
+  "@deleteSongLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "songCancel": "Cancel"
 }

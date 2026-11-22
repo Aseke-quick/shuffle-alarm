@@ -471,7 +471,7 @@ void main() {
       await tester.tap(find.text('Not sure'));
       await tester.pumpAndSettle();
 
-      expect(find.text('No sounds yet.'), findsOneWidget);
+      expect(find.text('My songs'), findsOneWidget);
     });
 
     testWidgets("goes back to Tonight's mix when that was open", (

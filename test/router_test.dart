@@ -25,7 +25,7 @@ void main() {
 
     await _tapTab(tester, 'Library');
     _expectTab(tester, 'Library', index: 1);
-    expect(find.text('No sounds yet.'), findsOneWidget);
+    expect(find.text('My songs'), findsOneWidget);
 
     await _tapTab(tester, 'Analytics');
     _expectTab(tester, 'Analytics', index: 2);

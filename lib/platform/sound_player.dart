@@ -1,6 +1,22 @@
+import 'dart:typed_data';
+
 /// Plays the sounds of a ring. Each platform has its own way (`CLAUDE.md`),
 /// and the app reaches it only through this interface.
+/// Reads the audio file of an imported song, given its `audioPath`
+/// (`user:<id>`); null if there is none.
+typedef UserAudioLoader = Future<Uint8List?> Function(String audioPath);
+
 abstract interface class SoundPlayer {
+  /// Where the player reads the audio of an imported song (an `audioPath`
+  /// that starts with `user:`) from. Without it such a path cannot play.
+  void useUserAudio(UserAudioLoader? loader);
+
+  /// Reads [bytes], an audio file the user picked, as the sound at
+  /// [audioPath], and returns how long it is; null if the player cannot read
+  /// the file. [play] can then play [audioPath] at once. It lets the import
+  /// screen measure and preview a file before it is saved.
+  Future<Duration?> addAudio(String audioPath, Uint8List bytes);
+
   /// Whether this platform plays sounds yet. Until Phases 4 to 6, only the
   /// web version does.
   bool get playsSounds;
@@ -60,6 +76,12 @@ class SoundBlockedException implements Exception {
 /// The player of a platform that does not play sounds yet.
 class SilentSoundPlayer implements SoundPlayer {
   const SilentSoundPlayer();
+
+  @override
+  void useUserAudio(UserAudioLoader? loader) {}
+
+  @override
+  Future<Duration?> addAudio(String audioPath, Uint8List bytes) async => null;
 
   @override
   bool get playsSounds => false;

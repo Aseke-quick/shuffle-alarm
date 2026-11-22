@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:shuffle_alarm/data/providers.dart';
 import 'package:shuffle_alarm/platform/alarm_scheduler.dart';
 import 'package:shuffle_alarm/platform/idle_platform_services.dart'
     if (dart.library.js_interop) 'package:shuffle_alarm/platform/web/web_platform_services.dart';
@@ -18,7 +19,8 @@ final alarmSchedulerProvider = Provider<AlarmScheduler>((ref) {
 
 /// The [SoundPlayer] of the platform the app runs on. Tests override it.
 final soundPlayerProvider = Provider<SoundPlayer>((ref) {
-  final player = createSoundPlayer();
+  final player = createSoundPlayer()
+    ..useUserAudio(ref.read(userSongRepositoryProvider).bytesOfPath);
   ref.onDispose(() => unawaited(player.dispose()));
   return player;
 });

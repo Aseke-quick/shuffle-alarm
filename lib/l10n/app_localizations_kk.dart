@@ -315,7 +315,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get turnAlarmOnForMix => 'Миксін көру үшін оятқышты қосыңыз.';
 
   @override
-  String get stopPreview => 'Тыңдауды тоқтату';
+  String get stopPreview => 'Тоқтату';
 
   @override
   String previewSound(String title) {
@@ -714,4 +714,61 @@ class AppLocalizationsKk extends AppLocalizations {
   String chartMissed(String mornings) {
     return 'Өткізіп алынғаны: $mornings.';
   }
+
+  @override
+  String get mySongs => 'Менің әндерім';
+
+  @override
+  String get mySongsEmpty =>
+      'Осы құрылғыдан ән қосыңыз. Оның 30 секундтық бөлігі оятқыш миксіне кіреді.';
+
+  @override
+  String get addSong => 'Ән қосу';
+
+  @override
+  String get songFileHint =>
+      'mp3, m4a немесе wav. Файл осы құрылғыда қалады, ешқайда жүктелмейді.';
+
+  @override
+  String get chooseSongFile => 'Файл таңдау';
+
+  @override
+  String get songName => 'Атауы';
+
+  @override
+  String songStartsAt(String time) {
+    return 'Бөлік $time бастап басталады';
+  }
+
+  @override
+  String songPartLength(String length) {
+    return '$length с ойнайды';
+  }
+
+  @override
+  String get previewPart => 'Тыңдап көру';
+
+  @override
+  String get saveSong => 'Әнді сақтау';
+
+  @override
+  String get songCannotRead =>
+      'Файлды оқу мүмкін болмады. mp3, m4a немесе wav таңдаңыз.';
+
+  @override
+  String get songSoundBlocked =>
+      'Браузер дыбысты бұғаттайды. «Тыңдап көру» түймесін қайта басыңыз.';
+
+  @override
+  String songClip(String length, String time) {
+    return '$time бастап $length с';
+  }
+
+  @override
+  String deleteSongLabel(String title) {
+    return 'Жою: $title';
+  }
+
+  @override
+  String get songCancel => 'Бас тарту';
 }

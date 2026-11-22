@@ -446,7 +446,7 @@ void main() {
 }
 
 /// The schema version of this app.
-const _thisVersion = 3;
+const _thisVersion = 4;
 
 Future<Object?> _userVersion(AppDatabase db) async {
   final version = await db.customSelect('PRAGMA user_version').getSingle();

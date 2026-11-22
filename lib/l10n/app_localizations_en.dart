@@ -734,4 +734,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String chartMissed(String mornings) {
     return '$mornings missed.';
   }
+
+  @override
+  String get mySongs => 'My songs';
+
+  @override
+  String get mySongsEmpty =>
+      'Add a song from this device. Its 30-s part joins your wake-up mix.';
+
+  @override
+  String get addSong => 'Add a song';
+
+  @override
+  String get songFileHint =>
+      'mp3, m4a or wav. The file stays on this device and is never uploaded.';
+
+  @override
+  String get chooseSongFile => 'Choose a file';
+
+  @override
+  String get songName => 'Name';
+
+  @override
+  String songStartsAt(String time) {
+    return 'Part starts at $time';
+  }
+
+  @override
+  String songPartLength(String length) {
+    return '$length s of it plays';
+  }
+
+  @override
+  String get previewPart => 'Preview';
+
+  @override
+  String get saveSong => 'Save song';
+
+  @override
+  String get songCannotRead =>
+      'This file cannot be read. Try an mp3, m4a or wav.';
+
+  @override
+  String get songSoundBlocked =>
+      'Your browser blocks the sound. Tap Preview again.';
+
+  @override
+  String songClip(String length, String time) {
+    return '$length s from $time';
+  }
+
+  @override
+  String deleteSongLabel(String title) {
+    return 'Delete $title';
+  }
+
+  @override
+  String get songCancel => 'Cancel';
 }

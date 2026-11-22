@@ -6,6 +6,8 @@ import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 
+import 'package:shuffle_alarm/data/user_song_repository.dart'
+    show userAudioPrefix;
 import 'package:shuffle_alarm/platform/sound_player.dart';
 import 'package:web/web.dart' as web;
 
@@ -95,10 +97,39 @@ class WebSoundPlayer implements SoundPlayer {
   }
 
   Future<web.AudioBuffer> _decode(String asset) async {
+    if (asset.startsWith(userAudioPrefix)) {
+      final bytes = await _userAudio?.call(asset);
+      if (bytes == null) throw StateError('No audio for $asset');
+      return await _decodeBytes(bytes);
+    }
     final data = await rootBundle.load(asset);
-    // A copy, because decoding takes the bytes away from their buffer.
-    final bytes = Uint8List.fromList(Uint8List.sublistView(data));
-    return await _audio.decodeAudioData(bytes.buffer.toJS).toDart;
+    return await _decodeBytes(Uint8List.sublistView(data));
+  }
+
+  // A copy, because decoding takes the bytes away from their buffer.
+  Future<web.AudioBuffer> _decodeBytes(Uint8List bytes) async => await _audio
+      .decodeAudioData(Uint8List.fromList(bytes).buffer.toJS)
+      .toDart;
+
+  UserAudioLoader? _userAudio;
+
+  @override
+  void useUserAudio(UserAudioLoader? loader) => _userAudio = loader;
+
+  @override
+  Future<Duration?> addAudio(String audioPath, Uint8List bytes) async {
+    if (!playsSounds) return null;
+    final decoding = _decodeBytes(bytes);
+    _buffers[audioPath] = decoding;
+    try {
+      final buffer = await decoding;
+      return Duration(microseconds: (buffer.duration * 1e6).round());
+    } on Object {
+      if (identical(_buffers[audioPath], decoding)) {
+        _buffers.remove(audioPath)?.ignore();
+      }
+      return null;
+    }
   }
 
   @override

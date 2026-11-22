@@ -38,6 +38,12 @@ class ClipWindow {
     SoundSource.user || SoundSource.voice => maxLength,
   };
 
+  /// The latest start that still leaves a full [maxLength] clip in a file
+  /// that is [fileLength] long, or zero for a file that is not longer. It is
+  /// the end of the slider that picks the part of an imported song.
+  static Duration latestStart(Duration fileLength) =>
+      fileLength > maxLength ? fileLength - maxLength : Duration.zero;
+
   /// Where the clip starts in the file.
   final Duration start;
 

@@ -324,7 +324,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get turnAlarmOnForMix => 'Включите будильник, чтобы увидеть его микс.';
 
   @override
-  String get stopPreview => 'Остановить прослушивание';
+  String get stopPreview => 'Остановить';
 
   @override
   String previewSound(String title) {
@@ -744,4 +744,61 @@ class AppLocalizationsRu extends AppLocalizations {
   String chartMissed(String mornings) {
     return 'Пропущено: $mornings.';
   }
+
+  @override
+  String get mySongs => 'Мои песни';
+
+  @override
+  String get mySongsEmpty =>
+      'Добавьте песню с этого устройства. Её 30-секундный фрагмент войдёт в ваш микс для пробуждения.';
+
+  @override
+  String get addSong => 'Добавить песню';
+
+  @override
+  String get songFileHint =>
+      'mp3, m4a или wav. Файл остаётся на этом устройстве и никуда не загружается.';
+
+  @override
+  String get chooseSongFile => 'Выбрать файл';
+
+  @override
+  String get songName => 'Название';
+
+  @override
+  String songStartsAt(String time) {
+    return 'Фрагмент начинается с $time';
+  }
+
+  @override
+  String songPartLength(String length) {
+    return 'Играет $length с';
+  }
+
+  @override
+  String get previewPart => 'Прослушать';
+
+  @override
+  String get saveSong => 'Сохранить песню';
+
+  @override
+  String get songCannotRead =>
+      'Не удалось прочитать файл. Попробуйте mp3, m4a или wav.';
+
+  @override
+  String get songSoundBlocked =>
+      'Браузер блокирует звук. Нажмите «Прослушать» ещё раз.';
+
+  @override
+  String songClip(String length, String time) {
+    return '$length с с $time';
+  }
+
+  @override
+  String deleteSongLabel(String title) {
+    return 'Удалить: $title';
+  }
+
+  @override
+  String get songCancel => 'Отмена';
 }

@@ -636,3 +636,9 @@ Add an entry when a task makes a choice that the code does not explain by itself
 - **Same host, so the same browser storage:** alarms set at the old address are there at the new one.
 - **No license file:** the README says all rights are reserved. Add no license without asking the owner.
 - **Checked before:** no key, token, password or email address in any commit; commits carry GitHub's no-reply address. The app IDs hold the owner's name (`com.asanali`).
+
+## 2026-11-23 · 2.6 · Imported songs
+- **Storage:** the audio file goes in a new table `UserAudios` (bytes, cascade with its sound), schema 4, `createTable` only so the step can run twice (ADR-003). `audioPath` of an imported song is `user:<id>`; the player reads it through `SoundPlayer.useUserAudio`.
+- **Clip:** the user picks the start (whole seconds) up to `ClipWindow.latestStart`; the clip is `ClipWindow.of`, so at most 30 s. Genre `my songs`, intensity 2, so an alarm plays them when that genre is chosen.
+- **Package:** `file_picker` 13 (MIT, all 6 platforms). The file is read in memory and never uploaded.
+- **Limit:** only the web player decodes (Web Audio) for now; other platforms get their players in Phase 4/5 (`addAudio` returns null there, so the sheet says the file cannot be read).

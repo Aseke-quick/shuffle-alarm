@@ -4,6 +4,26 @@ import 'package:shuffle_alarm/core/clip_rule.dart';
 import 'package:shuffle_alarm/core/models/sound.dart';
 
 void main() {
+  group('ClipWindow.latestStart', () {
+    test('lets the last 30 s of a long file be picked', () {
+      expect(
+        ClipWindow.latestStart(const Duration(minutes: 3)),
+        const Duration(minutes: 2, seconds: 30),
+      );
+    });
+
+    test('is the start for a file of 30 s or less', () {
+      expect(
+        ClipWindow.latestStart(const Duration(seconds: 30)),
+        Duration.zero,
+      );
+      expect(
+        ClipWindow.latestStart(const Duration(seconds: 12)),
+        Duration.zero,
+      );
+    });
+  });
+
   group('ClipWindow', () {
     test('lasts at most 30 s, or 29 s for a built-in clip', () {
       expect(ClipWindow.maxLength, const Duration(seconds: 30));
