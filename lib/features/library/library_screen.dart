@@ -84,10 +84,11 @@ class LibraryScreen extends ConsumerWidget {
                 for (final song in songs) _SongTile(song: song),
                 SectionLabel(
                   tr.myVoices,
-                  action: TextButton.icon(
+                  // An icon: the words are long in Russian at large text.
+                  action: IconButton(
+                    tooltip: tr.addVoice,
                     onPressed: () => showRecordVoiceSheet(context),
                     icon: const Icon(Icons.mic),
-                    label: Text(tr.addVoice),
                   ),
                 ),
                 for (final voice in voices) _SongTile(song: voice),
