@@ -801,4 +801,50 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get songCancel => 'Отмена';
+
+  @override
+  String get myVoices => 'Голосовые сообщения';
+
+  @override
+  String get myVoicesEmpty =>
+      'Запишите сообщение, например «Доброе утро» от мамы. Оно попадёт в ваш утренний микс.';
+
+  @override
+  String get addVoice => 'Записать голосовое сообщение';
+
+  @override
+  String get voiceHint =>
+      'До 30 с. Запись остаётся на этом устройстве и никуда не загружается. Доступ к микрофону запрашивается, когда вы нажмёте «Запись».';
+
+  @override
+  String get startRecording => 'Запись';
+
+  @override
+  String get stopRecording => 'Стоп';
+
+  @override
+  String get recordAgain => 'Записать заново';
+
+  @override
+  String get voiceName => 'Имя, например Мама';
+
+  @override
+  String get saveVoice => 'Сохранить сообщение';
+
+  @override
+  String get voiceNoMic =>
+      'Микрофон недоступен. Разрешите его в настройках браузера или устройства.';
+
+  @override
+  String voiceRecordingTime(String time) {
+    return 'Идёт запись… $time';
+  }
+
+  @override
+  String voiceClip(String length) {
+    return '$length с';
+  }
+
+  @override
+  String get voiceTooShort => 'Ничего не записалось. Попробуйте ещё раз.';
 }

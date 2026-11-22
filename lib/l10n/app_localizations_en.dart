@@ -791,4 +791,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get songCancel => 'Cancel';
+
+  @override
+  String get myVoices => 'Voice messages';
+
+  @override
+  String get myVoicesEmpty =>
+      'Record a message, such as \"Good morning\" from Mom. It joins your wake-up mix.';
+
+  @override
+  String get addVoice => 'Record a voice message';
+
+  @override
+  String get voiceHint =>
+      'Up to 30 s. The recording stays on this device and is never uploaded. Your device asks for the microphone when you tap Record.';
+
+  @override
+  String get startRecording => 'Record';
+
+  @override
+  String get stopRecording => 'Stop';
+
+  @override
+  String get recordAgain => 'Record again';
+
+  @override
+  String get voiceName => 'Name, for example Mom';
+
+  @override
+  String get saveVoice => 'Save message';
+
+  @override
+  String get voiceNoMic =>
+      'The microphone is not available. Allow it in your browser or device settings.';
+
+  @override
+  String voiceRecordingTime(String time) {
+    return 'Recording… $time';
+  }
+
+  @override
+  String voiceClip(String length) {
+    return '$length s';
+  }
+
+  @override
+  String get voiceTooShort => 'Nothing was recorded. Try again.';
 }

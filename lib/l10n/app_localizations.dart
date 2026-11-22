@@ -1365,6 +1365,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get songCancel;
+
+  /// No description provided for @myVoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice messages'**
+  String get myVoices;
+
+  /// No description provided for @myVoicesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a message, such as \"Good morning\" from Mom. It joins your wake-up mix.'**
+  String get myVoicesEmpty;
+
+  /// No description provided for @addVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a voice message'**
+  String get addVoice;
+
+  /// No description provided for @voiceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 30 s. The recording stays on this device and is never uploaded. Your device asks for the microphone when you tap Record.'**
+  String get voiceHint;
+
+  /// No description provided for @startRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get startRecording;
+
+  /// No description provided for @stopRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stopRecording;
+
+  /// No description provided for @recordAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Record again'**
+  String get recordAgain;
+
+  /// No description provided for @voiceName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, for example Mom'**
+  String get voiceName;
+
+  /// No description provided for @saveVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Save message'**
+  String get saveVoice;
+
+  /// No description provided for @voiceNoMic.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone is not available. Allow it in your browser or device settings.'**
+  String get voiceNoMic;
+
+  /// No description provided for @voiceRecordingTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording… {time}'**
+  String voiceRecordingTime(String time);
+
+  /// No description provided for @voiceClip.
+  ///
+  /// In en, this message translates to:
+  /// **'{length} s'**
+  String voiceClip(String length);
+
+  /// No description provided for @voiceTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was recorded. Try again.'**
+  String get voiceTooShort;
 }
 
 class _AppLocalizationsDelegate

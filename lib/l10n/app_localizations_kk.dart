@@ -771,4 +771,50 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get songCancel => 'Бас тарту';
+
+  @override
+  String get myVoices => 'Дауыстық хабарлар';
+
+  @override
+  String get myVoicesEmpty =>
+      'Хабар жазыңыз, мысалы, анаңыздан «Қайырлы таң». Ол таңертеңгі миксіңізге қосылады.';
+
+  @override
+  String get addVoice => 'Дауыстық хабар жазу';
+
+  @override
+  String get voiceHint =>
+      '30 с-қа дейін. Жазба осы құрылғыда қалады, ешқайда жүктелмейді. «Жазу» түймесін басқанда құрылғы микрофонға рұқсат сұрайды.';
+
+  @override
+  String get startRecording => 'Жазу';
+
+  @override
+  String get stopRecording => 'Тоқтату';
+
+  @override
+  String get recordAgain => 'Қайта жазу';
+
+  @override
+  String get voiceName => 'Аты, мысалы, Ана';
+
+  @override
+  String get saveVoice => 'Хабарды сақтау';
+
+  @override
+  String get voiceNoMic =>
+      'Микрофон қолжетімсіз. Браузер немесе құрылғы баптауларынан рұқсат беріңіз.';
+
+  @override
+  String voiceRecordingTime(String time) {
+    return 'Жазылуда… $time';
+  }
+
+  @override
+  String voiceClip(String length) {
+    return '$length с';
+  }
+
+  @override
+  String get voiceTooShort => 'Ештеңе жазылмады. Қайталап көріңіз.';
 }

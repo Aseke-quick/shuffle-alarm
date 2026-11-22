@@ -7,6 +7,7 @@ import 'package:shuffle_alarm/platform/alarm_scheduler.dart';
 import 'package:shuffle_alarm/platform/screen_wake_lock.dart';
 import 'package:shuffle_alarm/platform/sound_player.dart';
 import 'package:shuffle_alarm/platform/system_notifications.dart';
+import 'package:shuffle_alarm/platform/voice_recorder.dart';
 
 /// A scheduler that rings when a test says so ([ring]), like the one of the
 /// web version, which rings alarms.
@@ -270,4 +271,33 @@ class FakeSystemNotifications implements SystemNotifications {
     if (broken) throw StateError('Cannot show a notification');
     shown.add((title: title, body: body));
   }
+}
+
+/// A recorder that gives [recording] when stopped, or refuses to start.
+class FakeVoiceRecorder implements VoiceRecorder {
+  /// Whether the microphone is allowed.
+  bool allowed = true;
+
+  /// What [stop] returns.
+  VoiceRecording? recording = (
+    bytes: Uint8List.fromList([7, 7, 7]),
+    length: const Duration(seconds: 12),
+  );
+
+  int starts = 0;
+
+  @override
+  Future<bool> start() async {
+    starts++;
+    return allowed;
+  }
+
+  @override
+  Future<VoiceRecording?> stop() async => recording;
+
+  @override
+  Future<void> cancel() async {}
+
+  @override
+  Future<void> dispose() async {}
 }

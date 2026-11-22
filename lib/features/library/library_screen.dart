@@ -12,6 +12,7 @@ import 'package:shuffle_alarm/design/components/wide_button.dart';
 import 'package:shuffle_alarm/design/tokens.dart';
 import 'package:shuffle_alarm/features/alarms/alarm_texts.dart';
 import 'package:shuffle_alarm/features/library/import_song_sheet.dart';
+import 'package:shuffle_alarm/features/library/record_voice_sheet.dart';
 import 'package:shuffle_alarm/features/settings/settings_button.dart';
 import 'package:shuffle_alarm/l10n/texts.dart';
 
@@ -29,17 +30,32 @@ class LibraryScreen extends ConsumerWidget {
       for (final stored in sounds)
         if (stored.sound.source == SoundSource.user) stored,
     ];
+    final voices = [
+      for (final stored in sounds)
+        if (stored.sound.source == SoundSource.voice) stored,
+    ];
     return TabPage(
       title: Text(tr.tabLibrary),
       actions: const [SettingsButton()],
-      body: songs.isEmpty
+      body: songs.isEmpty && voices.isEmpty
           ? StatusView(
               icon: Icons.library_music_outlined,
               title: tr.mySongs,
-              message: tr.mySongsEmpty,
-              action: WideButton(
-                label: tr.addSong,
-                onPressed: () => showImportSongSheet(context),
+              message: '${tr.mySongsEmpty}\n${tr.myVoicesEmpty}',
+              action: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  WideButton(
+                    label: tr.addSong,
+                    onPressed: () => showImportSongSheet(context),
+                  ),
+                  const SizedBox(height: Space.s8),
+                  WideButton.secondary(
+                    label: tr.addVoice,
+                    icon: Icons.mic,
+                    onPressed: () => showRecordVoiceSheet(context),
+                  ),
+                ],
               ),
             )
           : ListView(
@@ -54,6 +70,15 @@ class LibraryScreen extends ConsumerWidget {
                   ),
                 ),
                 for (final song in songs) _SongTile(song: song),
+                SectionLabel(
+                  tr.myVoices,
+                  action: TextButton.icon(
+                    onPressed: () => showRecordVoiceSheet(context),
+                    icon: const Icon(Icons.mic),
+                    label: Text(tr.addVoice),
+                  ),
+                ),
+                for (final voice in voices) _SongTile(song: voice),
               ],
             ),
     );
@@ -69,14 +94,19 @@ class _SongTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final sound = song.sound;
     final window = ClipWindow.of(sound);
+    final isVoice = sound.source == SoundSource.voice;
     return ListTile(
-      leading: const Icon(Icons.music_note),
+      leading: Icon(isVoice ? Icons.mic : Icons.music_note),
       title: Text(sound.title),
       subtitle: Text(
-        tr.songClip(
-          (window.length.inMilliseconds / 1000).round().toString(),
-          clipStartText(window.start),
-        ),
+        isVoice
+            ? tr.voiceClip(
+                (window.length.inMilliseconds / 1000).round().toString(),
+              )
+            : tr.songClip(
+                (window.length.inMilliseconds / 1000).round().toString(),
+                clipStartText(window.start),
+              ),
       ),
       trailing: IconButton(
         tooltip: tr.deleteSongLabel(sound.title),

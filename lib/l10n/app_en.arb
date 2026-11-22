@@ -564,5 +564,32 @@
       }
     }
   },
-  "songCancel": "Cancel"
+  "songCancel": "Cancel",
+  "myVoices": "Voice messages",
+  "myVoicesEmpty": "Record a message, such as \"Good morning\" from Mom. It joins your wake-up mix.",
+  "addVoice": "Record a voice message",
+  "voiceHint": "Up to 30 s. The recording stays on this device and is never uploaded. Your device asks for the microphone when you tap Record.",
+  "startRecording": "Record",
+  "stopRecording": "Stop",
+  "recordAgain": "Record again",
+  "voiceName": "Name, for example Mom",
+  "saveVoice": "Save message",
+  "voiceNoMic": "The microphone is not available. Allow it in your browser or device settings.",
+  "voiceRecordingTime": "Recording… {time}",
+  "@voiceRecordingTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceClip": "{length} s",
+  "@voiceClip": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceTooShort": "Nothing was recorded. Try again."
 }

@@ -9,6 +9,7 @@ import 'package:shuffle_alarm/platform/idle_platform_services.dart'
 import 'package:shuffle_alarm/platform/screen_wake_lock.dart';
 import 'package:shuffle_alarm/platform/sound_player.dart';
 import 'package:shuffle_alarm/platform/system_notifications.dart';
+import 'package:shuffle_alarm/platform/voice_recorder.dart';
 
 /// The [AlarmScheduler] of the platform the app runs on. Tests override it.
 final alarmSchedulerProvider = Provider<AlarmScheduler>((ref) {
@@ -37,3 +38,10 @@ final screenWakeLockProvider = Provider<ScreenWakeLock>((ref) {
 final systemNotificationsProvider = Provider<SystemNotifications>(
   (ref) => createSystemNotifications(),
 );
+
+/// The [VoiceRecorder] of the platform the app runs on. Tests override it.
+final voiceRecorderProvider = Provider<VoiceRecorder>((ref) {
+  final recorder = DeviceVoiceRecorder();
+  ref.onDispose(() => unawaited(recorder.dispose()));
+  return recorder;
+});
