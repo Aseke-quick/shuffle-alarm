@@ -1533,6 +1533,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nature sounds'**
   String get genreNature;
+
+  /// No description provided for @credits.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits'**
+  String get credits;
+
+  /// No description provided for @creditsAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get creditsAbout;
+
+  /// No description provided for @creditsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Who made the sounds in the library, and under which license.'**
+  String get creditsDescription;
+
+  /// No description provided for @creditsMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Music and sounds by others'**
+  String get creditsMusic;
+
+  /// No description provided for @creditsOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Made for Wakemix'**
+  String get creditsOwn;
+
+  /// No description provided for @creditsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No sounds to credit yet.'**
+  String get creditsEmpty;
+
+  /// No description provided for @creditsError.
+  ///
+  /// In en, this message translates to:
+  /// **'The credits could not be read.'**
+  String get creditsError;
 }
 
 class _AppLocalizationsDelegate

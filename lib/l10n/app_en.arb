@@ -606,5 +606,12 @@
   "genreClassical": "Classical",
   "genreJazz": "Jazz",
   "genreAcoustic": "Acoustic",
-  "genreNature": "Nature sounds"
+  "genreNature": "Nature sounds",
+  "credits": "Credits",
+  "creditsAbout": "About",
+  "creditsDescription": "Who made the sounds in the library, and under which license.",
+  "creditsMusic": "Music and sounds by others",
+  "creditsOwn": "Made for Wakemix",
+  "creditsEmpty": "No sounds to credit yet.",
+  "creditsError": "The credits could not be read."
 }

@@ -16,6 +16,7 @@ import 'package:shuffle_alarm/features/ringing/morning_card_screen.dart';
 import 'package:shuffle_alarm/features/ringing/ringing_controller.dart';
 import 'package:shuffle_alarm/features/ringing/ringing_screen.dart';
 import 'package:shuffle_alarm/features/settings/bedtime_reminder_screen.dart';
+import 'package:shuffle_alarm/features/settings/credits_screen.dart';
 import 'package:shuffle_alarm/features/settings/settings_button.dart';
 import 'package:shuffle_alarm/features/settings/settings_screen.dart';
 import 'package:shuffle_alarm/l10n/texts.dart';
@@ -123,6 +124,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: BedtimeReminderScreen.path,
         pageBuilder: (context, state) =>
             _page(context, state, const BedtimeReminderScreen()),
+      ),
+      // Above Settings, whose Credits row opens it.
+      GoRoute(
+        path: CreditsScreen.path,
+        pageBuilder: (context, state) =>
+            _page(context, state, const CreditsScreen()),
       ),
       // Above everything, while an alarm rings. The app opens it.
       GoRoute(

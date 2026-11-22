@@ -17,6 +17,7 @@ import 'package:shuffle_alarm/features/ringing/morning_card.dart';
 import 'package:shuffle_alarm/features/ringing/stop_moves.dart';
 import 'package:shuffle_alarm/features/settings/bedtime_reminder.dart';
 import 'package:shuffle_alarm/features/settings/bedtime_reminder_screen.dart';
+import 'package:shuffle_alarm/features/settings/credits_screen.dart';
 import 'package:shuffle_alarm/features/settings/language.dart';
 import 'package:shuffle_alarm/l10n/texts.dart';
 import 'package:shuffle_alarm/platform/system_notifications.dart';
@@ -42,6 +43,50 @@ class SettingsScreen extends StatelessWidget {
             const _StopMovesRow(),
             SectionLabel(tr.language),
             const _LanguageRow(),
+            SectionLabel(tr.creditsAbout),
+            const _CreditsRow(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The row that opens the Credits screen (task 3.6).
+class _CreditsRow extends StatelessWidget {
+  const _CreditsRow();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = WakemixColors.of(context);
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        Layout.gutter,
+        0,
+        Layout.gutter,
+        Space.s12,
+      ),
+      child: GlassCard(
+        onTap: () => unawaited(context.push(CreditsScreen.path)),
+        child: Row(
+          children: [
+            ExcludeSemantics(
+              child: Icon(Icons.favorite_border, color: c.textMuted),
+            ),
+            const SizedBox(width: Space.s16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(tr.credits, style: theme.textTheme.titleMedium),
+                  Text(tr.creditsDescription, style: theme.textTheme.bodySmall),
+                ],
+              ),
+            ),
+            ExcludeSemantics(
+              child: Icon(Icons.chevron_right, color: c.textMuted),
+            ),
           ],
         ),
       ),

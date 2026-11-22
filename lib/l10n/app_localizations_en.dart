@@ -884,4 +884,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get genreNature => 'Nature sounds';
+
+  @override
+  String get credits => 'Credits';
+
+  @override
+  String get creditsAbout => 'About';
+
+  @override
+  String get creditsDescription =>
+      'Who made the sounds in the library, and under which license.';
+
+  @override
+  String get creditsMusic => 'Music and sounds by others';
+
+  @override
+  String get creditsOwn => 'Made for Wakemix';
+
+  @override
+  String get creditsEmpty => 'No sounds to credit yet.';
+
+  @override
+  String get creditsError => 'The credits could not be read.';
 }

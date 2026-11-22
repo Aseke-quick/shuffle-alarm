@@ -864,4 +864,26 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get genreNature => 'Табиғат дыбыстары';
+
+  @override
+  String get credits => 'Авторлар';
+
+  @override
+  String get creditsAbout => 'Қолданба туралы';
+
+  @override
+  String get creditsDescription =>
+      'Кітапханадағы дыбыстарды кім жасады және қандай лицензиямен.';
+
+  @override
+  String get creditsMusic => 'Басқа авторлардың музыкасы мен дыбыстары';
+
+  @override
+  String get creditsOwn => 'Wakemix үшін жасалған';
+
+  @override
+  String get creditsEmpty => 'Авторлар тізіміне енетін дыбыстар әлі жоқ.';
+
+  @override
+  String get creditsError => 'Авторлар тізімін оқу мүмкін болмады.';
 }

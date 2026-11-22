@@ -894,4 +894,26 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get genreNature => 'Звуки природы';
+
+  @override
+  String get credits => 'Авторы';
+
+  @override
+  String get creditsAbout => 'О приложении';
+
+  @override
+  String get creditsDescription =>
+      'Кто сделал звуки библиотеки и по какой лицензии.';
+
+  @override
+  String get creditsMusic => 'Музыка и звуки других авторов';
+
+  @override
+  String get creditsOwn => 'Сделано для Wakemix';
+
+  @override
+  String get creditsEmpty => 'Пока нет звуков для списка авторов.';
+
+  @override
+  String get creditsError => 'Не удалось прочитать список авторов.';
 }

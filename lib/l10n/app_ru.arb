@@ -238,5 +238,12 @@
   "genreClassical": "Классика",
   "genreJazz": "Джаз",
   "genreAcoustic": "Акустика",
-  "genreNature": "Звуки природы"
+  "genreNature": "Звуки природы",
+  "credits": "Авторы",
+  "creditsAbout": "О приложении",
+  "creditsDescription": "Кто сделал звуки библиотеки и по какой лицензии.",
+  "creditsMusic": "Музыка и звуки других авторов",
+  "creditsOwn": "Сделано для Wakemix",
+  "creditsEmpty": "Пока нет звуков для списка авторов.",
+  "creditsError": "Не удалось прочитать список авторов."
 }
