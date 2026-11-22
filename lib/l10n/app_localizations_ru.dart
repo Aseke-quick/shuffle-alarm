@@ -847,4 +847,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get voiceTooShort => 'Ничего не записалось. Попробуйте ещё раз.';
+
+  @override
+  String get ringingSection => 'Звонок';
+
+  @override
+  String get stopMoves => 'Кнопка «Стоп» перемещается';
+
+  @override
+  String get stopMovesDescription =>
+      'При каждом звонке «Стоп» стоит в другом месте, чтобы спросонья нельзя было нажать её по привычке.';
 }

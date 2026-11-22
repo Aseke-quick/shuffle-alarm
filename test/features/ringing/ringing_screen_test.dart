@@ -19,6 +19,7 @@ import 'package:shuffle_alarm/design/tokens.dart';
 import 'package:shuffle_alarm/features/alarms/alarms_screen.dart';
 import 'package:shuffle_alarm/features/alarms/clock.dart';
 import 'package:shuffle_alarm/features/ringing/ringing_screen.dart';
+import 'package:shuffle_alarm/features/ringing/stop_moves.dart';
 import 'package:shuffle_alarm/platform/providers.dart';
 
 import '../../data/memory_database.dart';
@@ -31,12 +32,14 @@ void main() {
   late FakeAlarmScheduler scheduler;
   late FakeSoundPlayer player;
   late DateTime now;
+  var movesOn = false;
 
   setUp(() {
     db = memoryDatabase();
     scheduler = FakeAlarmScheduler();
     player = FakeSoundPlayer(needsUnlock: false);
     now = DateTime(2026, 11, 12, 7);
+    movesOn = false;
   });
   // Not closed: see memoryDatabase().
 
@@ -46,6 +49,7 @@ void main() {
     screenWakeLockProvider.overrideWithValue(FakeScreenWakeLock()),
     nowProvider.overrideWithValue(() => now),
     noMorningCard,
+    if (movesOn) stopMovesProvider.overrideWith(_MovesOn.new),
   ];
 
   /// The app on the Alarms tab, with two sounds and [alarm].
@@ -107,6 +111,33 @@ void main() {
         MixSegment(length: Duration(seconds: 20), strength: 0),
         MixSegment(length: Duration(seconds: 20), strength: 0.5),
       ]);
+    });
+
+    testWidgets('Stop is a wide bar at the bottom, as it comes', (
+      tester,
+    ) async {
+      final alarm = _alarm();
+      await open(tester, alarm);
+      await ring(tester, alarm);
+
+      final stop = tester.getSize(find.widgetWithText(FilledButton, 'Stop'));
+      final snooze = tester.getSize(find.text('Snooze 5 min').first);
+      expect(stop.width, greaterThan(300));
+      expect(snooze.width, lessThan(stop.width));
+    });
+
+    testWidgets('Stop moves: a narrower Stop that still stops', (tester) async {
+      movesOn = true;
+      final alarm = _alarm();
+      await open(tester, alarm);
+      await ring(tester, alarm);
+
+      final button = find.widgetWithText(FilledButton, 'Stop');
+      final screen = tester.getSize(find.byType(RingingScreen)).width;
+      expect(tester.getSize(button).width, lessThan(screen * 0.7));
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(find.byType(RingingScreen), findsNothing);
     });
 
     testWidgets(
@@ -533,3 +564,8 @@ void main() {
 
 Alarm _alarm({String label = ''}) =>
     Alarm(id: 'a', time: ClockTime(hour: 7, minute: 0), label: label);
+
+class _MovesOn extends StopMovesSetting {
+  @override
+  bool build() => true;
+}

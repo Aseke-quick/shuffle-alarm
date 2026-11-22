@@ -817,4 +817,14 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get voiceTooShort => 'Ештеңе жазылмады. Қайталап көріңіз.';
+
+  @override
+  String get ringingSection => 'Қоңырау';
+
+  @override
+  String get stopMoves => '«Тоқтату» түймесі ауысады';
+
+  @override
+  String get stopMovesDescription =>
+      'Әр қоңырауда «Тоқтату» басқа жерде тұрады, ұйқылы-ояу күйде әдетпен баса алмайсыз.';
 }

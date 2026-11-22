@@ -14,6 +14,7 @@ import 'package:shuffle_alarm/design/tokens.dart';
 import 'package:shuffle_alarm/features/alarms/alarm_texts.dart';
 import 'package:shuffle_alarm/features/alarms/clock.dart';
 import 'package:shuffle_alarm/features/ringing/morning_card.dart';
+import 'package:shuffle_alarm/features/ringing/stop_moves.dart';
 import 'package:shuffle_alarm/features/settings/bedtime_reminder.dart';
 import 'package:shuffle_alarm/features/settings/bedtime_reminder_screen.dart';
 import 'package:shuffle_alarm/features/settings/language.dart';
@@ -37,11 +38,31 @@ class SettingsScreen extends StatelessWidget {
             SectionLabel(tr.sleep),
             const _BedtimeReminderRow(),
             const _MorningCardRow(),
+            SectionLabel(tr.ringingSection),
+            const _StopMovesRow(),
             SectionLabel(tr.language),
             const _LanguageRow(),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The switch of "Stop moves", off until the person turns it on.
+class _StopMovesRow extends ConsumerWidget {
+  const _StopMovesRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final on = ref.watch(stopMovesProvider);
+    return SettingSwitchRow(
+      title: tr.stopMoves,
+      description: tr.stopMovesDescription,
+      status: on ? tr.on : tr.off,
+      value: on,
+      onChanged: (on) =>
+          unawaited(ref.read(stopMovesProvider.notifier).turn(on: on)),
     );
   }
 }

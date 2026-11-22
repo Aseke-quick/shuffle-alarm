@@ -123,7 +123,13 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('Off'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.widgetWithText(SettingSwitchRow, 'Bedtime reminder'),
+          matching: find.text('Off'),
+        ),
+        findsOneWidget,
+      );
       expect(reminderSwitch(tester).value, isFalse);
     });
 
@@ -183,7 +189,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(reminderSwitch(tester).value, isFalse);
-      expect(find.text('Off'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.widgetWithText(SettingSwitchRow, 'Bedtime reminder'),
+          matching: find.text('Off'),
+        ),
+        findsOneWidget,
+      );
       expect(await savedReminder(), isFalse);
     });
 

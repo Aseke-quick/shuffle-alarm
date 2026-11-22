@@ -591,5 +591,8 @@
       }
     }
   },
-  "voiceTooShort": "Nothing was recorded. Try again."
+  "voiceTooShort": "Nothing was recorded. Try again.",
+  "ringingSection": "Ringing",
+  "stopMoves": "Stop moves",
+  "stopMovesDescription": "At each ring the Stop button is in a different place, so a half-asleep tap does not find it by habit."
 }

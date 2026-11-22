@@ -9,6 +9,7 @@ class SettingsRepository {
 
   static const _bedtimeReminder = 'bedtime_reminder';
   static const _morningCard = 'morning_card';
+  static const _stopMoves = 'stop_moves';
   static const _language = 'language';
 
   /// Whether the person wants the bedtime reminder. It is off until they turn
@@ -26,6 +27,13 @@ class SettingsRepository {
 
   Future<void> saveMorningCard({required bool on}) =>
       _store.setBool(_morningCard, on);
+
+  /// Whether Stop sits in a different place at each ring (task 2.10). It is
+  /// off until the person turns it on.
+  Future<bool> stopMoves() async => await _store.getBool(_stopMoves) ?? false;
+
+  Future<void> saveStopMoves({required bool on}) =>
+      _store.setBool(_stopMoves, on);
 
   /// The code of the language the user chose, such as `ru`, or null to follow
   /// the device (task 2.9).

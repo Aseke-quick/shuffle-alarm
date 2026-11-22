@@ -1443,6 +1443,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing was recorded. Try again.'**
   String get voiceTooShort;
+
+  /// No description provided for @ringingSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Ringing'**
+  String get ringingSection;
+
+  /// No description provided for @stopMoves.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop moves'**
+  String get stopMoves;
+
+  /// No description provided for @stopMovesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'At each ring the Stop button is in a different place, so a half-asleep tap does not find it by habit.'**
+  String get stopMovesDescription;
 }
 
 class _AppLocalizationsDelegate

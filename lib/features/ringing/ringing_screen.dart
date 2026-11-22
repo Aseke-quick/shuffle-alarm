@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shuffle_alarm/core/ring_sequence.dart';
 import 'package:shuffle_alarm/core/snooze.dart';
+import 'package:shuffle_alarm/core/stop_place.dart';
 import 'package:shuffle_alarm/design/components/glass_card.dart';
 import 'package:shuffle_alarm/design/components/layout.dart';
 import 'package:shuffle_alarm/design/components/mix_bars.dart';
@@ -18,6 +19,7 @@ import 'package:shuffle_alarm/features/alarms/tonight_mix.dart';
 import 'package:shuffle_alarm/features/ringing/morning_card.dart';
 import 'package:shuffle_alarm/features/ringing/morning_card_screen.dart';
 import 'package:shuffle_alarm/features/ringing/ringing_controller.dart';
+import 'package:shuffle_alarm/features/ringing/stop_moves.dart';
 import 'package:shuffle_alarm/l10n/texts.dart';
 
 /// The ringing screen (task 2.5): the page at its warmest, above everything
@@ -36,6 +38,9 @@ class RingingScreen extends ConsumerStatefulWidget {
 class _RingingScreenState extends ConsumerState<RingingScreen> {
   /// The ring it shows: the last one, so nothing jumps while the page closes.
   Ringing? _shown;
+
+  /// Where Stop sits at this ring when "Stop moves" is on.
+  late final StopPlace _stopPlace = ref.read(stopPlaceKeeperProvider).next();
 
   /// Runs a tap on Stop, Snooze or Close, then leaves the page: for the Morning
   /// card that a Stop left, or else for the page below.
@@ -110,32 +115,58 @@ class _RingingScreenState extends ConsumerState<RingingScreen> {
           ),
         ),
         bottomNavigationBar: BottomAction(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (!over) ...[
-                WideButton.secondary(
-                  label: tr.snoozeMinutes(defaultSnooze.inMinutes),
-                  icon: Icons.snooze,
-                  onPressed: ringing == null
-                      ? null
-                      : () => unawaited(_thenLeave(controller.snooze)),
-                ),
-                const SizedBox(height: Space.s12),
-              ],
-              WideButton(
+          child: Builder(
+            builder: (context) {
+              final moves = ref.watch(stopMovesProvider) && !over;
+              final snooze = over
+                  ? null
+                  : WideButton.secondary(
+                      label: tr.snoozeMinutes(defaultSnooze.inMinutes),
+                      icon: Icons.snooze,
+                      onPressed: ringing == null
+                          ? null
+                          : () => unawaited(_thenLeave(controller.snooze)),
+                    );
+              final stop = WideButton(
                 label: over ? tr.close : tr.stop,
                 tall: true,
                 onPressed: ringing == null
                     ? null
                     : () => unawaited(_thenLeave(controller.stop)),
-              ),
-            ],
+              );
+              final above = moves && _stopPlace.aboveSnooze;
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (above) ...[
+                    _placed(stop, moves ? _stopPlace.side : null),
+                    const SizedBox(height: Space.s12),
+                  ],
+                  if (snooze != null) ...[
+                    snooze,
+                    const SizedBox(height: Space.s12),
+                  ],
+                  if (!above) _placed(stop, moves ? _stopPlace.side : null),
+                ],
+              );
+            },
           ),
         ),
       ),
     );
   }
+
+  /// Stop at full width, or, when it moves, a big button on [side].
+  Widget _placed(Widget stop, StopSide? side) => side == null
+      ? stop
+      : Align(
+          alignment: switch (side) {
+            StopSide.left => Alignment.centerLeft,
+            StopSide.center => Alignment.center,
+            StopSide.right => Alignment.centerRight,
+          },
+          child: FractionallySizedBox(widthFactor: 0.62, child: stop),
+        );
 }
 
 /// Above the clock: the alarm that rings, its time and its label.

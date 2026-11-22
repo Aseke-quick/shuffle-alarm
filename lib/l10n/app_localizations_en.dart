@@ -837,4 +837,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voiceTooShort => 'Nothing was recorded. Try again.';
+
+  @override
+  String get ringingSection => 'Ringing';
+
+  @override
+  String get stopMoves => 'Stop moves';
+
+  @override
+  String get stopMovesDescription =>
+      'At each ring the Stop button is in a different place, so a half-asleep tap does not find it by habit.';
 }
