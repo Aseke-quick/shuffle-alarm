@@ -651,3 +651,12 @@ Add an entry when a task makes a choice that the code does not explain by itself
 - **For 4.2 and 4.3:** the receiver and service need `directBootAware`, and the plan a copy in device-protected storage. User songs cannot be read before the first unlock, so a bundled clip stands in. The app's screen does not open then, only the notification with Stop.
 - **Android 17 mutes background sound** unless the app has the exact-alarm permission and plays as `USAGE_ALARM`: keep `USE_EXACT_ALARM` and that usage (https://developer.android.com/about/versions/17/changes/bg-audio).
 - **Not tested:** a real phone, battery savers of phone makers, Do Not Disturb, a night idle, a locked screen with a PIN after the first unlock, older Android versions (task 4.5).
+
+## 2026-12-24 · 4.2 · Android keeps the alarm schedule itself
+- **Who decides:** Kotlin works out each next ring (`AlarmSchedule.kt`, the rules of `nextRing`, with the same test cases), as Dart does not run when the app is closed. Dart (`AndroidAlarmScheduler`) only gives it the alarms that are on and the snoozes, over the channel `wakemix/alarms`.
+- **One alarm clock at a time,** for the soonest ring (`setAlarmClock`). Every change, ring, restart, update of the app, and change of the time, zone or permission goes through `AlarmStore.update`, which sets it again. The file holds ids and times only, in device-protected storage, so it works before the first unlock.
+- **Rings that fired wait for the app** (the last 50). It takes them when it opens or hears "fired", and the ring log then rings a ring younger than 10 min and marks an older one as missed. A one-time alarm is gone from Android once it fired, so it cannot ring tomorrow.
+- **A clock corrected back by up to 10 min** after a ring does not ring it again; set back further, it does.
+- **Build:** `desugar_jdk_libs` for `java.time` on Android 7, JUnit for the tests: `cd android && ./gradlew :app:testDebugUnitTest` (needs `JAVA_HOME`; not in CI yet).
+- **Tried on the Android 17 emulator,** app closed: a one-time and a daily alarm, Snooze, a zone and a clock change, a force stop, and a restart with a PIN, before the first unlock.
+- **Limits:** no sound or screen while the app is closed until 4.3, which starts its service where `AlarmStore.update` finds fired rings. A failed call to Android only goes to the debug log until 4.4. No real phone yet (4.5).

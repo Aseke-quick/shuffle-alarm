@@ -97,7 +97,7 @@ Done when: every genre has at least 8 clips, the license check passes in CI, and
 ## Phase 4 — Android
 Goal: alarms ring reliably on a real phone, even when the app is closed.
 - [x] 4.1 Spike: `alarm` package vs a small Kotlin plugin (`setAlarmClock` + foreground service + full-screen intent). Pick one and record why in `docs/DECISIONS.md`.
-- [ ] 4.2 `AndroidAlarmScheduler`: single-fire alarms; reschedule after each ring, after reboot, and after a time or time-zone change.
+- [x] 4.2 `AndroidAlarmScheduler`: single-fire alarms; reschedule after each ring, after reboot, and after a time or time-zone change.
 - [ ] 4.3 Ring over the lock screen (full-screen intent); a foreground service plays the rotation with the volume ramp.
 - [ ] 4.4 Permission onboarding: notifications, exact alarms, full-screen notifications, battery-optimization tips.
 - [ ] 4.5 Alarm test checklist on a real phone: app open / in background / swiped away / phone locked / after reboot / Do Not Disturb on / phone idle overnight.
@@ -181,6 +181,7 @@ Done when: testers can install the app on every platform.
 - 2026-11-23 · 3.6 · Credits screen (`/credits`, from Settings > About): the attribution, license and source of every manifest entry, others' music first.
 - 2026-11-23 · 3.7 · Library tab: "Sound library" with a folder per genre (library order), clips gentle to strong, each with a preview; per-alarm genre choice already stood in the editor and now follows the same order.
 - 2026-12-24 · 4.1 · Android rings through our own Kotlin code, not the `alarm` package: only ours rotated clips with the app killed and rang after a reboot before the first unlock (emulator, docs/DECISIONS.md).
+- 2026-12-24 · 4.2 · Android keeps the alarms and fires them with the app closed, after a restart (also before the first unlock) and after a time or zone change; no sound there until 4.3 (emulator, docs/DECISIONS.md).
 
 ## References
 - Unfamiliar voices in sleep: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8896625/

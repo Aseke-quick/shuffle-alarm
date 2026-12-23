@@ -1,12 +1,17 @@
+import 'dart:io';
+
 import 'package:shuffle_alarm/platform/alarm_scheduler.dart';
+import 'package:shuffle_alarm/platform/android/android_alarm_scheduler.dart';
 import 'package:shuffle_alarm/platform/screen_wake_lock.dart';
 import 'package:shuffle_alarm/platform/sound_player.dart';
 import 'package:shuffle_alarm/platform/system_notifications.dart';
 
-// The platforms where alarms do not ring yet: Android, iOS and the desktop,
-// until Phases 4 to 6, and the Dart VM of the tests.
+// Every platform but the web, and the Dart VM of the tests. Android has its
+// alarms (task 4.2) but no sound yet (task 4.3); on iOS and the desktop nothing
+// rings until Phases 5 and 6.
 
-AlarmScheduler createAlarmScheduler() => const IdleAlarmScheduler();
+AlarmScheduler createAlarmScheduler() =>
+    Platform.isAndroid ? AndroidAlarmScheduler() : const IdleAlarmScheduler();
 
 SoundPlayer createSoundPlayer() => const SilentSoundPlayer();
 

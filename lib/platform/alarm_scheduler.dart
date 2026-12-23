@@ -4,8 +4,8 @@ import 'package:shuffle_alarm/core/models/alarm.dart';
 /// Tells when an alarm is due to ring. Each platform has its own way
 /// (`CLAUDE.md`), and the app reaches it only through this interface.
 abstract interface class AlarmScheduler {
-  /// Whether alarms ring on this platform yet. Until Phases 4 to 6, only the
-  /// web version rings.
+  /// Whether alarms come due on this platform yet: the web version and
+  /// Android. iOS and the desktop follow in Phases 5 and 6.
   bool get ringsAlarms;
 
   /// Watches [alarms] from now on, instead of the alarms it watched before.
