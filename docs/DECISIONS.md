@@ -642,3 +642,12 @@ Add an entry when a task makes a choice that the code does not explain by itself
 - **Clip:** the user picks the start (whole seconds) up to `ClipWindow.latestStart`; the clip is `ClipWindow.of`, so at most 30 s. Genre `my songs`, intensity 2, so an alarm plays them when that genre is chosen.
 - **Package:** `file_picker` 13 (MIT, all 6 platforms). The file is read in memory and never uploaded.
 - **Limit:** only the web player decodes (Web Audio) for now; other platforms get their players in Phase 4/5 (`addAudio` returns null there, so the sheet says the file cannot be read).
+
+## 2026-12-24 · 4.1 · Android rings through our own Kotlin code, not the `alarm` package
+- **Decision:** a small Kotlin part in `android/`, behind `AlarmScheduler`: `setAlarmClock`, a receiver, and a foreground service that plays the stored plan with `MediaPlayer`. No new package.
+- **Why not `alarm` 5.15.0** (MIT, Android and iOS, active; it also uses `setAlarmClock`): one audio file per alarm, so no rotation without our Dart code running; no receiver for a time or time-zone change; a file it cannot read rings in silence (seen).
+- **Tried side by side** in a throwaway app on the Android 17 emulator (target SDK 37), app process killed. Both rang and opened their screen (no PIN set). Ours changed clips with 19 to 41 ms gaps, each with its own start and volume, and skipped a missing file. It armed again after a time-zone change.
+- **After a reboot with a PIN, before the first unlock:** ours rang on time (21 ms late); the package stayed silent, and after the unlock Android refused its service, so it put the ring off again.
+- **For 4.2 and 4.3:** the receiver and service need `directBootAware`, and the plan a copy in device-protected storage. User songs cannot be read before the first unlock, so a bundled clip stands in. The app's screen does not open then, only the notification with Stop.
+- **Android 17 mutes background sound** unless the app has the exact-alarm permission and plays as `USAGE_ALARM`: keep `USE_EXACT_ALARM` and that usage (https://developer.android.com/about/versions/17/changes/bg-audio).
+- **Not tested:** a real phone, battery savers of phone makers, Do Not Disturb, a night idle, a locked screen with a PIN after the first unlock, older Android versions (task 4.5).
