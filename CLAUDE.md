@@ -19,9 +19,9 @@ The roadmap and task checklist live in `PLAN.md`. Run `/next-task` to work on th
 - Flutter stable, Dart, Material 3.
 - State: flutter_riverpod. Routing: go_router.
 - Storage: drift (SQLite, also on web). Simple settings: shared_preferences.
-- Audio, behind the `SoundPlayer` interface: the web plays through Web Audio (`lib/platform/web/web_sound_player.dart`, docs/DECISIONS.md 2.4); audioplayers (supports all 6 platforms) for the native players from Phase 4. Recording: record. File import: file_picker.
+- Audio, behind the `SoundPlayer` interface: the web plays through Web Audio (`lib/platform/web/web_sound_player.dart`, docs/DECISIONS.md 2.4); Android through its own Kotlin (`RingService.kt`, `SoundChannel.kt`, docs/DECISIONS.md 4.3); audioplayers (supports all 6 platforms) for iOS and the desktop. Recording: record. File import: file_picker.
 - Alarm scheduling, always behind the `AlarmScheduler` interface:
-  - Android: AlarmManager `setAlarmClock` + foreground service + full-screen intent (`alarm` package or own Kotlin plugin, decided in Phase 4).
+  - Android: AlarmManager `setAlarmClock` + foreground service + full-screen intent, in our own Kotlin code (docs/DECISIONS.md, 4.1 to 4.3). Its tests: `cd android && ./gradlew :app:testDebugUnitTest`.
   - iOS 26+: AlarmKit via `flutter_alarmkit` or `alarm_kit` (decided in Phase 5).
   - Desktop: in-app scheduler + tray icon; the app keeps running in the background.
   - Web: in-tab scheduler, test version only.

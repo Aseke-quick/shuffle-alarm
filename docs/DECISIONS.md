@@ -660,3 +660,12 @@ Add an entry when a task makes a choice that the code does not explain by itself
 - **Build:** `desugar_jdk_libs` for `java.time` on Android 7, JUnit for the tests: `cd android && ./gradlew :app:testDebugUnitTest` (needs `JAVA_HOME`; not in CI yet).
 - **Tried on the Android 17 emulator,** app closed: a one-time and a daily alarm, Snooze, a zone and a clock change, a force stop, and a restart with a PIN, before the first unlock.
 - **Limits:** no sound or screen while the app is closed until 4.3, which starts its service where `AlarmStore.update` finds fired rings. A failed call to Android only goes to the debug log until 4.4. No real phone yet (4.5).
+
+## 2026-12-24 · 4.3 · On Android a service plays the ring, and the app follows it
+- **One player:** `RingService` (foreground, `systemExempted`) plays the ring by the clock, with or without the app, until Stop, Snooze or 10 min (`Ring.CAP`, the same as `defaultRingCap`). The ring is in the store, so a service that Android killed goes on where the clock is. In a ring the app's `play` starts nothing, and ends with the clip.
+- **Mixes come from Dart ahead of time** (`ringMixesProvider`): Tonight's mix and six more for a repeating alarm, used in turn. The fired ring says its sound ids, and the app builds the same ring from them (`clipsOfRing`), for the screen and the log.
+- **Own songs:** a copy in the app's private storage, deleted when no mix has it. Before the first unlock after a restart, or when a file cannot be read, a tone plays in its place.
+- **Screen:** a full-screen notification opens it, and `MainActivity` shows over the lock only while a ring rings. Android shows a service's notification up to 10 s late unless it asks for `FOREGROUND_SERVICE_IMMEDIATE`. On a phone in use, it is a banner.
+- **Stop in the notification** only before the first unlock, when the app cannot open: elsewhere it would go around "Hold to stop". The app logs that ring when it opens, without a Morning card.
+- **Tried on the Android 17 emulator:** app closed and locked with a PIN, swiped away, process killed, Snooze, 10 min unanswered, a restart before the first unlock, an own song. The web version still rings in Chrome.
+- **Limits:** the notification permission was given by hand (4.4 asks for it). No real phone, and nobody listened to the sound (4.5).

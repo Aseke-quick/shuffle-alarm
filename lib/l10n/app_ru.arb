@@ -111,6 +111,7 @@
   "storageHintDevice": "Перезапустите приложение. Если не поможет, освободите место на устройстве.",
   "snoozeMinutes": "Отложить на {minutes} мин",
   "stop": "Стоп",
+  "alarmRinging": "Будильник звонит",
   "close": "Закрыть",
   "alarmPill": "Будильник {time}",
   "rangNobodyStopped": "Он звонил {minutes} мин, и его никто не остановил.",

@@ -21,6 +21,8 @@ class AlarmScheduleTest {
     private fun alarm(id: String = "a", hour: Int = 7, days: Set<Int> = emptySet()) =
         AlarmTime(id, hour, 0, days)
 
+    private fun mix(vararg ids: String) = ids.map { Clip(it, "user:$it", 1_000, 21_000, 0.4f) }
+
     private val everyDay = (1..7).toSet()
 
     @Test
@@ -75,7 +77,7 @@ class AlarmScheduleTest {
         assertEquals(at("2026-11-11T07:00"), set.soonest)
 
         val rang = set.advance(at("2026-11-11T07:00:00.040"), almaty)
-        assertEquals(listOf(Fired("a", at("2026-11-11T07:00"), null)), rang.fired)
+        assertEquals(listOf(Fired("a", at("2026-11-11T07:00"), at("2026-11-11T07:00"), null, emptyList())), rang.fired)
         assertEquals(at("2026-11-12T07:00"), rang.soonest)
         // Each ring once.
         assertEquals(rang, rang.advance(at("2026-11-11T07:00:01"), almaty))
@@ -102,14 +104,14 @@ class AlarmScheduleTest {
     fun aRingThatPassedWhileThePhoneWasOffStaysKnown() {
         val back = AlarmSchedule().withAlarms(listOf(alarm(days = everyDay)), at("2026-11-11T06:00"), almaty)
             .advance(at("2026-11-13T09:00"), almaty)
-        assertEquals(listOf(Fired("a", at("2026-11-11T07:00"), null)), back.fired)
+        assertEquals(listOf(Fired("a", at("2026-11-11T07:00"), at("2026-11-11T07:00"), null, emptyList())), back.fired)
         assertEquals(at("2026-11-14T07:00"), back.soonest)
     }
 
     @Test
     fun aNewZoneKeepsTheClockTimeOfAlarmsAndTheMomentOfSnoozes() {
         val now = at("2026-11-11T22:00")
-        val snooze = Snooze("s", at("2026-11-11T21:55"), now + 60_000)
+        val snooze = Snooze("s", at("2026-11-11T21:55"), now + 60_000, "x", emptyList())
         val set = AlarmSchedule().withAlarms(listOf(alarm()), now, almaty).withSnooze(snooze)
 
         val moved = set.advance(now, berlin)
@@ -142,13 +144,13 @@ class AlarmScheduleTest {
     @Test
     fun aSnoozeFiresOnceAndCanBeCancelled() {
         val now = at("2026-11-11T07:01")
-        val snooze = Snooze("a", at("2026-11-11T07:00"), now + 300_000)
+        val snooze = Snooze("a", at("2026-11-11T07:00"), now + 300_000, "x", mix("y"))
         val set = AlarmSchedule().withSnooze(snooze).withSnooze(snooze)
         assertEquals(snooze.at, set.soonest)
         assertNull(set.withoutSnooze("a", snooze.scheduledFor).soonest)
 
         val rang = set.advance(snooze.at, almaty)
-        assertEquals(listOf(Fired("a", snooze.scheduledFor, snooze.at)), rang.fired)
+        assertEquals(listOf(Fired("a", snooze.scheduledFor, snooze.at, "x", listOf("y"))), rang.fired)
         assertNull(rang.soonest)
     }
 
@@ -157,5 +159,79 @@ class AlarmScheduleTest {
         var set = AlarmSchedule().withAlarms(listOf(alarm(days = everyDay)), at("2026-01-01T06:00"), almaty)
         repeat(80) { set = set.advance(set.soonest!!, almaty) }
         assertEquals(AlarmSchedule.MAX_FIRED, set.fired.size)
+    }
+
+    private fun ringing(vararg mixes: List<Clip>) = AlarmSchedule(mixes = mapOf("a" to mixes.toList()))
+        .withAlarms(listOf(alarm(days = everyDay)), at("2026-11-11T06:00"), almaty)
+        .advance(at("2026-11-11T07:00"), almaty)
+
+    @Test
+    fun aRingPlaysTheNextMixOfItsAlarm() {
+        var set = ringing(mix("x"), mix("y", "z"))
+        assertEquals(mix("x"), set.ringing?.mix)
+        assertEquals(listOf("x"), set.fired.single().soundIds)
+        for (next in listOf("y", "x", "y")) {
+            set = set.advance(set.soonest!!, almaty)
+            assertEquals(next, set.ringing?.mix?.first()?.soundId)
+        }
+    }
+
+    @Test
+    fun oneRingAtATime() {
+        val other = AlarmTime("b", 7, 1, emptySet())
+        val seven = AlarmSchedule().withAlarms(listOf(alarm(), other), at("2026-11-11T06:00"), almaty)
+            .advance(at("2026-11-11T07:00"), almaty)
+        val later = seven.advance(at("2026-11-11T07:01"), almaty)
+        assertEquals("a", later.ringing?.alarmId)
+        assertEquals(2, later.fired.size)
+        // Over at its cap, to the millisecond.
+        assertEquals("a", later.advance(at("2026-11-11T07:09:59.999"), almaty).ringing?.alarmId)
+        assertNull(later.advance(at("2026-11-11T07:10"), almaty).ringing)
+    }
+
+    @Test
+    fun aRingFoundLateStillRingsUntilItsCap() {
+        val set = AlarmSchedule().withAlarms(listOf(alarm("a"), alarm("b", hour = 8)), at("2026-11-11T06:00"), almaty)
+        assertEquals("b", set.advance(at("2026-11-11T08:05"), almaty).ringing?.alarmId)
+        assertNull(set.advance(at("2026-11-11T09:00"), almaty).ringing)
+    }
+
+    @Test
+    fun aRingPlaysByTheClock() {
+        val ring = ringing(mix("x", "y")).ringing!!
+        val seven = ring.startsAt
+        assertEquals(Playing(0, ring.mix[0], 0, 20_000), ring.playing(seven - 5))
+        assertEquals(Playing(0, ring.mix[0], 19_999, 1), ring.playing(seven + 19_999))
+        assertEquals(Playing(1, ring.mix[1], 0, 20_000), ring.playing(seven + 20_000))
+        // After the mix, the tone, until the cap.
+        assertEquals("", ring.playing(seven + 40_000)?.clip?.path)
+        assertEquals(1L, ring.playing(seven + Ring.CAP - 1)?.left)
+        assertNull(ring.playing(seven + Ring.CAP))
+    }
+
+    @Test
+    fun aRingWithoutAMixPlaysTheTone() {
+        val ring = ringing().ringing!!
+        val volumes = (0..3).map { ring.playing(ring.startsAt + it * Ring.TONE_LENGTH)!!.clip.volume }
+        assertEquals(listOf(0.4f, 0.7f, 1f, 1f), volumes)
+    }
+
+    @Test
+    fun aRingEndsForTheAppAndWithoutIt() {
+        val set = ringing(mix("x"))
+        val seven = at("2026-11-11T07:00")
+        assertNull(set.withoutRing("a", seven).ringing)
+        assertEquals(set, set.withoutRing("a", seven + 1))
+
+        val stopped = set.stopped(seven + 5_000)
+        assertNull(stopped.ringing)
+        assertEquals(seven + 5_000, stopped.fired.single().stoppedAt)
+    }
+
+    @Test
+    fun knowsTheOwnSoundsOfTheRingsToCome() {
+        val set = ringing(mix("x"), mix("y")).withSnooze(Snooze("a", 1, Long.MAX_VALUE, "x", mix("z")))
+            .copy(mixes = mapOf("a" to listOf(mix("y"), listOf(Clip("b", "assets/b.wav", 0, 1, 1f)))))
+        assertEquals(setOf("user:x", "user:y", "user:z"), set.ownSounds)
     }
 }

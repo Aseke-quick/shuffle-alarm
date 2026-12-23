@@ -326,6 +326,7 @@
     }
   },
   "stop": "Stop",
+  "alarmRinging": "Your alarm is ringing",
   "close": "Close",
   "alarmPill": "Alarm {time}",
   "@alarmPill": {

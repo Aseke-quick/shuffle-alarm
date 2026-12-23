@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:shuffle_alarm/core/due_rings.dart';
 import 'package:shuffle_alarm/core/due_rings.dart' as core show dueRings;
 import 'package:shuffle_alarm/core/models/alarm.dart';
+import 'package:shuffle_alarm/core/ring_mix.dart';
 import 'package:shuffle_alarm/platform/alarm_scheduler.dart';
 
 /// An [AlarmScheduler] that checks the clock every second while the app
@@ -43,6 +44,10 @@ class TickingAlarmScheduler implements AlarmScheduler {
   @override
   bool get ringsAlarms => true;
 
+  /// The app rings, so it has to run.
+  @override
+  bool get ringsAlone => false;
+
   @override
   Stream<DueRing> get dueRings => _due.stream;
 
@@ -56,10 +61,17 @@ class TickingAlarmScheduler implements AlarmScheduler {
   }
 
   @override
-  void schedule(DueRing ring) => _scheduled.add(ring);
+  void schedule(DueRing ring, {List<MixClip> mix = const []}) =>
+      _scheduled.add(ring);
 
   @override
   void cancel(DueRing ring) => _scheduled.remove(ring);
+
+  @override
+  void prepare(Map<String, List<List<MixClip>>> mixes, RingTexts texts) {}
+
+  @override
+  void ended(DueRing ring) {}
 
   /// Checks the clock now, and tells about each ring that came due since the
   /// check before, and each scheduled ring whose start has come: the earliest

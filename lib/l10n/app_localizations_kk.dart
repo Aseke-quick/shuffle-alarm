@@ -419,6 +419,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get stop => 'Тоқтату';
 
   @override
+  String get alarmRinging => 'Оятқыш шырылдап тұр';
+
+  @override
   String get close => 'Жабу';
 
   @override

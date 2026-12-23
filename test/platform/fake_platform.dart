@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:shuffle_alarm/core/due_rings.dart';
 import 'package:shuffle_alarm/core/models/alarm.dart';
+import 'package:shuffle_alarm/core/ring_mix.dart';
 import 'package:shuffle_alarm/platform/alarm_scheduler.dart';
 import 'package:shuffle_alarm/platform/screen_wake_lock.dart';
 import 'package:shuffle_alarm/platform/sound_player.dart';
@@ -12,10 +13,31 @@ import 'package:shuffle_alarm/platform/voice_recorder.dart';
 /// A scheduler that rings when a test says so ([ring]), like the one of the
 /// web version, which rings alarms.
 class FakeAlarmScheduler implements AlarmScheduler {
-  FakeAlarmScheduler({this.ringsAlarms = true});
+  FakeAlarmScheduler({this.ringsAlarms = true, this.ringsAlone = false});
 
   @override
   final bool ringsAlarms;
+
+  @override
+  final bool ringsAlone;
+
+  /// The mixes it was given last, by alarm id.
+  Map<String, List<List<MixClip>>> mixes = const {};
+
+  /// The texts it was given last.
+  RingTexts? texts;
+
+  /// The rings that ended, oldest first.
+  final over = <DueRing>[];
+
+  @override
+  void prepare(Map<String, List<List<MixClip>>> mixes, RingTexts texts) {
+    this.mixes = mixes;
+    this.texts = texts;
+  }
+
+  @override
+  void ended(DueRing ring) => over.add(ring);
 
   /// Each list of alarms it was given to watch, oldest first.
   final watched = <List<Alarm>>[];
@@ -36,7 +58,13 @@ class FakeAlarmScheduler implements AlarmScheduler {
   final scheduled = <DueRing>[];
 
   @override
-  void schedule(DueRing ring) => scheduled.add(ring);
+  void schedule(DueRing ring, {List<MixClip> mix = const []}) {
+    scheduled.add(ring);
+    snoozeMix = mix;
+  }
+
+  /// The mix of the ring it was given to schedule last.
+  List<MixClip> snoozeMix = const [];
 
   @override
   void cancel(DueRing ring) => scheduled.remove(ring);

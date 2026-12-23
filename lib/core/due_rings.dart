@@ -14,6 +14,8 @@ class DueRing {
     required this.scheduledFor,
     DateTime? startsAt,
     this.snoozedSoundId,
+    this.soundIds = const [],
+    this.stoppedAt,
   }) : startsAt = startsAt ?? scheduledFor;
 
   final Alarm alarm;
@@ -31,22 +33,56 @@ class DueRing {
   /// or null for a first ring.
   final String? snoozedSoundId;
 
+  /// The `Sound.id`s this ring plays, in play order, when the platform plays
+  /// it on its own, as Android does (task 4.3). Empty: the app chooses.
+  final List<String> soundIds;
+
+  /// When it was stopped without the app, as on Android's notification before
+  /// the first unlock after a restart. Null: it was not.
+  final DateTime? stoppedAt;
+
+  /// Whether [other] is this ring: the same alarm, set for the same time, and
+  /// the same start, to the millisecond, as a platform keeps it. What is known
+  /// about the ring can differ.
+  bool isSameRing(DueRing other) =>
+      other.alarm.id == alarm.id &&
+      other.scheduledFor.isAtSameMomentAs(scheduledFor) &&
+      other.startsAt.difference(startsAt).abs() <
+          const Duration(milliseconds: 1);
+
   @override
   bool operator ==(Object other) =>
       other is DueRing &&
       other.alarm == alarm &&
       other.scheduledFor == scheduledFor &&
       other.startsAt == startsAt &&
-      other.snoozedSoundId == snoozedSoundId;
+      other.snoozedSoundId == snoozedSoundId &&
+      _sameList(other.soundIds, soundIds) &&
+      other.stoppedAt == stoppedAt;
 
   @override
-  int get hashCode =>
-      Object.hash(alarm, scheduledFor, startsAt, snoozedSoundId);
+  int get hashCode => Object.hash(
+    alarm,
+    scheduledFor,
+    startsAt,
+    snoozedSoundId,
+    Object.hashAll(soundIds),
+    stoppedAt,
+  );
 
   @override
   String toString() =>
       'DueRing(${alarm.id}, scheduledFor: $scheduledFor, startsAt: $startsAt, '
-      'snoozedSoundId: $snoozedSoundId)';
+      'snoozedSoundId: $snoozedSoundId, soundIds: $soundIds, '
+      'stoppedAt: $stoppedAt)';
+}
+
+bool _sameList(List<String> a, List<String> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
 }
 
 /// The rings that came due after [since] and at [now] or before: for each

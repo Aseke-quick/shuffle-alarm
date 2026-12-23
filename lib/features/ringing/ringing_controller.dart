@@ -12,6 +12,7 @@ import 'package:shuffle_alarm/core/models/morning_answer.dart';
 import 'package:shuffle_alarm/core/models/ring_event.dart';
 import 'package:shuffle_alarm/core/models/ring_session.dart';
 import 'package:shuffle_alarm/core/models/sound.dart';
+import 'package:shuffle_alarm/core/ring_mix.dart';
 import 'package:shuffle_alarm/core/ring_plan.dart';
 import 'package:shuffle_alarm/core/ring_position.dart';
 import 'package:shuffle_alarm/core/ring_sequence.dart';
@@ -129,6 +130,11 @@ class SnoozedRings extends Notifier<List<SnoozedRing>> {
 ///   when its repeating alarm is switched off, and it outlives a reload of
 ///   the app: the log says what still comes back.
 ///
+/// A platform that rings without the app, as Android does, plays the ring
+/// itself, and says which sounds (`DueRing.soundIds`): this controller follows
+/// them by the same clock, tells the platform when the ring is over, and logs a
+/// ring that was stopped without the app.
+///
 /// Every sound goes in the log when it ends, so a tab closed in the middle of
 /// a ring leaves it as missed. A log or a weight that cannot be written only
 /// goes to the debug log: an alarm never fails for its log.
@@ -155,6 +161,11 @@ class RingingController extends Notifier<Ringing?> {
   Future<void> _starts = Future.value();
   List<RingClip> _clips = const [];
   Map<String, String> _assets = const {};
+
+  /// What the ring that rings was made of, for the ring after its Snooze.
+  List<Sound> _pool = const [];
+  SoundWeights _weightsOfRing = const SoundWeights.start();
+  Set<String> _notTonight = const {};
 
   /// The session of the ring that rings, or that went quiet last.
   late RingSession _session;
@@ -198,20 +209,18 @@ class RingingController extends Notifier<Ringing?> {
 
   void _onDue(DueRing due) {
     final snoozed = _takeSnoozed(due);
-    if (snoozed == null && due.alarm.repeatDays.isEmpty) {
+    if (snoozed == null &&
+        due.snoozedSoundId == null &&
+        due.alarm.repeatDays.isEmpty) {
       unawaited(_switchOff(due.alarm));
     }
-    final session =
-        snoozed?.session ??
-        RingSession(
-          id: newId(),
-          alarmId: due.alarm.id,
-          scheduledFor: due.scheduledFor,
-        );
     // One at a time: a ring that comes due while another one starts waits to
     // know whether that one rings. The other may be found after its cap, such
     // as after a laptop slept through it, and then this one must ring.
-    final start = _starts.then((_) => _startUnlessRinging(due, session));
+    final start = _starts.then((_) async {
+      final session = snoozed?.session ?? await _sessionOf(due);
+      await _startUnlessRinging(due, session);
+    });
     // The next start goes on also after one that failed, which is reported
     // as before.
     _starts = start.then(
@@ -221,10 +230,39 @@ class RingingController extends Notifier<Ringing?> {
     );
   }
 
+  /// The session of a ring that has none in [snoozedRingsProvider]: a new one,
+  /// or the one in the log when the platform still plays a ring that the app
+  /// knew before it was closed.
+  Future<RingSession> _sessionOf(DueRing due) async {
+    if (due.soundIds.isNotEmpty) {
+      try {
+        final sessions = await ref.read(ringSessionRepositoryProvider).all();
+        for (final session in sessions) {
+          if (session.alarmId == due.alarm.id &&
+              session.scheduledFor.isAtSameMomentAs(due.scheduledFor)) {
+            return session;
+          }
+        }
+      } on Object catch (error) {
+        debugPrint('Could not look for the ring in the log: $error');
+      }
+    }
+    return RingSession(
+      id: newId(),
+      alarmId: due.alarm.id,
+      scheduledFor: due.scheduledFor,
+    );
+  }
+
   /// Starts the ring of [due], unless another one rings: then it is missed.
   Future<void> _startUnlessRinging(DueRing due, RingSession session) async {
     if (!ref.mounted) return;
+    if (due.stoppedAt case final stoppedAt?) {
+      await _logStopped(due, session, stoppedAt);
+      return;
+    }
     final ringing = state;
+    if (ringing != null && ringing.due.isSameRing(due)) return;
     if (ringing != null && !ringing.over) {
       debugPrint(
         'Missed the alarm set for ${due.scheduledFor}: another one rings',
@@ -235,10 +273,30 @@ class RingingController extends Notifier<Ringing?> {
     await _start(due, session);
   }
 
+  /// Logs the ring of [due], which was stopped at [stoppedAt] without the app,
+  /// as [stop] does: the sound at the tap gets heavier. No Morning card, as the
+  /// app may open hours later.
+  Future<void> _logStopped(
+    DueRing due,
+    RingSession session,
+    DateTime stoppedAt,
+  ) async {
+    await _prepareRing(due);
+    if (!ref.mounted) return;
+    final stopped = eventsUntil(
+      _clips,
+      startsAt: due.startsAt,
+      end: stoppedAt,
+      action: RingAction.stop,
+    ).fold(session, (session, event) => session.withEvent(event));
+    _log(stopped);
+    _learn(stopped.events.last.soundId, (weights, id) => weights.afterStop(id));
+  }
+
   /// Takes the snoozed ring that came due as [due] out of the list.
   SnoozedRing? _takeSnoozed(DueRing due) {
     for (final snoozed in ref.read(snoozedRingsProvider)) {
-      if (snoozed.due == due) {
+      if (snoozed.due.isSameRing(due)) {
         _snoozed.remove(snoozed);
         return snoozed;
       }
@@ -261,7 +319,8 @@ class RingingController extends Notifier<Ringing?> {
     }
   }
 
-  Future<void> _start(DueRing due, RingSession session) async {
+  /// Reads what the ring of [due] plays: [_clips] and their audio.
+  Future<void> _prepareRing(DueRing due) async {
     final sounds = await _soundsToPlay();
     final weights = await _weights();
     final plan = await _planOf(due);
@@ -270,7 +329,18 @@ class RingingController extends Notifier<Ringing?> {
     final pool = sounds.isEmpty
         ? [fallbackTone]
         : [for (final stored in sounds) stored.sound];
-    _clips = plan != null && due.snoozedSoundId == null
+    _pool = pool;
+    _weightsOfRing = weights;
+    _notTonight = plan?.notTonight ?? const {};
+    _clips = due.soundIds.isNotEmpty
+        ? clipsOfRing(
+            due.soundIds,
+            due.alarm,
+            pool,
+            weights,
+            snoozedSoundId: due.snoozedSoundId,
+          )
+        : plan != null && due.snoozedSoundId == null
         ? clipsOfPlan(plan, due.alarm, pool, weights)
         : buildRingSequence(
             due.alarm,
@@ -278,8 +348,13 @@ class RingingController extends Notifier<Ringing?> {
             weights,
             newRingSeed(_random),
             snoozedSoundId: due.snoozedSoundId,
-            skipped: plan?.notTonight ?? const {},
+            skipped: _notTonight,
           );
+  }
+
+  Future<void> _start(DueRing due, RingSession session) async {
+    await _prepareRing(due);
+    if (!ref.mounted) return;
     final now = _now;
     final elapsed = now.difference(due.startsAt);
     final missed = ringPosition(_clips, elapsed) == null;
@@ -450,6 +525,7 @@ class RingingController extends Notifier<Ringing?> {
     state = Ringing(due, over: true);
     debugPrint('Missed the alarm set for ${due.scheduledFor}: its time is up');
     if (wasPlaying) unawaited(ref.read(soundPlayerProvider).stop());
+    ref.read(alarmSchedulerProvider).ended(due);
   }
 
   /// Unlocks the sound and plays the ring from where the clock says. Call it
@@ -475,6 +551,7 @@ class RingingController extends Notifier<Ringing?> {
         learn: (weights, id) => weights.afterStop(id),
       );
       _leaveMorningCard(_session);
+      ref.read(alarmSchedulerProvider).ended(ringing.due);
     }
     state = null;
     await ref.read(soundPlayerProvider).stop();
@@ -491,7 +568,9 @@ class RingingController extends Notifier<Ringing?> {
       learn: (weights, id) => weights.afterSnooze(id),
     );
     final back = ringAfterSnooze(ringing.due, soundId: soundId, at: _now);
-    ref.read(alarmSchedulerProvider).schedule(back);
+    ref.read(alarmSchedulerProvider)
+      ..schedule(back, mix: _mixAfterSnooze(back))
+      ..ended(ringing.due);
     _snoozed.add(SnoozedRing(back, _session));
     state = null;
     debugPrint(
@@ -500,6 +579,22 @@ class RingingController extends Notifier<Ringing?> {
     );
     await ref.read(soundPlayerProvider).stop();
   }
+
+  /// What [back] plays on a platform that rings without the app.
+  List<MixClip> _mixAfterSnooze(DueRing back) =>
+      ref.read(alarmSchedulerProvider).ringsAlone
+      ? mixOf(
+          buildRingSequence(
+            back.alarm,
+            _pool,
+            _weightsOfRing.afterSnooze(back.snoozedSoundId!),
+            newRingSeed(_random),
+            snoozedSoundId: back.snoozedSoundId,
+            skipped: _notTonight,
+          ),
+          _assets,
+        )
+      : const [];
 
   /// Ends the ring with a tap, and returns the id of the sound at the tap: the
   /// one that plays, which learns from the tap, or else the one the clock

@@ -423,6 +423,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stop => 'Stop';
 
   @override
+  String get alarmRinging => 'Your alarm is ringing';
+
+  @override
   String get close => 'Close';
 
   @override

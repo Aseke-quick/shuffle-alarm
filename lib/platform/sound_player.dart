@@ -17,8 +17,8 @@ abstract interface class SoundPlayer {
   /// screen measure and preview a file before it is saved.
   Future<Duration?> addAudio(String audioPath, Uint8List bytes);
 
-  /// Whether this platform plays sounds yet. Until Phases 4 to 6, only the
-  /// web version does.
+  /// Whether this platform plays sounds yet: the web version and Android. iOS
+  /// and the desktop follow in Phases 5 and 6.
   bool get playsSounds;
 
   /// Whether sounds can play only after a tap runs [unlock]: in a browser,

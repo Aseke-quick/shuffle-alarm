@@ -5,16 +5,18 @@ import 'package:flutter/services.dart';
 
 import 'package:shuffle_alarm/core/due_rings.dart';
 import 'package:shuffle_alarm/core/models/alarm.dart';
+import 'package:shuffle_alarm/core/ring_mix.dart';
 import 'package:shuffle_alarm/platform/alarm_scheduler.dart';
 
 /// An [AlarmScheduler] that gives the alarms to Android, which keeps them and
-/// wakes up for them while the app is closed (task 4.2). The Android side is
-/// `AlarmChannel.kt`.
+/// wakes up for them while the app is closed (task 4.2), and plays them
+/// (task 4.3). The Android side is `AlarmChannel.kt`.
 ///
 /// Android works out the rings on its own, by the rules of `nextRing`: after
 /// each ring, a restart of the phone, and a change of the time or the zone.
 /// The rings that fired wait there until the app takes them, so a ring that
-/// fired while the app was closed comes out of [dueRings] when it opens.
+/// fired while the app was closed comes out of [dueRings] when it opens. So
+/// does the ring that rings now, also when an earlier run of the app took it.
 class AndroidAlarmScheduler implements AlarmScheduler {
   AndroidAlarmScheduler({this.now = DateTime.now}) {
     _channel.setMethodCallHandler((call) async {
@@ -45,6 +47,9 @@ class AndroidAlarmScheduler implements AlarmScheduler {
   bool get ringsAlarms => true;
 
   @override
+  bool get ringsAlone => true;
+
+  @override
   Stream<DueRing> get dueRings => _due.stream;
 
   @override
@@ -58,13 +63,13 @@ class AndroidAlarmScheduler implements AlarmScheduler {
   /// on. In this order, so that a one-time alarm that rang is not set again.
   void _sync() => _call(() async {
     if (_alarms == null) return;
-    final fired = await _channel.invokeListMethod<Map<Object?, Object?>>(
-      'takeFired',
-    );
-    if (_due.isClosed) return;
-    for (final ring in fired ?? const <Map<Object?, Object?>>[]) {
-      final due = _dueRing(ring);
-      if (due != null) _due.add(due);
+    try {
+      final fired = await _channel.invokeListMethod<Map<Object?, Object?>>(
+        'takeFired',
+      );
+      fired?.forEach(_tell);
+    } finally {
+      _tellLateSnoozes();
     }
     await _channel.invokeMethod<void>('setAlarms', [
       for (final alarm in _alarms!)
@@ -78,45 +83,88 @@ class AndroidAlarmScheduler implements AlarmScheduler {
     ]);
   });
 
-  /// The ring that Android calls [fired], or null when its alarm or its snooze
-  /// is gone. A snooze that fired while the app was closed is not in
-  /// [_scheduled]: it comes due when the app brings it back ([schedule]).
-  DueRing? _dueRing(Map<Object?, Object?> fired) {
+  /// Tells about the ring that Android calls [fired], unless its alarm is
+  /// gone, or is off and nothing rings. A ring that rings without an alarm
+  /// ends: nobody could stop it.
+  void _tell(Map<Object?, Object?> fired) {
     final id = fired['id'];
-    final scheduledFor = _time(fired['scheduledFor']! as int);
-    if (fired['snoozedUntil'] != null) {
-      for (final ring in _scheduled) {
-        if (ring.alarm.id == id &&
-            ring.scheduledFor.isAtSameMomentAs(scheduledFor)) {
-          _scheduled.remove(ring);
-          return ring;
-        }
+    final rings = fired['ringing']! as bool;
+    final alarm = _alarms!.where((alarm) => alarm.id == id).firstOrNull;
+    if (alarm == null) {
+      if (rings) {
+        unawaited(
+          _channel.invokeMethod<void>('endRing', {
+            'id': id,
+            'scheduledFor': fired['scheduledFor'],
+          }),
+        );
       }
-      return null;
+      return;
     }
-    for (final alarm in _alarms!) {
-      if (alarm.id != id || !alarm.enabled) continue;
-      if (alarm.repeatDays.isEmpty) _spent.add(alarm);
-      return DueRing(alarm, scheduledFor: scheduledFor);
+    final snoozedSoundId = fired['snoozedSoundId'] as String?;
+    final scheduledFor = _time(fired['scheduledFor'])!;
+    DueRing? known;
+    if (snoozedSoundId != null) {
+      known = _scheduled
+          .where(
+            (ring) =>
+                ring.alarm.id == id &&
+                ring.scheduledFor.isAtSameMomentAs(scheduledFor),
+          )
+          .firstOrNull;
+      // The app brings an old snooze back from its log (schedule).
+      if (known == null && !rings) return;
+      _scheduled.remove(known);
+    } else {
+      if (!alarm.enabled && !rings) return;
+      if (alarm.enabled && alarm.repeatDays.isEmpty) _spent.add(alarm);
     }
-    return null;
+    _add(
+      DueRing(
+        known?.alarm ?? alarm,
+        scheduledFor: scheduledFor,
+        startsAt: known?.startsAt ?? _time(fired['startsAt']),
+        snoozedSoundId: snoozedSoundId,
+        soundIds: (fired['soundIds']! as List<Object?>).cast(),
+        stoppedAt: _time(fired['stoppedAt']),
+      ),
+    );
+  }
+
+  /// Tells about each snooze that is over and that Android did not tell about,
+  /// such as one that ended while the phone was off.
+  void _tellLateSnoozes() {
+    final late = [
+      for (final ring in _scheduled)
+        if (!ring.startsAt.isAfter(now())) ring,
+    ];
+    _scheduled.removeWhere(late.contains);
+    late.forEach(_add);
+  }
+
+  void _add(DueRing ring) {
+    if (!_due.isClosed) _due.add(ring);
   }
 
   @override
-  void schedule(DueRing ring) {
+  void schedule(DueRing ring, {List<MixClip> mix = const []}) {
     _scheduled.add(ring);
     if (!ring.startsAt.isAfter(now())) {
-      // Not at once: the caller first notes that it waits for this ring.
-      Timer.run(() {
-        if (_scheduled.remove(ring) && !_due.isClosed) _due.add(ring);
-      });
+      // Not at once: the caller first notes that it waits for this ring, and
+      // Android may ring it now.
+      _sync();
       return;
     }
+    // A snooze that comes back from the log: Android has it already, with its
+    // mix.
+    if (mix.isEmpty) return;
     _call(
       () => _channel.invokeMethod<void>('snooze', {
-        ..._snooze(ring),
+        ..._ring(ring),
         // Up to the next millisecond, so that it never fires early.
         'at': (ring.startsAt.microsecondsSinceEpoch / 1000).ceil(),
+        'soundId': ring.snoozedSoundId,
+        'mix': _mix(mix),
       }),
     );
   }
@@ -124,13 +172,42 @@ class AndroidAlarmScheduler implements AlarmScheduler {
   @override
   void cancel(DueRing ring) {
     _scheduled.remove(ring);
-    _call(() => _channel.invokeMethod<void>('cancelSnooze', _snooze(ring)));
+    _call(() => _channel.invokeMethod<void>('cancelSnooze', _ring(ring)));
   }
 
-  Map<String, Object> _snooze(DueRing ring) => {
+  @override
+  void prepare(Map<String, List<List<MixClip>>> mixes, RingTexts texts) =>
+      _call(
+        () => _channel.invokeMethod<void>('setMixes', {
+          'mixes': {
+            for (final MapEntry(key: id, value: rings) in mixes.entries)
+              id: [for (final ring in rings) _mix(ring)],
+          },
+          'channel': texts.channel,
+          'title': texts.title,
+          'stop': texts.stop,
+        }),
+      );
+
+  @override
+  void ended(DueRing ring) =>
+      _call(() => _channel.invokeMethod<void>('endRing', _ring(ring)));
+
+  static Map<String, Object?> _ring(DueRing ring) => {
     'id': ring.alarm.id,
     'scheduledFor': ring.scheduledFor.millisecondsSinceEpoch,
   };
+
+  static List<Object?> _mix(List<MixClip> mix) => [
+    for (final clip in mix)
+      [
+        clip.soundId,
+        clip.audioPath,
+        clip.from.inMilliseconds,
+        clip.to.inMilliseconds,
+        clip.volume,
+      ],
+  ];
 
   void _call(Future<void> Function() call) {
     _calls = _calls.then((_) async {
@@ -151,6 +228,7 @@ class AndroidAlarmScheduler implements AlarmScheduler {
     await _due.close();
   }
 
-  static DateTime _time(int milliseconds) =>
-      DateTime.fromMillisecondsSinceEpoch(milliseconds);
+  static DateTime? _time(Object? milliseconds) => milliseconds == null
+      ? null
+      : DateTime.fromMillisecondsSinceEpoch(milliseconds as int);
 }

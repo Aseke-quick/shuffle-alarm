@@ -111,6 +111,7 @@
   "storageHintDevice": "Қолданбаны қайта іске қосыңыз. Көмектеспесе, құрылғыда орын босатыңыз.",
   "snoozeMinutes": "{minutes} мин кейінге қалдыру",
   "stop": "Тоқтату",
+  "alarmRinging": "Оятқыш шырылдап тұр",
   "close": "Жабу",
   "alarmPill": "Оятқыш {time}",
   "rangNobodyStopped": "Ол {minutes} мин шырылдады, оны ешкім тоқтатпады.",

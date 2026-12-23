@@ -7,6 +7,7 @@ import 'package:shuffle_alarm/design/fonts.dart';
 import 'package:shuffle_alarm/design/theme.dart';
 import 'package:shuffle_alarm/design/tokens.dart';
 import 'package:shuffle_alarm/features/ringing/morning_card.dart';
+import 'package:shuffle_alarm/features/ringing/ring_mixes.dart';
 import 'package:shuffle_alarm/features/ringing/ringing_controller.dart';
 import 'package:shuffle_alarm/features/settings/bedtime_reminder.dart';
 import 'package:shuffle_alarm/features/settings/language.dart';
@@ -32,6 +33,8 @@ class ShuffleAlarmApp extends ConsumerWidget {
           unawaited(openRingingPage(router));
         }
       })
+      // Gives a platform that rings without the app the next mixes.
+      ..listen(ringMixesProvider, (_, _) {})
       // Shows the bedtime reminder when it comes due, while the app runs.
       ..listen(bedtimeReminderProvider, (_, _) {})
       // Reads the setting of the Morning card at the start, so that a Stop

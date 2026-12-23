@@ -428,6 +428,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get stop => 'Стоп';
 
   @override
+  String get alarmRinging => 'Будильник звонит';
+
+  @override
   String get close => 'Закрыть';
 
   @override

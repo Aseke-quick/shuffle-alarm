@@ -191,6 +191,108 @@ void main() {
     );
   });
 
+  group('On a platform that rings without the app', () {
+    const ids = ['strong', 'gentle', 'medium', 'strong'];
+    late _Ring ring;
+    late Alarm daily;
+    setUp(() async {
+      ring = await _Ring.open(ringsAlone: true);
+      daily = await ring.save(_alarm('daily', days: _everyDay));
+    });
+    tearDown(() => ring.close());
+
+    Future<void> due(DueRing due, {Duration late = Duration.zero}) async {
+      ring.now = due.startsAt.add(late);
+      ring.scheduler.ring(due);
+      await ring.settle();
+    }
+
+    DueRing own({DateTime? stoppedAt}) => DueRing(
+      daily,
+      scheduledFor: _seven,
+      soundIds: ids,
+      stoppedAt: stoppedAt,
+    );
+
+    test('a ring follows the sounds of the platform, and tells it that it is '
+        'over', () async {
+      await ring.due(daily);
+      final own = ring.ringing!.due;
+      await ring.stop();
+      expect(ring.scheduler.over, [own]);
+    });
+
+    test('a ring plays in the order the platform plays', () async {
+      daily = await ring.save(
+        _alarm('daily', days: _everyDay).copyWith(gentleStart: false),
+      );
+      await due(own());
+      await ring.nextClip();
+      await ring.nextClip();
+
+      expect(
+        [for (final play in ring.player.plays) play.asset],
+        [_asset('strong'), _asset('gentle'), _asset('medium')],
+      );
+    });
+
+    test('the mix after Snooze goes to the platform, without the sound at the '
+        'tap at its start', () async {
+      await due(own());
+      final playing = ring.ringing!.sound!.id;
+      await ring.snooze();
+
+      expect(ring.scheduler.over, hasLength(1));
+      final mix = ring.scheduler.snoozeMix;
+      expect(mix.first.soundId, isNot(playing));
+      expect(mix.first.audioPath, _asset(mix.first.soundId));
+      expect(mix.first.volume, 1);
+    });
+
+    test('a ring that still rings when the app opens again goes on in its '
+        'session', () async {
+      final before = RingSession(
+        id: 'before',
+        alarmId: daily.id,
+        scheduledFor: _seven,
+        events: [
+          RingEvent(
+            soundId: 'strong',
+            startedAt: _seven,
+            endedAt: _seven.add(const Duration(seconds: 20)),
+            action: RingAction.timeout,
+          ),
+        ],
+      );
+      await RingSessionRepository(ring.db).save(before);
+      await due(own(), late: const Duration(seconds: 25));
+      // Such as its snooze, which the log brought back.
+      await due(own(), late: const Duration(seconds: 26));
+      await ring.stop();
+      await ring.settle();
+
+      final session = (await ring.sessions).single;
+      expect(session.id, 'before');
+      expect(session.events, hasLength(2));
+      expect(session.outcome, RingOutcome.stopped);
+    });
+
+    test('a ring stopped without the app is logged with its sounds', () async {
+      await due(
+        own(stoppedAt: _seven.add(const Duration(seconds: 25))),
+        late: const Duration(hours: 1),
+      );
+
+      expect(ring.ringing, isNull);
+      expect(ring.player.plays, isEmpty);
+      final session = (await ring.sessions).single;
+      expect(session.outcome, RingOutcome.stopped);
+      expect(session.events, hasLength(2));
+      expect(session.events.last.played, isTrue);
+      expect(ring.card, isNull);
+    });
+  });
+
   group('Stop', () {
     test('ends the sound and the ring', () async {
       final alarm = await ring.save(_alarm('a', days: _everyDay));
@@ -1991,6 +2093,7 @@ class _Ring {
 
   static Future<_Ring> open({
     bool withSounds = true,
+    bool ringsAlone = false,
     List<Alarm> alarms = const [],
     List<RingSession> history = const [],
     List<Override> Function(AppDatabase db)? overrides,
@@ -2012,7 +2115,9 @@ class _Ring {
     final container = ProviderContainer.test(
       overrides: [
         databaseProvider.overrideWithValue(db),
-        alarmSchedulerProvider.overrideWithValue(FakeAlarmScheduler()),
+        alarmSchedulerProvider.overrideWithValue(
+          FakeAlarmScheduler(ringsAlone: ringsAlone),
+        ),
         soundPlayerProvider.overrideWithValue(FakeSoundPlayer()),
         nowProvider.overrideWithValue(() => ring.now),
         ...?overrides?.call(db),

@@ -766,6 +766,12 @@ abstract class AppLocalizations {
   /// **'Stop'**
   String get stop;
 
+  /// No description provided for @alarmRinging.
+  ///
+  /// In en, this message translates to:
+  /// **'Your alarm is ringing'**
+  String get alarmRinging;
+
   /// No description provided for @close.
   ///
   /// In en, this message translates to:

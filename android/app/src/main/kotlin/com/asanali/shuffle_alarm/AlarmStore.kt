@@ -32,8 +32,19 @@ class AlarmStore(private val context: Context) {
         // The clock first: if the app is killed in between, the next ring is still set.
         arm(next.soonest)
         prefs.edit().putString(KEY, toJson(next).toString()).commit()
+        if (!RingService.follow(context, next.ringing)) {
+            // Android lets an app start its service from an alarm clock, always.
+            val soon = System.currentTimeMillis() + 1000
+            arm(minOf(soon, next.soonest ?: soon))
+        }
+        MainActivity.showOverLock(next.ringing != null)
         if (next.fired.isNotEmpty()) AlarmChannel.tellFired()
         return next
+    }
+
+    /** The ring that rings now, if any, and the texts of its notification. */
+    fun ringing(): Pair<Ring?, Texts> = load().let { schedule ->
+        schedule.ringing?.takeUnless { it.isOver(System.currentTimeMillis()) } to schedule.texts
     }
 
     private fun arm(at: Long?) {
@@ -86,14 +97,38 @@ class AlarmStore(private val context: Context) {
                 .putOpt("lastRing", it.lastRing)
         }))
         .put("snoozes", JSONArray(schedule.snoozes.map {
-            JSONObject().put("id", it.alarmId).put("scheduledFor", it.scheduledFor).put("at", it.at)
+            JSONObject()
+                .put("id", it.alarmId)
+                .put("scheduledFor", it.scheduledFor)
+                .put("at", it.at)
+                .put("soundId", it.soundId)
+                .put("mix", toJson(it.mix))
         }))
         .put("fired", JSONArray(schedule.fired.map {
             JSONObject()
                 .put("id", it.alarmId)
                 .put("scheduledFor", it.scheduledFor)
-                .putOpt("snoozedUntil", it.snoozedUntil)
+                .put("startsAt", it.startsAt)
+                .putOpt("snoozedSoundId", it.snoozedSoundId)
+                .put("soundIds", JSONArray(it.soundIds))
+                .putOpt("stoppedAt", it.stoppedAt)
         }))
+        .putOpt("ringing", schedule.ringing?.let {
+            JSONObject()
+                .put("id", it.alarmId)
+                .put("scheduledFor", it.scheduledFor)
+                .put("startsAt", it.startsAt)
+                .putOpt("snoozedSoundId", it.snoozedSoundId)
+                .put("mix", toJson(it.mix))
+        })
+        .put("mixes", JSONObject(schedule.mixes.mapValues { (_, mixes) ->
+            JSONArray(mixes.map(::toJson))
+        }))
+        .put("texts", JSONArray(listOf(schedule.texts.channel, schedule.texts.title, schedule.texts.stop)))
+
+    private fun toJson(mix: List<Clip>) = JSONArray(
+        mix.map { JSONArray(listOf(it.soundId, it.path, it.from, it.to, it.volume.toDouble())) },
+    )
 
     private fun fromJson(json: JSONObject) = AlarmSchedule(
         alarms = json.getJSONArray("alarms").objects().map {
@@ -110,12 +145,48 @@ class AlarmStore(private val context: Context) {
             )
         },
         snoozes = json.getJSONArray("snoozes").objects().map {
-            Snooze(it.getString("id"), it.getLong("scheduledFor"), it.getLong("at"))
+            Snooze(
+                it.getString("id"),
+                it.getLong("scheduledFor"),
+                it.getLong("at"),
+                it.getString("soundId"),
+                mix(it.getJSONArray("mix")),
+            )
         },
         fired = json.getJSONArray("fired").objects().map {
-            Fired(it.getString("id"), it.getLong("scheduledFor"), it.longOrNull("snoozedUntil"))
+            val ids = it.getJSONArray("soundIds")
+            Fired(
+                it.getString("id"),
+                it.getLong("scheduledFor"),
+                it.getLong("startsAt"),
+                it.stringOrNull("snoozedSoundId"),
+                (0 until ids.length()).map(ids::getString),
+                it.longOrNull("stoppedAt"),
+            )
         },
+        ringing = json.optJSONObject("ringing")?.let {
+            Ring(
+                it.getString("id"),
+                it.getLong("scheduledFor"),
+                it.getLong("startsAt"),
+                it.stringOrNull("snoozedSoundId"),
+                mix(it.getJSONArray("mix")),
+            )
+        },
+        mixes = json.getJSONObject("mixes").let { mixes ->
+            mixes.keys().asSequence().associateWith { id ->
+                val list = mixes.getJSONArray(id)
+                (0 until list.length()).map { mix(list.getJSONArray(it)) }
+            }
+        },
+        texts = json.getJSONArray("texts").let { Texts(it.getString(0), it.getString(1), it.getString(2)) },
     )
+
+    private fun mix(json: JSONArray) = (0 until json.length()).map(json::getJSONArray).map {
+        Clip(it.getString(0), it.getString(1), it.getLong(2), it.getLong(3), it.getDouble(4).toFloat())
+    }
+
+    private fun JSONObject.stringOrNull(key: String) = if (has(key)) getString(key) else null
 
     private fun JSONArray.objects() = (0 until length()).map(::getJSONObject)
 

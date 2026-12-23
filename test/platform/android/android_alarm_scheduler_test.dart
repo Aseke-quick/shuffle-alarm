@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shuffle_alarm/core/due_rings.dart';
 import 'package:shuffle_alarm/core/models/alarm.dart';
 import 'package:shuffle_alarm/core/models/clock_time.dart';
+import 'package:shuffle_alarm/core/ring_mix.dart';
 import 'package:shuffle_alarm/platform/android/android_alarm_scheduler.dart';
 
 void main() {
@@ -48,7 +49,7 @@ void main() {
     await phone.tellFired();
     await phone.tellFired();
 
-    expect(due, [DueRing(daily, scheduledFor: seven)]);
+    expect(due, [DueRing(daily, scheduledFor: seven, soundIds: _ids)]);
     expect(phone.alarms, hasLength(1));
   });
 
@@ -60,7 +61,7 @@ void main() {
     scheduler.watch([daily]);
     await pumpEventQueue();
 
-    expect(due, [DueRing(daily, scheduledFor: seven)]);
+    expect(due, [DueRing(daily, scheduledFor: seven, soundIds: _ids)]);
   });
 
   test('a one-time alarm that rang is not set again until the person '
@@ -68,7 +69,7 @@ void main() {
     phone.fire('once', seven);
     scheduler.watch([once]);
     await pumpEventQueue();
-    expect(due, [DueRing(once, scheduledFor: seven)]);
+    expect(due, [DueRing(once, scheduledFor: seven, soundIds: _ids)]);
     expect(phone.alarms, isEmpty);
 
     // Another alarm changes before the app has switched this one off.
@@ -104,24 +105,31 @@ void main() {
     test('comes back when Android fires it, with its sound', () async {
       scheduler
         ..watch([daily])
-        ..schedule(ring);
+        ..schedule(ring, mix: _mix);
       await pumpEventQueue();
       final at = seven.millisecondsSinceEpoch + 5 * 60 * 1000 + 1;
       expect(phone.calls.last.arguments, {
         'id': 'daily',
         'scheduledFor': seven.millisecondsSinceEpoch,
         'at': at,
+        'soundId': 'sound',
+        'mix': [
+          ['a', 'a.wav', 1000, 21000, 0.4],
+        ],
       });
 
-      phone.fire('daily', seven, snoozedUntil: at);
+      phone.fire('daily', seven, startsAt: at);
       await phone.tellFired();
       await phone.tellFired();
-      expect(due, [ring]);
+      expect(due.single.isSameRing(ring), isTrue);
+      expect(due.single.startsAt, ring.startsAt);
+      expect(due.single.snoozedSoundId, 'sound');
+      expect(due.single.soundIds, _ids);
     });
 
     test('that ended while the app was closed comes due once, after the '
         'caller has noted it', () async {
-      phone.fire('daily', seven, snoozedUntil: 1);
+      phone.fire('daily', seven, startsAt: 1);
       scheduler.watch([daily]);
       await pumpEventQueue();
       expect(due, isEmpty);
@@ -141,10 +149,96 @@ void main() {
       await pumpEventQueue();
       expect(phone.calls.last.method, 'cancelSnooze');
 
-      phone.fire('daily', seven, snoozedUntil: 1);
+      phone.fire('daily', seven, startsAt: 1);
       await phone.tellFired();
       expect(due, isEmpty);
     });
+  });
+
+  group('a ring that rings while the app opens', () {
+    test('comes due also when its one-time alarm is off already', () async {
+      phone.fire('once', seven, ringing: true);
+      final off = once.copyWith(enabled: false);
+      scheduler.watch([off]);
+      await pumpEventQueue();
+
+      expect(due, [DueRing(off, scheduledFor: seven, soundIds: _ids)]);
+    });
+
+    test('is the same ring when the log brings its snooze back', () async {
+      final at = seven.subtract(const Duration(minutes: 6));
+      phone.fire(
+        'daily',
+        at,
+        startsAt: seven.millisecondsSinceEpoch,
+        ringing: true,
+      );
+      scheduler.watch([daily]);
+      await pumpEventQueue();
+      expect(due.single.startsAt, seven);
+      expect(due.single.snoozedSoundId, 'sound');
+
+      scheduler.schedule(
+        DueRing(
+          daily,
+          scheduledFor: at,
+          startsAt: seven.subtract(const Duration(microseconds: 300)),
+          snoozedSoundId: 'sound',
+        ),
+      );
+      await pumpEventQueue();
+      // So the controller knows that it rings already.
+      expect(due, hasLength(2));
+      expect(due.last.isSameRing(due.first), isTrue);
+    });
+
+    test('ends when its alarm is gone', () async {
+      phone.fire('gone', seven, ringing: true);
+      scheduler.watch([daily]);
+      await pumpEventQueue();
+
+      expect(due, isEmpty);
+      final end = phone.calls.singleWhere((call) => call.method == 'endRing');
+      expect(end.arguments, {
+        'id': 'gone',
+        'scheduledFor': seven.millisecondsSinceEpoch,
+      });
+    });
+  });
+
+  test('says when a ring was stopped without the app', () async {
+    final stop = seven.add(const Duration(minutes: 2));
+    phone.fire('daily', seven, stoppedAt: stop);
+    scheduler.watch([daily]);
+    await pumpEventQueue();
+
+    expect(due.single.stoppedAt, stop);
+  });
+
+  test('gives Android the mixes, the texts and the end of a ring', () async {
+    scheduler
+      ..prepare(
+        {
+          'daily': [_mix],
+        },
+        (channel: 'Alarms', title: 'Rings', stop: 'Stop'),
+      )
+      ..ended(DueRing(daily, scheduledFor: seven));
+    await pumpEventQueue();
+
+    expect(phone.calls.first.arguments, {
+      'mixes': {
+        'daily': [
+          [
+            ['a', 'a.wav', 1000, 21000, 0.4],
+          ],
+        ],
+      },
+      'channel': 'Alarms',
+      'title': 'Rings',
+      'stop': 'Stop',
+    });
+    expect(phone.calls.last.method, 'endRing');
   });
 
   test('goes on after a call that failed', () async {
@@ -166,6 +260,18 @@ Alarm _alarm(String id, {Set<int> days = const {}, bool enabled = true}) =>
       repeatDays: days,
       enabled: enabled,
     );
+
+const _ids = ['a', 'b'];
+
+const _mix = [
+  MixClip(
+    soundId: 'a',
+    audioPath: 'a.wav',
+    from: Duration(seconds: 1),
+    to: Duration(seconds: 21),
+    volume: 0.4,
+  ),
+];
 
 /// The Android side of the channel.
 class _Phone {
@@ -197,12 +303,22 @@ class _Phone {
     for (final alarm in alarms) (alarm! as Map<Object?, Object?>)['id'],
   ];
 
-  void fire(String id, DateTime scheduledFor, {int? snoozedUntil}) =>
-      _fired.add({
-        'id': id,
-        'scheduledFor': scheduledFor.millisecondsSinceEpoch,
-        'snoozedUntil': snoozedUntil,
-      });
+  /// The ring of the alarm with [id] fires. With [startsAt], after Snooze.
+  void fire(
+    String id,
+    DateTime scheduledFor, {
+    int? startsAt,
+    bool ringing = false,
+    DateTime? stoppedAt,
+  }) => _fired.add({
+    'id': id,
+    'scheduledFor': scheduledFor.millisecondsSinceEpoch,
+    'startsAt': startsAt ?? scheduledFor.millisecondsSinceEpoch,
+    'snoozedSoundId': startsAt == null ? null : 'sound',
+    'soundIds': _ids,
+    'stoppedAt': stoppedAt?.millisecondsSinceEpoch,
+    'ringing': ringing,
+  });
 
   Future<void> tellFired() async {
     unawaited(
