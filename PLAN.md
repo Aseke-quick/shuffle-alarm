@@ -184,6 +184,7 @@ Done when: testers can install the app on every platform.
 - 2026-12-24 · 4.2 · Android keeps the alarms and fires them with the app closed, after a restart (also before the first unlock) and after a time or zone change; no sound there until 4.3 (emulator, docs/DECISIONS.md).
 - 2026-12-24 · 4.3 · Android rings over the lock screen: a service plays the mix with its volume ramp, also with the app closed, swiped away or killed (emulator, docs/DECISIONS.md).
 - 2026-12-24 · 4.4 · Android explains and asks for notifications, exact alarms and full-screen notifications, and points to battery settings (emulator).
+- 2026-12-24 · 4.5 · Not run: no real Android phone yet, so Phase 4 stays open.
 
 ## References
 - Unfamiliar voices in sleep: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8896625/
