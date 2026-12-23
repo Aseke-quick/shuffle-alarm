@@ -99,7 +99,7 @@ Goal: alarms ring reliably on a real phone, even when the app is closed.
 - [x] 4.1 Spike: `alarm` package vs a small Kotlin plugin (`setAlarmClock` + foreground service + full-screen intent). Pick one and record why in `docs/DECISIONS.md`.
 - [x] 4.2 `AndroidAlarmScheduler`: single-fire alarms; reschedule after each ring, after reboot, and after a time or time-zone change.
 - [x] 4.3 Ring over the lock screen (full-screen intent); a foreground service plays the rotation with the volume ramp.
-- [ ] 4.4 Permission onboarding: notifications, exact alarms, full-screen notifications, battery-optimization tips.
+- [x] 4.4 Permission onboarding: notifications, exact alarms, full-screen notifications, battery-optimization tips.
 - [ ] 4.5 Alarm test checklist on a real phone: app open / in background / swiped away / phone locked / after reboot / Do Not Disturb on / phone idle overnight.
 
 Done when: every 4.5 check passes on at least one real Android phone.
@@ -183,6 +183,7 @@ Done when: testers can install the app on every platform.
 - 2026-12-24 · 4.1 · Android rings through our own Kotlin code, not the `alarm` package: only ours rotated clips with the app killed and rang after a reboot before the first unlock (emulator, docs/DECISIONS.md).
 - 2026-12-24 · 4.2 · Android keeps the alarms and fires them with the app closed, after a restart (also before the first unlock) and after a time or zone change; no sound there until 4.3 (emulator, docs/DECISIONS.md).
 - 2026-12-24 · 4.3 · Android rings over the lock screen: a service plays the mix with its volume ramp, also with the app closed, swiped away or killed (emulator, docs/DECISIONS.md).
+- 2026-12-24 · 4.4 · Android explains and asks for notifications, exact alarms and full-screen notifications, and points to battery settings (emulator).
 
 ## References
 - Unfamiliar voices in sleep: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8896625/

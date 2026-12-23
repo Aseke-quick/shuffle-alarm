@@ -247,5 +247,21 @@
   "creditsOwn": "Wakemix үшін жасалған",
   "creditsEmpty": "Авторлар тізіміне енетін дыбыстар әлі жоқ.",
   "creditsError": "Авторлар тізімін оқу мүмкін болмады.",
-  "soundLibrary": "Дыбыстар кітапханасы"
+  "soundLibrary": "Дыбыстар кітапханасы",
+  "alarmPermissions": "Оятқыш сенімді шылдырлауы үшін",
+  "alarmPermissionsIntro": "Wakemix-ке не істеуге болатынын өзіңіз шешесіз. Бұл рұқсаттар оятқыштың уақытында шылдырлауына көмектеседі.",
+  "permissionNotifications": "Хабарландырулар",
+  "permissionNotificationsExplain": "Шылдырлау экраны хабарландыру арқылы ашылады.",
+  "permissionExactAlarms": "Дәл уақыттағы оятқыш",
+  "permissionExactAlarmsExplain": "Онсыз Android кешігіп шылдырлауы мүмкін.",
+  "permissionFullScreen": "Құлып үстіндегі экран",
+  "permissionFullScreenExplain": "Телефон құлыпталса да Stop және Snooze көрсетіледі.",
+  "permissionBattery": "Батарея үнемдеу",
+  "permissionBatteryExplain": "Кейбір телефондар батареяны үнемдеу үшін қолданбаларды тоқтатады. Оятқыш кешіксе, Wakemix шектеуін алып тастаңыз.",
+  "permissionAllow": "Рұқсат беру",
+  "permissionAllowed": "Рұқсат берілген",
+  "openSettings": "Баптауларды ашу",
+  "alarmMayNotRing": "Оятқыш шылдырламауы мүмкін",
+  "alarmMayNotRingExplain": "Қажетті рұқсаттың бірі әлі берілмеген.",
+  "fixPermissions": "Не жетіспейтінін көру"
 }

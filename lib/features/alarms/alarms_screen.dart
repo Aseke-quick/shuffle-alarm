@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-
 import 'package:shuffle_alarm/core/bedtime.dart';
 import 'package:shuffle_alarm/core/models/alarm.dart';
 import 'package:shuffle_alarm/core/next_ring.dart';
@@ -27,6 +26,7 @@ import 'package:shuffle_alarm/features/alarms/database_error_view.dart';
 import 'package:shuffle_alarm/features/alarms/tonight_mix.dart';
 import 'package:shuffle_alarm/features/alarms/tonight_mix_screen.dart';
 import 'package:shuffle_alarm/features/ringing/snooze_cards.dart';
+import 'package:shuffle_alarm/features/settings/permissions_card.dart';
 import 'package:shuffle_alarm/features/settings/settings_button.dart';
 import 'package:shuffle_alarm/l10n/texts.dart';
 
@@ -88,6 +88,7 @@ class _Alarms extends StatelessWidget {
                     ),
                     notices: [
                       const SnoozeCards(),
+                      PermissionsCard(hasAlarms: alarms.isNotEmpty),
                       ArmCard(alarms: alarms),
                     ],
                   ),
@@ -106,6 +107,7 @@ class _Alarms extends StatelessWidget {
             child: ListView(
               children: [
                 const SnoozeCards(),
+                PermissionsCard(hasAlarms: alarms.isNotEmpty),
                 ArmCard(alarms: alarms),
                 _NextAlarm(alarms: alarms),
                 _Tracklist(alarms: alarms),

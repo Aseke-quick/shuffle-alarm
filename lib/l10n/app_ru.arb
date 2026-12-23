@@ -247,5 +247,21 @@
   "creditsOwn": "Сделано для Wakemix",
   "creditsEmpty": "Пока нет звуков для списка авторов.",
   "creditsError": "Не удалось прочитать список авторов.",
-  "soundLibrary": "Библиотека звуков"
+  "soundLibrary": "Библиотека звуков",
+  "alarmPermissions": "Чтобы будильник сработал",
+  "alarmPermissionsIntro": "Вы решаете, что можно Wakemix. Эти разрешения помогают будильнику звонить вовремя.",
+  "permissionNotifications": "Уведомления",
+  "permissionNotificationsExplain": "Экран звонка открывается через уведомление.",
+  "permissionExactAlarms": "Точные будильники",
+  "permissionExactAlarmsExplain": "Без этого Android может зазвонить с опозданием.",
+  "permissionFullScreen": "Экран поверх блокировки",
+  "permissionFullScreenExplain": "Показывает Stop и Snooze, даже когда телефон заблокирован.",
+  "permissionBattery": "Экономия батареи",
+  "permissionBatteryExplain": "Некоторые телефоны останавливают приложения ради батареи. Если будильник опаздывает, снимите ограничения для Wakemix.",
+  "permissionAllow": "Разрешить",
+  "permissionAllowed": "Разрешено",
+  "openSettings": "Открыть настройки",
+  "alarmMayNotRing": "Будильник может не сработать",
+  "alarmMayNotRingExplain": "Кое-что из нужного ещё не разрешено.",
+  "fixPermissions": "Посмотреть, чего не хватает"
 }

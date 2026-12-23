@@ -15,6 +15,7 @@ import 'package:shuffle_alarm/features/ringing/morning_card.dart';
 import 'package:shuffle_alarm/features/ringing/morning_card_screen.dart';
 import 'package:shuffle_alarm/features/ringing/ringing_controller.dart';
 import 'package:shuffle_alarm/features/ringing/ringing_screen.dart';
+import 'package:shuffle_alarm/features/settings/alarm_permissions_screen.dart';
 import 'package:shuffle_alarm/features/settings/bedtime_reminder_screen.dart';
 import 'package:shuffle_alarm/features/settings/credits_screen.dart';
 import 'package:shuffle_alarm/features/settings/settings_button.dart';
@@ -124,6 +125,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: BedtimeReminderScreen.path,
         pageBuilder: (context, state) =>
             _page(context, state, const BedtimeReminderScreen()),
+      ),
+      // Above everything: the first saved alarm, the card on Alarms and a
+      // Settings row open it.
+      GoRoute(
+        path: AlarmPermissionsScreen.path,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) =>
+            _page(context, state, const AlarmPermissionsScreen()),
       ),
       // Above Settings, whose Credits row opens it.
       GoRoute(

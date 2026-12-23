@@ -922,4 +922,57 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get soundLibrary => 'Библиотека звуков';
+
+  @override
+  String get alarmPermissions => 'Чтобы будильник сработал';
+
+  @override
+  String get alarmPermissionsIntro =>
+      'Вы решаете, что можно Wakemix. Эти разрешения помогают будильнику звонить вовремя.';
+
+  @override
+  String get permissionNotifications => 'Уведомления';
+
+  @override
+  String get permissionNotificationsExplain =>
+      'Экран звонка открывается через уведомление.';
+
+  @override
+  String get permissionExactAlarms => 'Точные будильники';
+
+  @override
+  String get permissionExactAlarmsExplain =>
+      'Без этого Android может зазвонить с опозданием.';
+
+  @override
+  String get permissionFullScreen => 'Экран поверх блокировки';
+
+  @override
+  String get permissionFullScreenExplain =>
+      'Показывает Stop и Snooze, даже когда телефон заблокирован.';
+
+  @override
+  String get permissionBattery => 'Экономия батареи';
+
+  @override
+  String get permissionBatteryExplain =>
+      'Некоторые телефоны останавливают приложения ради батареи. Если будильник опаздывает, снимите ограничения для Wakemix.';
+
+  @override
+  String get permissionAllow => 'Разрешить';
+
+  @override
+  String get permissionAllowed => 'Разрешено';
+
+  @override
+  String get openSettings => 'Открыть настройки';
+
+  @override
+  String get alarmMayNotRing => 'Будильник может не сработать';
+
+  @override
+  String get alarmMayNotRingExplain => 'Кое-что из нужного ещё не разрешено.';
+
+  @override
+  String get fixPermissions => 'Посмотреть, чего не хватает';
 }

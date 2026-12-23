@@ -669,3 +669,11 @@ Add an entry when a task makes a choice that the code does not explain by itself
 - **Stop in the notification** only before the first unlock, when the app cannot open: elsewhere it would go around "Hold to stop". The app logs that ring when it opens, without a Morning card.
 - **Tried on the Android 17 emulator:** app closed and locked with a PIN, swiped away, process killed, Snooze, 10 min unanswered, a restart before the first unlock, an own song. The web version still rings in Chrome.
 - **Limits:** the notification permission was given by hand (4.4 asks for it). No real phone, and nobody listened to the sound (4.5).
+
+## 2026-12-24 · 4.4 · Permissions on one screen, asked only on a tap
+- `AlarmPermissions` (Android only; `PermissionChannel.kt`): notifications, exact alarms, full-screen notifications, and a button to the battery settings. Nothing is asked without a tap.
+- The screen opens after the first saved alarm if something is missing, from a card on Alarms while it is, and from Settings. It reads again when the app comes back to the front.
+- Battery: no direct "ignore optimizations" request (Play restricts it), only the system list.
+- Android stops showing its question after two refusals, so the button then opens the app's notification settings.
+- Tried on the Android 17 emulator: notifications and full screen off and on. Exact alarms cannot be switched off there (`USE_EXACT_ALARM`).
+

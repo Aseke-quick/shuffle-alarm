@@ -22,7 +22,10 @@ import 'package:shuffle_alarm/features/alarms/alarm_texts.dart';
 import 'package:shuffle_alarm/features/alarms/alarm_writes.dart';
 import 'package:shuffle_alarm/features/alarms/clock.dart';
 import 'package:shuffle_alarm/features/alarms/database_error_view.dart';
+import 'package:shuffle_alarm/features/settings/alarm_permissions.dart';
+import 'package:shuffle_alarm/features/settings/alarm_permissions_screen.dart';
 import 'package:shuffle_alarm/l10n/texts.dart';
+import 'package:shuffle_alarm/platform/alarm_permissions.dart';
 
 /// The page that adds an alarm or changes one: its time, repeat days, label
 /// and genres. Save keeps the alarm and switches it on; the bin deletes it.
@@ -320,10 +323,20 @@ class _AlarmFormState extends ConsumerState<_AlarmForm> {
 
   Future<void> _save() async {
     setState(() => _busy = true);
+    // The first alarm is the moment to ask for what it needs to ring.
+    final first = ref.read(alarmsProvider).value?.isEmpty ?? false;
     final saved = await saveAlarm(context, ref, _edited());
     if (!mounted) return;
     if (saved) {
-      context.pop();
+      final missing = first
+          ? await ref.read(missingPermissionsProvider.future)
+          : const <AlarmPermission>{};
+      if (!mounted) return;
+      if (missing.isEmpty) {
+        context.pop();
+      } else {
+        context.pushReplacement(AlarmPermissionsScreen.path);
+      }
     } else {
       setState(() => _busy = false);
     }

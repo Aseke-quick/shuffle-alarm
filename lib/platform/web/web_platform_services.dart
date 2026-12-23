@@ -1,3 +1,4 @@
+import 'package:shuffle_alarm/platform/alarm_permissions.dart';
 import 'package:shuffle_alarm/platform/alarm_scheduler.dart';
 import 'package:shuffle_alarm/platform/screen_wake_lock.dart';
 import 'package:shuffle_alarm/platform/sound_player.dart';
@@ -18,6 +19,8 @@ AlarmScheduler createAlarmScheduler() => TickingAlarmScheduler(
 );
 
 SoundPlayer createSoundPlayer() => WebSoundPlayer();
+
+AlarmPermissions createAlarmPermissions() => const NoAlarmPermissions();
 
 ScreenWakeLock createScreenWakeLock() => WebScreenWakeLock();
 

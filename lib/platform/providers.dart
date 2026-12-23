@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:shuffle_alarm/data/providers.dart';
+import 'package:shuffle_alarm/platform/alarm_permissions.dart';
 import 'package:shuffle_alarm/platform/alarm_scheduler.dart';
 import 'package:shuffle_alarm/platform/idle_platform_services.dart'
     if (dart.library.js_interop) 'package:shuffle_alarm/platform/web/web_platform_services.dart';
@@ -45,3 +46,8 @@ final voiceRecorderProvider = Provider<VoiceRecorder>((ref) {
   ref.onDispose(() => unawaited(recorder.dispose()));
   return recorder;
 });
+
+/// The [AlarmPermissions] of the platform the app runs on. Tests override it.
+final alarmPermissionsProvider = Provider<AlarmPermissions>(
+  (ref) => createAlarmPermissions(),
+);

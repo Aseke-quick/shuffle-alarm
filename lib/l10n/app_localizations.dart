@@ -1587,6 +1587,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sound library'**
   String get soundLibrary;
+
+  /// No description provided for @alarmPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Make alarms ring'**
+  String get alarmPermissions;
+
+  /// No description provided for @alarmPermissionsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Android lets you decide what Wakemix may do. These help your alarm ring on time.'**
+  String get alarmPermissionsIntro;
+
+  /// No description provided for @permissionNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get permissionNotifications;
+
+  /// No description provided for @permissionNotificationsExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'The ringing screen opens through a notification.'**
+  String get permissionNotificationsExplain;
+
+  /// No description provided for @permissionExactAlarms.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact alarms'**
+  String get permissionExactAlarms;
+
+  /// No description provided for @permissionExactAlarmsExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Without it, Android may ring late.'**
+  String get permissionExactAlarmsExplain;
+
+  /// No description provided for @permissionFullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen over the lock'**
+  String get permissionFullScreen;
+
+  /// No description provided for @permissionFullScreenExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows Stop and Snooze even when the phone is locked.'**
+  String get permissionFullScreenExplain;
+
+  /// No description provided for @permissionBattery.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery saving'**
+  String get permissionBattery;
+
+  /// No description provided for @permissionBatteryExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Some phones stop apps to save power. If an alarm is late, let Wakemix run without limits.'**
+  String get permissionBatteryExplain;
+
+  /// No description provided for @permissionAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get permissionAllow;
+
+  /// No description provided for @permissionAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get permissionAllowed;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get openSettings;
+
+  /// No description provided for @alarmMayNotRing.
+  ///
+  /// In en, this message translates to:
+  /// **'Your alarm may not ring'**
+  String get alarmMayNotRing;
+
+  /// No description provided for @alarmMayNotRingExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Something it needs is not allowed yet.'**
+  String get alarmMayNotRingExplain;
+
+  /// No description provided for @fixPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'See what is missing'**
+  String get fixPermissions;
 }
 
 class _AppLocalizationsDelegate

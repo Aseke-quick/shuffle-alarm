@@ -892,4 +892,57 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get soundLibrary => 'Дыбыстар кітапханасы';
+
+  @override
+  String get alarmPermissions => 'Оятқыш сенімді шылдырлауы үшін';
+
+  @override
+  String get alarmPermissionsIntro =>
+      'Wakemix-ке не істеуге болатынын өзіңіз шешесіз. Бұл рұқсаттар оятқыштың уақытында шылдырлауына көмектеседі.';
+
+  @override
+  String get permissionNotifications => 'Хабарландырулар';
+
+  @override
+  String get permissionNotificationsExplain =>
+      'Шылдырлау экраны хабарландыру арқылы ашылады.';
+
+  @override
+  String get permissionExactAlarms => 'Дәл уақыттағы оятқыш';
+
+  @override
+  String get permissionExactAlarmsExplain =>
+      'Онсыз Android кешігіп шылдырлауы мүмкін.';
+
+  @override
+  String get permissionFullScreen => 'Құлып үстіндегі экран';
+
+  @override
+  String get permissionFullScreenExplain =>
+      'Телефон құлыпталса да Stop және Snooze көрсетіледі.';
+
+  @override
+  String get permissionBattery => 'Батарея үнемдеу';
+
+  @override
+  String get permissionBatteryExplain =>
+      'Кейбір телефондар батареяны үнемдеу үшін қолданбаларды тоқтатады. Оятқыш кешіксе, Wakemix шектеуін алып тастаңыз.';
+
+  @override
+  String get permissionAllow => 'Рұқсат беру';
+
+  @override
+  String get permissionAllowed => 'Рұқсат берілген';
+
+  @override
+  String get openSettings => 'Баптауларды ашу';
+
+  @override
+  String get alarmMayNotRing => 'Оятқыш шылдырламауы мүмкін';
+
+  @override
+  String get alarmMayNotRingExplain => 'Қажетті рұқсаттың бірі әлі берілмеген.';
+
+  @override
+  String get fixPermissions => 'Не жетіспейтінін көру';
 }

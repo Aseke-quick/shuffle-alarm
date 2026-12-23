@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:shuffle_alarm/core/due_rings.dart';
 import 'package:shuffle_alarm/core/models/alarm.dart';
 import 'package:shuffle_alarm/core/ring_mix.dart';
+import 'package:shuffle_alarm/platform/alarm_permissions.dart';
 import 'package:shuffle_alarm/platform/alarm_scheduler.dart';
 import 'package:shuffle_alarm/platform/screen_wake_lock.dart';
 import 'package:shuffle_alarm/platform/sound_player.dart';
@@ -202,7 +203,29 @@ class FakeSoundPlayer implements SoundPlayer {
   Future<void> dispose() async {}
 }
 
-/// A wake lock that the test can let go of ([letGo]), as a browser does
+class FakeAlarmPermissions implements AlarmPermissions {
+  FakeAlarmPermissions([Set<AlarmPermission>? missing])
+    : missingNow = {...?missing};
+
+  Set<AlarmPermission> missingNow;
+  final requested = <AlarmPermission>[];
+  int batteryOpened = 0;
+
+  @override
+  bool get supported => true;
+
+  @override
+  Future<Set<AlarmPermission>> missing() async => {...missingNow};
+
+  @override
+  Future<void> request(AlarmPermission permission) async =>
+      requested.add(permission);
+
+  @override
+  Future<void> openBatterySettings() async => batteryOpened++;
+}
+
+/// A wake lock that the test can let go of (`letGo`), as a browser does
 /// while the tab is hidden.
 class FakeScreenWakeLock implements ScreenWakeLock {
   FakeScreenWakeLock({this.supported = true});

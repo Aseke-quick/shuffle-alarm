@@ -615,5 +615,21 @@
   "creditsOwn": "Made for Wakemix",
   "creditsEmpty": "No sounds to credit yet.",
   "creditsError": "The credits could not be read.",
-  "soundLibrary": "Sound library"
+  "soundLibrary": "Sound library",
+  "alarmPermissions": "Make alarms ring",
+  "alarmPermissionsIntro": "Android lets you decide what Wakemix may do. These help your alarm ring on time.",
+  "permissionNotifications": "Notifications",
+  "permissionNotificationsExplain": "The ringing screen opens through a notification.",
+  "permissionExactAlarms": "Exact alarms",
+  "permissionExactAlarmsExplain": "Without it, Android may ring late.",
+  "permissionFullScreen": "Screen over the lock",
+  "permissionFullScreenExplain": "Shows Stop and Snooze even when the phone is locked.",
+  "permissionBattery": "Battery saving",
+  "permissionBatteryExplain": "Some phones stop apps to save power. If an alarm is late, let Wakemix run without limits.",
+  "permissionAllow": "Allow",
+  "permissionAllowed": "Allowed",
+  "openSettings": "Open settings",
+  "alarmMayNotRing": "Your alarm may not ring",
+  "alarmMayNotRingExplain": "Something it needs is not allowed yet.",
+  "fixPermissions": "See what is missing"
 }

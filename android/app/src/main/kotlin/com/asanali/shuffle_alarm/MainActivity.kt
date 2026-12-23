@@ -9,6 +9,7 @@ import io.flutter.embedding.engine.FlutterEngine
 class MainActivity : FlutterActivity() {
     private var alarms: AlarmChannel? = null
     private var sounds: SoundChannel? = null
+    private var permissions: PermissionChannel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         open = this
@@ -26,11 +27,13 @@ class MainActivity : FlutterActivity() {
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         alarms = AlarmChannel(applicationContext, messenger)
         sounds = SoundChannel(applicationContext, messenger)
+        permissions = PermissionChannel(this, messenger)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         alarms?.close()
         sounds?.close()
+        permissions?.close()
         super.cleanUpFlutterEngine(flutterEngine)
     }
 

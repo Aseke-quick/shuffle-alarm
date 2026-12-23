@@ -912,4 +912,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get soundLibrary => 'Sound library';
+
+  @override
+  String get alarmPermissions => 'Make alarms ring';
+
+  @override
+  String get alarmPermissionsIntro =>
+      'Android lets you decide what Wakemix may do. These help your alarm ring on time.';
+
+  @override
+  String get permissionNotifications => 'Notifications';
+
+  @override
+  String get permissionNotificationsExplain =>
+      'The ringing screen opens through a notification.';
+
+  @override
+  String get permissionExactAlarms => 'Exact alarms';
+
+  @override
+  String get permissionExactAlarmsExplain =>
+      'Without it, Android may ring late.';
+
+  @override
+  String get permissionFullScreen => 'Screen over the lock';
+
+  @override
+  String get permissionFullScreenExplain =>
+      'Shows Stop and Snooze even when the phone is locked.';
+
+  @override
+  String get permissionBattery => 'Battery saving';
+
+  @override
+  String get permissionBatteryExplain =>
+      'Some phones stop apps to save power. If an alarm is late, let Wakemix run without limits.';
+
+  @override
+  String get permissionAllow => 'Allow';
+
+  @override
+  String get permissionAllowed => 'Allowed';
+
+  @override
+  String get openSettings => 'Open settings';
+
+  @override
+  String get alarmMayNotRing => 'Your alarm may not ring';
+
+  @override
+  String get alarmMayNotRingExplain => 'Something it needs is not allowed yet.';
+
+  @override
+  String get fixPermissions => 'See what is missing';
 }

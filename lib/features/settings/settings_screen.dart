@@ -15,11 +15,13 @@ import 'package:shuffle_alarm/features/alarms/alarm_texts.dart';
 import 'package:shuffle_alarm/features/alarms/clock.dart';
 import 'package:shuffle_alarm/features/ringing/morning_card.dart';
 import 'package:shuffle_alarm/features/ringing/stop_moves.dart';
+import 'package:shuffle_alarm/features/settings/alarm_permissions_screen.dart';
 import 'package:shuffle_alarm/features/settings/bedtime_reminder.dart';
 import 'package:shuffle_alarm/features/settings/bedtime_reminder_screen.dart';
 import 'package:shuffle_alarm/features/settings/credits_screen.dart';
 import 'package:shuffle_alarm/features/settings/language.dart';
 import 'package:shuffle_alarm/l10n/texts.dart';
+import 'package:shuffle_alarm/platform/providers.dart';
 import 'package:shuffle_alarm/platform/system_notifications.dart';
 
 /// The Settings page. It opens above the tabs, so its app bar has a back
@@ -41,6 +43,7 @@ class SettingsScreen extends StatelessWidget {
             const _MorningCardRow(),
             SectionLabel(tr.ringingSection),
             const _StopMovesRow(),
+            const _PermissionsRow(),
             SectionLabel(tr.language),
             const _LanguageRow(),
             SectionLabel(tr.creditsAbout),
@@ -82,6 +85,48 @@ class _CreditsRow extends StatelessWidget {
                   Text(tr.credits, style: theme.textTheme.titleMedium),
                   Text(tr.creditsDescription, style: theme.textTheme.bodySmall),
                 ],
+              ),
+            ),
+            ExcludeSemantics(
+              child: Icon(Icons.chevron_right, color: c.textMuted),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Opens the permissions of the alarms, where the platform has any.
+class _PermissionsRow extends ConsumerWidget {
+  const _PermissionsRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(alarmPermissionsProvider).supported) {
+      return const SizedBox.shrink();
+    }
+    final c = WakemixColors.of(context);
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        Layout.gutter,
+        0,
+        Layout.gutter,
+        Space.s12,
+      ),
+      child: GlassCard(
+        onTap: () => unawaited(context.push(AlarmPermissionsScreen.path)),
+        child: Row(
+          children: [
+            ExcludeSemantics(
+              child: Icon(Icons.shield_outlined, color: c.textMuted),
+            ),
+            const SizedBox(width: Space.s16),
+            Expanded(
+              child: Text(
+                tr.alarmPermissions,
+                style: theme.textTheme.titleMedium,
               ),
             ),
             ExcludeSemantics(
