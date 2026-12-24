@@ -684,3 +684,13 @@ Add an entry when a task makes a choice that the code does not explain by itself
 - Geist stays for text. Headings and numerals are two fixed cuts of Roboto Flex 3.200 (OFL): google/fonts `ea38d571f5afd617cab890d5e86377c75ced3e99`, `ofl/robotoflex/RobotoFlex[GRAD,opsz,slnt,wdth,wght].ttf`, SHA-256 `9b523f7d82593df0107173849ebb8c817471a1df4b4fb2c3cbf40cfd810c8281`.
 - To make them again: fontTools 4.60.2 with `SOURCE_DATE_EPOCH=0`, `varLib.instancer --static` at `wght=790 wdth=98 opsz=34` (headings) and `wght=825 wdth=88 opsz=40` (numerals), `GRAD=0 slnt=0`, the parametric axes `=drop`; then `pyftsubset` with all features and names: Latin, Latin Extended-A, U+0400-045F, the Kazakh letters and punctuation, or for the numerals only digits, `: , . -`, dashes and spaces.
 - Checked in headless Chrome 159 on the build of the deploy job: a ring came 0.04 s after its minute, came back after a Snooze, and Stop ended it.
+
+## 2026-12-24 · 5.1 · AlarmKit measured on an iPhone 14 with iOS 27.3: our own Swift code
+- **(a) Yes.** A `.caf` and a `.wav` at the top of the bundle played, and so did a `.wav` named by its path in `Frameworks/App.framework/flutter_assets/`. The user heard each spoken clip on the locked phone.
+- **(b) Yes.** Five alarms 30 s apart each played their own sound. A `stopIntent` that cancels the rest works: Stop on the first of four, with the app swiped away, started the app in 0.1 s and cancelled the other three, and nothing rang after. An unanswered alarm stays `alerting` under the next one, so Stop must cancel all of them; it did for four, with the app suspended.
+- **(c) Yes.** An `.m4a` turned into a `.caf` on the phone, in `Library/Sounds`, played (older iOS 26 versions were reported to fall back to the default sound). A microphone recording was not tried, only this file.
+- **(d) No limit met:** 2000 alarms at once, all listed and all cancelled again (about 20 ms each). A 10-min ring of 29-s clips needs 21.
+- **Choice: our own Swift**, as on Android. `flutter_alarmkit` 0.5.0 passes no `stopIntent`, so Stop could not end a chain while the app is closed. `alarm_kit` 0.1.1 does, but came out on 2026-10-16 and has almost no users.
+- **Flash:** with "Flash for Alerts" on, the LED went on blinking after Stop, also for an alarm with the default sound and no intent, so our cancelling is not the cause. 5.5 compares it with the Clock app.
+- Without `NSAlarmKitUsageDescription` in the built Info.plist, asking for permission fails with `Code=1`; the `INFOPLIST_KEY_` build setting does not write it.
+
