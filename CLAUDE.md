@@ -47,7 +47,7 @@ The roadmap and task checklist live in `PLAN.md`. Run `/next-task` to work on th
 - `flutter test -j 8` (one file: `flutter test test/core/rotation_engine_test.dart`; never two runs at once, as both write `build/native_assets`)
 - `TZ=Europe/Berlin flutter test test/core/next_ring_test.dart test/core/bedtime_test.dart test/core/morning_test.dart` (the daylight saving time tests, skipped in other zones; CI also runs them in America/New_York)
 - `flutter build web --release --base-href /<repo-name>/ --no-web-resources-cdn` (as the deploy job builds it: the site serves CanvasKit itself)
-- `dart run tool/generate_placeholder_library.dart` (after changing a placeholder clip in `tool/placeholder_library/`; commit the WAVs and `manifest.json` it writes)
+- `tool/prepare_audio.sh [-s START] [-e END] [-l LUFS] INPUT assets/library/<genre> ID` (a new library clip: an `.mp3`, and in `ios/` a `.caf` for the iPhone; -18, -16 or -14 LUFS for intensity 1, 2 or 3; then its `manifest.json` entry)
 - `dart run tool/check_licenses.dart` (audio license check, from Phase 3)
 
 ## Workflow

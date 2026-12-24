@@ -5,7 +5,8 @@
 // Fails (exit 1) and lists every problem if an audio file has no entry in
 // assets/library/manifest.json, an entry has no file, a license is not
 // allowed, a clip is longer than 29 s, or a licensed (not `original`) track
-// has no proof file in docs/music_proof/<id>.md (docs/MUSIC_SOURCING.md).
+// has no proof file in docs/music_proof/<id>.md (docs/MUSIC_SOURCING.md), or
+// an .mp3 has no .caf for the iPhone in the folder `ios` next to it.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -95,7 +96,10 @@ List<String> checkLibrary(
       .substring(libraryDir.path.length)
       .replaceAll(r'\', '/')
       .replaceFirst(RegExp('^/'), '');
-  String stem(String path) => path.replaceFirst(RegExp(r'\.[^./]+$'), '');
+  // The same for a clip and its copy for the iPhone.
+  String stem(String path) => path
+      .replaceFirst(RegExp(r'\.[^./]+$'), '')
+      .replaceFirst(RegExp(r'/ios/(?=[^/]+$)'), '/');
 
   final listed = <String>{};
   final ids = <String>{};
@@ -148,6 +152,15 @@ List<String> checkLibrary(
       listed.add(stem(file));
       if (!File('${libraryDir.path}/$file').existsSync()) {
         problems.add('$label: file $file does not exist');
+      }
+      if (file.endsWith('.mp3')) {
+        final slash = file.lastIndexOf('/') + 1;
+        final caf =
+            '${file.substring(0, slash)}ios/'
+            '${file.substring(slash, file.length - 4)}.caf';
+        if (!File('${libraryDir.path}/$caf').existsSync()) {
+          problems.add('$label: file $caf for the iPhone does not exist');
+        }
       }
     }
   }

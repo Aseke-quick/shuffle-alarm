@@ -68,4 +68,12 @@ final class AlarmScheduleTests: XCTestCase {
     XCTAssertTrue(schedule.fired.isEmpty)
     XCTAssertEqual(schedule.nextSound(of: "a")?.id, "two")
   }
+
+  func testAClipOfTheLibraryRingsFromItsCaf() {
+    let clip = RingSound(id: "ignition", path: "assets/library/electronic/ignition.mp3")
+
+    XCTAssertEqual(
+      AlarmSchedule.playable(in: [clip]),
+      RingSound(id: "ignition", path: "assets/library/electronic/ios/ignition.caf"))
+  }
 }

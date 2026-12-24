@@ -56,15 +56,15 @@ void main() {
       File('${proof.path}/$id.md').writeAsStringSync('x');
 
   test('a clean library passes', () {
-    write([entry()], files: ['pop/a.mp3']);
+    write([entry()], files: ['pop/a.mp3', 'pop/ios/a.caf']);
     proofFor('a');
     expect(check(), isEmpty);
   });
 
   test(
-    'an audio file without an entry fails, a .caf twin of a clip is fine',
+    'an audio file without an entry fails, its copy for the iPhone is fine',
     () {
-      write([entry()], files: ['pop/a.mp3', 'pop/a.caf', 'pop/stray.mp3']);
+      write([entry()], files: ['pop/a.mp3', 'pop/ios/a.caf', 'pop/stray.mp3']);
       proofFor('a');
       expect(check(), [
         'pop/stray.mp3: audio file without an entry in manifest.json',
@@ -72,9 +72,15 @@ void main() {
     },
   );
 
+  test('an MP3 without its copy for the iPhone fails', () {
+    write([entry()], files: ['pop/a.mp3']);
+    proofFor('a');
+    expect(check(), ['a: file pop/ios/a.caf for the iPhone does not exist']);
+  });
+
   test('a disallowed license fails', () {
     for (final license in ['CC BY-NC 4.0', 'CC BY-ND 4.0', 'free for videos']) {
-      write([entry(license: license)], files: ['pop/a.mp3']);
+      write([entry(license: license)], files: ['pop/a.mp3', 'pop/ios/a.caf']);
       proofFor('a');
       expect(check().single, contains('is not allowed'), reason: license);
     }
@@ -87,28 +93,36 @@ void main() {
         entry(id: 'b', file: 'pop/b.mp3', license: 'original'),
         entry(id: 'c', file: 'pop/c.mp3', license: 'custom: free in apps'),
       ],
-      files: ['pop/a.mp3', 'pop/b.mp3', 'pop/c.mp3'],
+      files: [
+        for (final id in ['a', 'b', 'c']) ...['pop/$id.mp3', 'pop/ios/$id.caf'],
+      ],
     );
     proofFor('a');
     proofFor('c');
     expect(check(), isEmpty);
-    write([entry(license: 'custom:')], files: ['pop/a.mp3']);
+    write([entry(license: 'custom:')], files: ['pop/a.mp3', 'pop/ios/a.caf']);
     expect(check(), contains(contains('is not allowed')));
   });
 
   test('a licensed track needs a proof file, an original one does not', () {
-    write([entry()], files: ['pop/a.mp3']);
+    write([entry()], files: ['pop/a.mp3', 'pop/ios/a.caf']);
     expect(check().single, contains('no proof file'));
-    write([entry(license: 'original')], files: ['pop/a.mp3']);
+    write([entry(license: 'original')], files: ['pop/a.mp3', 'pop/ios/a.caf']);
     expect(check(), isEmpty);
   });
 
   test('a clip over 29 s fails, by the manifest and by the file', () {
-    write([entry(duration: 29.5)], files: ['pop/a.mp3']);
+    write([entry(duration: 29.5)], files: ['pop/a.mp3', 'pop/ios/a.caf']);
     proofFor('a');
     expect(check().single, contains('over 29'));
-    write([entry()], files: ['pop/a.mp3']);
-    expect(check(length: 30.2).single, contains('30.20 s is over 29'));
+    write([entry()], files: ['pop/a.mp3', 'pop/ios/a.caf']);
+    expect(
+      check(length: 30.2),
+      unorderedEquals([
+        'pop/a.mp3: 30.20 s is over 29.0 s',
+        'pop/ios/a.caf: 30.20 s is over 29.0 s',
+      ]),
+    );
     expect(check(length: 29), isEmpty);
   });
 

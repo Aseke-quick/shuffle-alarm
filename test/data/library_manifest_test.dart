@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,7 +34,7 @@ void main() {
           file: 'acoustic/calm.wav',
           duration: Duration(seconds: 21, milliseconds: 500),
           license: 'original',
-          sourceUrl: 'tool/generate_placeholder_library.dart',
+          sourceUrl: 'docs/music_proof/calm.md',
           attribution: '"Calm" by Wakemix',
         ),
         const LibraryEntry(
@@ -47,7 +46,7 @@ void main() {
           file: 'lo-fi/beat.wav',
           duration: Duration(seconds: 16, microseconds: 123456),
           license: 'original',
-          sourceUrl: 'tool/generate_placeholder_library.dart',
+          sourceUrl: 'docs/music_proof/calm.md',
           attribution: '"Calm" by Wakemix',
         ),
       ]);
@@ -134,8 +133,10 @@ void main() {
     test('is in the app: its manifest and every clip', () async {
       expect(await loadLibraryManifest(rootBundle), library);
       for (final entry in library) {
-        final audio = await rootBundle.load(entry.assetPath);
-        expect(audio.lengthInBytes, greaterThan(44), reason: entry.file);
+        for (final file in [entry.file, _iosFile(entry)]) {
+          final audio = await rootBundle.load('$libraryFolder/$file');
+          expect(audio.lengthInBytes, greaterThan(44), reason: file);
+        }
       }
     });
 
@@ -146,7 +147,9 @@ void main() {
             file.path.replaceAll(r'\', '/').substring(libraryFolder.length + 1),
       }..remove('manifest.json');
 
-      expect(files, {for (final entry in library) entry.file});
+      expect(files, {
+        for (final entry in library) ...[entry.file, _iosFile(entry)],
+      });
     });
 
     test('has only licenses that the product rules allow', () {
@@ -160,21 +163,32 @@ void main() {
       }
     });
 
-    test('has WAV files of at most 29 s, as long as the manifest says', () {
+    test('has clips of at most 29 s, as long as the manifest says', () {
       for (final entry in library) {
-        final wav = _WavFormat.of(File(entry.assetPath).readAsBytesSync());
-
-        expect(wav.format, _WavFormat.pcm, reason: entry.file);
-        expect(wav.channels, 1, reason: entry.file);
-        expect(wav.bits, 16, reason: entry.file);
-        expect(wav.sampleRate, lessThanOrEqualTo(22050), reason: entry.file);
-        expect(wav.duration, entry.duration, reason: entry.file);
         expect(
-          wav.duration,
+          entry.duration,
           lessThanOrEqualTo(ClipWindow.maxBuiltinLength),
           reason: entry.file,
         );
+        // What tool/prepare_audio.sh writes: 160 kbit/s MP3, and 16-bit mono
+        // samples at 44.1 kHz for the iPhone.
+        final seconds = entry.duration.inMilliseconds / 1000;
+        final mp3 = File(entry.assetPath).lengthSync() / (160000 / 8);
+        final caf =
+            File('$libraryFolder/${_iosFile(entry)}').lengthSync() /
+            (44100 * 2);
+        expect(mp3, closeTo(seconds, 0.1), reason: entry.file);
+        expect(caf, closeTo(seconds, 0.1), reason: _iosFile(entry));
       }
+    });
+
+    test('has a gentle, a medium and a strong clip in each genre', () {
+      final levels = <String, Set<int>>{};
+      for (final entry in library) {
+        (levels[entry.genre] ??= {}).add(entry.intensity);
+      }
+
+      expect(levels.values, everyElement({1, 2, 3}));
     });
 
     test('has no clip with the id of the tone that rings without sounds', () {
@@ -215,73 +229,15 @@ Map<String, Object?> _entry({
   'file': file,
   'durationSec': durationSec,
   'license': 'original',
-  'sourceUrl': 'tool/generate_placeholder_library.dart',
+  'sourceUrl': 'docs/music_proof/calm.md',
   'attribution': '"Calm" by Wakemix',
 };
 
 String _manifest(List<Map<String, Object?>> sounds) =>
     jsonEncode({'sounds': sounds});
 
-/// What the header of a WAV file says about its audio.
-class _WavFormat {
-  _WavFormat({
-    required this.format,
-    required this.channels,
-    required this.sampleRate,
-    required this.bits,
-    required this.dataBytes,
-  });
-
-  /// Reads the chunks `fmt ` and `data` of the WAV file [bytes].
-  factory _WavFormat.of(Uint8List bytes) {
-    final data = ByteData.sublistView(bytes);
-    String tag(int at) => String.fromCharCodes(bytes, at, at + 4);
-    if (tag(0) != 'RIFF' || tag(8) != 'WAVE') {
-      throw const FormatException('Not a WAV file');
-    }
-    int? format;
-    int? channels;
-    int? sampleRate;
-    int? bits;
-    int? dataBytes;
-    for (var at = 12; at + 8 <= bytes.length;) {
-      final size = data.getUint32(at + 4, Endian.little);
-      switch (tag(at)) {
-        case 'fmt ':
-          format = data.getUint16(at + 8, Endian.little);
-          channels = data.getUint16(at + 10, Endian.little);
-          sampleRate = data.getUint32(at + 12, Endian.little);
-          bits = data.getUint16(at + 22, Endian.little);
-        case 'data':
-          dataBytes = size;
-      }
-      // A chunk of an odd size has one byte of padding.
-      at += 8 + size + size % 2;
-    }
-    return _WavFormat(
-      format: format!,
-      channels: channels!,
-      sampleRate: sampleRate!,
-      bits: bits!,
-      dataBytes: dataBytes!,
-    );
-  }
-
-  /// The [format] of uncompressed samples.
-  static const pcm = 1;
-
-  final int format;
-  final int channels;
-  final int sampleRate;
-  final int bits;
-  final int dataBytes;
-
-  /// How long the audio plays.
-  Duration get duration {
-    final frames = dataBytes ~/ (channels * bits ~/ 8);
-    return Duration(
-      microseconds: (frames * Duration.microsecondsPerSecond / sampleRate)
-          .round(),
-    );
-  }
+/// The copy of the clip of [entry] for the iPhone, in the library's folder.
+String _iosFile(LibraryEntry entry) {
+  final [genre, name] = entry.file.split('/');
+  return '$genre/ios/${name.replaceFirst('.mp3', '.caf')}';
 }

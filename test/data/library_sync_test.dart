@@ -271,7 +271,7 @@ StoredSound _builtin(
   file: file ?? '$genre/$id.wav',
   duration: Duration(microseconds: (seconds * 1e6).round()),
   license: 'original',
-  sourceUrl: 'tool/generate_placeholder_library.dart',
+  sourceUrl: 'docs/music_proof/calm.md',
   attribution: 'Wakemix',
 ).toStoredSound();
 

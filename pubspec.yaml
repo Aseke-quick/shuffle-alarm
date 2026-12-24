@@ -96,12 +96,22 @@ flutter:
 
   # The built-in library (task 2.3): manifest.json and a folder of clips for
   # each genre. Flutter does not take in the subfolders of a folder, so each
-  # genre has its own line.
+  # genre has its own lines. An iPhone gets the clips as .caf only, as AlarmKit
+  # plays no MP3; everything else gets the smaller .mp3.
   assets:
     - assets/library/
-    - assets/library/acoustic/
-    - assets/library/electronic/
-    - assets/library/lo-fi/
+    - path: assets/library/acoustic/
+      platforms: [android, web, macos, windows, linux]
+    - path: assets/library/acoustic/ios/
+      platforms: [ios]
+    - path: assets/library/electronic/
+      platforms: [android, web, macos, windows, linux]
+    - path: assets/library/electronic/ios/
+      platforms: [ios]
+    - path: assets/library/lo-fi/
+      platforms: [android, web, macos, windows, linux]
+    - path: assets/library/lo-fi/ios/
+      platforms: [ios]
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

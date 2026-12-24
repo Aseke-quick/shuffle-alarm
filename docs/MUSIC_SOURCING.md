@@ -35,8 +35,9 @@ clip is cut to at most 29 s, so a track only needs a good 29-s part.
   an app that is distributed to others. If a track's page or the terms say it
   cannot be redistributed as a standalone file, or you are not sure, skip it.
   Save the license text as it read on the day.
-- **Our own**: tracks made with `tool/generate_placeholder_library.dart` or
-  recorded by us are `original`.
+- **Our own**: tracks we recorded or had an AI tool make for us are
+  `original`, once the terms of that tool were read
+  (`docs/music_proof/wakemix-alarms.md`).
 
 Not a source: YouTube, Spotify, SoundCloud (without a CC0 or CC BY mark on the
 track), game or film rips, "royalty-free" sites whose license forbids

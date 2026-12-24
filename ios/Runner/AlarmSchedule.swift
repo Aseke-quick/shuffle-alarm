@@ -107,7 +107,18 @@ struct AlarmSchedule: Codable {
   }
 
   static func playable(in mix: [RingSound]) -> RingSound? {
-    mix.first { playable.contains(($0.path as NSString).pathExtension.lowercased()) }
+    mix.lazy.map(onIPhone).first {
+      playable.contains(($0.path as NSString).pathExtension.lowercased())
+    }
+  }
+
+  /// The library names its clips as .mp3. The iPhone has each one as a .caf instead, in the folder
+  /// `ios` next to it (pubspec.yaml).
+  private static func onIPhone(_ sound: RingSound) -> RingSound {
+    let path = sound.path as NSString
+    guard sound.path.hasPrefix("assets/library/"), path.pathExtension == "mp3" else { return sound }
+    let name = (path.lastPathComponent as NSString).deletingPathExtension
+    return RingSound(id: sound.id, path: "\(path.deletingLastPathComponent)/ios/\(name).caf")
   }
 
   /// Takes note that `ring`, which started at `start`, is over. The app hears of it if `tell`.
