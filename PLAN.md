@@ -108,10 +108,10 @@ Done when: every 4.5 check passes on at least one real Android phone.
 Goal: alarms ring with the app closed and the phone on silent.
 - [x] 5.1 Spike on a real iPhone: (a) a bundled `.caf` plays as the alarm sound; (b) a chain of alarms 30 s apart with different sounds, where Stop cancels the rest; (c) can a user song or voice recording be the alarm sound?; (d) how many alarms can be scheduled at once? Record results in `docs/DECISIONS.md`.
 - [x] 5.2 `IosAlarmScheduler` in our own Swift code (docs/DECISIONS.md, 5.1; bring the iOS lines of `CLAUDE.md` up to date); `NSAlarmKitUsageDescription` in Info.plist; a permission screen.
-- [ ] 5.3 Rotation through the alarm chain; escalation = clips ordered from gentle to strong.
+- [x] 5.3 Rotation through the alarm chain; escalation = clips ordered from gentle to strong.
 - [x] 5.3a Delete alarms from the list (the user's idea, 2026-12-25): a swipe to the left shows a bin, with Undo after it, and Select deletes several at once.
 - [x] 5.4 (Not needed: 5.1(c) works, so 5.3 also puts user songs and voice messages in the chain.) If 5.1(c) fails: user songs and voice messages play inside the app after the user opens the alarm; explain this in the UI.
-- [ ] 5.5 Run the alarm test checklist from 4.5 on the iPhone, and compare the blinking flash after Stop with the Clock app.
+- [ ] 5.5 Run the alarm test checklist from 4.5 on the iPhone. (The blinking flash after Stop is compared with the Clock app: a bug of iOS, docs/DECISIONS.md 5.3.)
 
 Done when: the alarm rings with the app closed and the phone on silent, and the rotation works on a real device.
 
@@ -190,6 +190,7 @@ Done when: testers can install the app on every platform.
 - 2026-12-24 · 5.1 · On an iPhone 14 with iOS 27.3, AlarmKit played bundled and user-made sounds, a chain 30 s apart with a Stop that cancels the rest, and took 2000 alarms at once; iOS gets our own Swift code.
 - 2026-12-24 · 5.2 · `IosAlarmScheduler` rings through AlarmKit with one sound per alarm, on a locked iPhone with the app swiped away; Stop ends it and is logged, and the permission screen has an iPhone version (older iOS not run, see docs/DECISIONS.md).
 - 2026-12-24 · 3.4 · Nine clips made with OpenAI's Sound (acoustic, electronic, lo-fi; three strengths each) join the nine synthesized ones, as .mp3 and for the iPhone .caf; OpenAI's support assistant says commercial use is allowed (docs/music_proof/wakemix-alarms.md).
+- 2026-12-25 · 5.3 · A ring on the iPhone is a chain of AlarmKit alarms, gentle to strong, with own sounds and Snooze on the lock screen; heard on the locked iPhone 14, silent after Stop and at 10 min, back 5 min after Snooze.
 - 2026-12-25 · 5.3a · Swipe to delete with Undo, and Select to delete several alarms; tried on the iOS simulator.
 
 ## References
