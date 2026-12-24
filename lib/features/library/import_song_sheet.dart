@@ -71,7 +71,8 @@ class _ImportSongSheetState extends ConsumerState<ImportSongSheet> {
 
   @override
   void dispose() {
-    unawaited(_player.stop());
+    // Only what this sheet plays: it may close without having read the player.
+    if (_playing) unawaited(_player.stop());
     _name.dispose();
     super.dispose();
   }

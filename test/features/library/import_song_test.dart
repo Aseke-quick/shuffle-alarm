@@ -40,6 +40,36 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('closes without a song, and stops only its own preview', (
+    tester,
+  ) async {
+    await openLibrary(tester);
+    Future<void> open() async {
+      await tester.tap(find.text('Add a song'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> close() async {
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      expect(find.byType(ImportSongSheet), findsNothing);
+      expect(tester.takeException(), isNull);
+    }
+
+    await open();
+    await close();
+    expect(player.stopCalls, 0);
+
+    await open();
+    await tester.tap(find.text('Choose a file'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Preview'));
+    await tester.pump();
+    final before = player.stopCalls;
+    await close();
+    expect(player.stopCalls, before + 1);
+  });
+
   testWidgets('imports a song: pick a start, preview, save, delete', (
     tester,
   ) async {

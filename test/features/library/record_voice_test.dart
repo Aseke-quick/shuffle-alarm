@@ -80,6 +80,20 @@ void main() {
     expect(await SoundRepository(db).all(), isEmpty);
   });
 
+  testWidgets('closes without a message, and leaves the player alone', (
+    tester,
+  ) async {
+    await openRecorder(tester);
+
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Record'), findsNothing);
+    expect(tester.takeException(), isNull);
+    expect(player.stopCalls, 0);
+    expect(recorder.starts, 0);
+  });
+
   testWidgets('says so when the microphone is not allowed', (tester) async {
     recorder.allowed = false;
     await openRecorder(tester);

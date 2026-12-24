@@ -61,7 +61,8 @@ class _RecordVoiceSheetState extends ConsumerState<RecordVoiceSheet> {
   void dispose() {
     _ticker?.cancel();
     if (_recording) unawaited(_recorder.cancel());
-    unawaited(_player.stop());
+    // Only what this sheet plays: it may close without having read the player.
+    if (_playing) unawaited(_player.stop());
     _name.dispose();
     super.dispose();
   }
