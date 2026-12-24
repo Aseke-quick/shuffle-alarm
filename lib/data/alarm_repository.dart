@@ -36,8 +36,11 @@ class AlarmRepository {
   });
 
   /// Deletes the alarm with [id], if there is one. Its ring history stays.
-  Future<void> delete(String id) async {
-    await (_db.delete(_db.alarms)..where((alarm) => alarm.id.equals(id))).go();
+  Future<void> delete(String id) => deleteAll([id]);
+
+  /// Deletes the alarms with [ids], all of them or none.
+  Future<void> deleteAll(Iterable<String> ids) async {
+    await (_db.delete(_db.alarms)..where((alarm) => alarm.id.isIn(ids))).go();
   }
 
   JoinedSelectStatement<HasResultSet, dynamic> _byTimeOfDay() =>

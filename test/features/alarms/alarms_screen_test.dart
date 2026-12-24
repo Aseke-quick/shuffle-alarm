@@ -186,6 +186,94 @@ void main() {
       expect(_hero('7:00 AM'), findsOneWidget);
     });
 
+    testWidgets('a swipe to the left shows a bin that deletes the alarm, and '
+        'Undo brings it back', (tester) async {
+      final alarm = Alarm(id: 'a', time: ClockTime(hour: 7, minute: 0));
+      await alarms.save(alarm);
+      await openAlarms(tester, db: db, now: wednesdayEvening);
+      expect(find.byTooltip('Delete alarm'), findsNothing);
+
+      await tester.drag(find.byType(AlarmTrackRow), const Offset(-200, 0));
+      await tester.pumpAndSettle();
+      // The swipe alone deletes nothing.
+      expect(await alarms.byId('a'), isNotNull);
+      await tester.tap(find.byTooltip('Delete alarm'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlarmTrackRow), findsNothing);
+      expect(await alarms.byId('a'), isNull);
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(await alarms.byId('a'), alarm);
+    });
+
+    testWidgets('a tap closes a row that was swiped', (tester) async {
+      await alarms.save(Alarm(id: 'a', time: ClockTime(hour: 7, minute: 0)));
+      await openAlarms(tester, db: db, now: wednesdayEvening);
+      await tester.drag(find.byType(AlarmTrackRow), const Offset(-200, 0));
+      await tester.pumpAndSettle();
+
+      await tester.tapAt(tester.getCenter(find.byType(AlarmTrackRow)));
+      await tester.pumpAndSettle();
+
+      expect(find.byTooltip('Delete alarm'), findsNothing);
+      // It did not open the alarm.
+      expect(find.text('All alarms'), findsOneWidget);
+    });
+
+    testWidgets('Select deletes several alarms at once', (tester) async {
+      for (final (index, id) in ['a', 'b', 'c'].indexed) {
+        await alarms.save(
+          Alarm(
+            id: id,
+            time: ClockTime(hour: 7 + index, minute: 0),
+          ),
+        );
+      }
+      await openAlarms(tester, db: db, now: wednesdayEvening);
+      await tester.ensureVisible(find.text('Select'));
+      await tester.tap(find.text('Select'));
+      await tester.pumpAndSettle();
+      expect(find.byType(Switch), findsNothing);
+      expect(find.text('Selected: 0'), findsOneWidget);
+
+      for (final row in [0, 1]) {
+        await tester.ensureVisible(find.byType(AlarmTrackRow).at(row));
+        await tester.tap(find.byType(AlarmTrackRow).at(row));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('Selected: 2'), findsOneWidget);
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete 2 alarms?'), findsOneWidget);
+      expect(await alarms.byId('a'), isNotNull);
+      await tester.tap(find.text('Delete').last);
+      await tester.pumpAndSettle();
+
+      expect(await alarms.byId('a'), isNull);
+      expect(await alarms.byId('b'), isNull);
+      expect(await alarms.byId('c'), isNotNull);
+      expect(find.text('All alarms'), findsOneWidget);
+      expect(find.byType(Switch), findsOneWidget);
+    });
+
+    testWidgets('a long press chooses an alarm, and Cancel ends it', (
+      tester,
+    ) async {
+      await alarms.save(Alarm(id: 'a', time: ClockTime(hour: 7, minute: 0)));
+      await openAlarms(tester, db: db, now: wednesdayEvening);
+
+      await tester.longPress(find.byType(AlarmTrackRow));
+      await tester.pumpAndSettle();
+      expect(find.text('Selected: 1'), findsOneWidget);
+      expect(find.text('New alarm'), findsNothing);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.byType(Switch), findsOneWidget);
+      expect(await alarms.byId('a'), isNotNull);
+    });
+
     testWidgets('names each switch by its alarm for screen readers', (
       tester,
     ) async {

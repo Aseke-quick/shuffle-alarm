@@ -14,6 +14,7 @@ import 'package:shuffle_alarm/design/components/layout.dart';
 import 'package:shuffle_alarm/design/components/mix_bars.dart';
 import 'package:shuffle_alarm/design/components/next_alarm_card.dart';
 import 'package:shuffle_alarm/design/components/section_label.dart';
+import 'package:shuffle_alarm/design/components/swipe_to_delete.dart';
 import 'package:shuffle_alarm/design/components/wide_button.dart';
 import 'package:shuffle_alarm/design/components/wordmark.dart';
 import 'package:shuffle_alarm/design/tokens.dart';
@@ -32,7 +33,9 @@ import 'package:shuffle_alarm/l10n/texts.dart';
 
 /// The Alarms tab: the cover of the next alarm with its mix and bedtime,
 /// every alarm by time of day, and the New alarm button. Tapping an alarm
-/// changes it. Two columns under the cover on a wide screen.
+/// changes it, and a swipe to the left deletes it. Select, or a long press,
+/// chooses alarms to delete at once. Two columns under the cover on a wide
+/// screen.
 class AlarmsScreen extends ConsumerWidget {
   const AlarmsScreen({super.key});
 
@@ -54,13 +57,80 @@ class AlarmsScreen extends ConsumerWidget {
   }
 }
 
-class _Alarms extends StatelessWidget {
+class _Alarms extends ConsumerStatefulWidget {
   const _Alarms({required this.alarms});
 
   final List<Alarm> alarms;
 
   @override
-  Widget build(BuildContext context) {
+  ConsumerState<_Alarms> createState() => _AlarmsState();
+}
+
+class _AlarmsState extends ConsumerState<_Alarms> {
+  /// The ids of the chosen alarms; null while none can be chosen.
+  Set<String>? _selected;
+
+  @override
+  void didUpdateWidget(_Alarms oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final ids = {for (final alarm in widget.alarms) alarm.id};
+    _selected = ids.isEmpty ? null : _selected?.intersection(ids);
+  }
+
+  void _select(Set<String>? ids) => setState(() => _selected = ids);
+
+  void _toggle(String id) {
+    final selected = {...?_selected};
+    if (!selected.remove(id)) selected.add(id);
+    _select(selected);
+  }
+
+  Future<void> _deleteSelected() async {
+    final ids = _selected!;
+    if (!await askToDeleteAlarms(context, ids.length) || !mounted) return;
+    if (await deleteAlarms(context, ref, ids) && mounted) _select(null);
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: _selected == null,
+    onPopInvokedWithResult: (popped, _) {
+      if (!popped) _select(null);
+    },
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
+    final alarms = widget.alarms;
+    final selected = _selected;
+    final select = alarms.isEmpty
+        ? null
+        : TextButton(
+            onPressed: () => _select(
+              selected == null ? {} : {for (final alarm in alarms) alarm.id},
+            ),
+            child: Text(selected == null ? tr.selectAlarms : tr.selectAll),
+          );
+    final deleteBar = BottomAction(
+      child: Row(
+        children: [
+          Expanded(
+            child: WideButton.secondary(
+              label: tr.cancel,
+              onPressed: () => _select(null),
+            ),
+          ),
+          const SizedBox(width: Space.s12),
+          Expanded(
+            child: WideButton(
+              label: tr.delete,
+              danger: true,
+              onPressed: selected?.isNotEmpty ?? false ? _deleteSelected : null,
+            ),
+          ),
+        ],
+      ),
+    );
     // Only once the alarms are there: without the database, a new alarm
     // could not be saved.
     void newAlarm() => unawaited(context.push(AlarmEditorScreen.newPath));
@@ -71,7 +141,7 @@ class _Alarms extends StatelessWidget {
       ArmCard(alarms: alarms),
     ];
     if (Layout.isWide(context)) {
-      return ContentWidth(
+      final page = ContentWidth(
         wide: true,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -101,10 +171,21 @@ class _Alarms extends StatelessWidget {
                   flex: 3,
                   child: _Tracklist(
                     alarms: alarms,
-                    action: FilledButton.icon(
-                      onPressed: newAlarm,
-                      icon: const Icon(Icons.add, size: 20),
-                      label: Text(tr.newAlarm),
+                    selected: selected,
+                    onToggle: _toggle,
+                    action: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ?select,
+                        if (selected == null) ...[
+                          const SizedBox(width: Space.s8),
+                          FilledButton.icon(
+                            onPressed: newAlarm,
+                            icon: const Icon(Icons.add, size: 20),
+                            label: Text(tr.newAlarm),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                 ),
@@ -112,6 +193,13 @@ class _Alarms extends StatelessWidget {
             ),
           ],
         ),
+      );
+      if (selected == null) return page;
+      return Column(
+        children: [
+          Expanded(child: page),
+          deleteBar,
+        ],
       );
     }
     return Column(
@@ -127,19 +215,27 @@ class _Alarms extends StatelessWidget {
                 ),
                 _Tonight(alarms: alarms),
                 KeepOpenNote(alarms: alarms),
-                _Tracklist(alarms: alarms),
+                _Tracklist(
+                  alarms: alarms,
+                  selected: selected,
+                  onToggle: _toggle,
+                  action: select,
+                ),
                 const SizedBox(height: Space.s8),
               ],
             ),
           ),
         ),
-        BottomAction(
-          child: WideButton(
-            label: tr.newAlarm,
-            icon: Icons.add,
-            onPressed: newAlarm,
-          ),
-        ),
+        if (selected == null)
+          BottomAction(
+            child: WideButton(
+              label: tr.newAlarm,
+              icon: Icons.add,
+              onPressed: newAlarm,
+            ),
+          )
+        else
+          deleteBar,
       ],
     );
   }
@@ -258,9 +354,20 @@ void _openMix(BuildContext context) =>
 /// unless it has an [action] to show. An alarm that comes in while the list
 /// is open, such as one just added, moves in.
 class _Tracklist extends StatefulWidget {
-  const _Tracklist({required this.alarms, this.action});
+  const _Tracklist({
+    required this.alarms,
+    required this.selected,
+    required this.onToggle,
+    this.action,
+  });
 
   final List<Alarm> alarms;
+
+  /// The ids of the chosen alarms; null while none can be chosen.
+  final Set<String>? selected;
+
+  /// Chooses the alarm with an id, or no longer.
+  final ValueChanged<String> onToggle;
 
   /// At the end of the title, such as the New alarm button of a wide page.
   final Widget? action;
@@ -293,20 +400,28 @@ class _TracklistState extends State<_Tracklist> {
   @override
   Widget build(BuildContext context) {
     final alarms = widget.alarms;
+    final selected = widget.selected;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (alarms.isNotEmpty || widget.action != null)
           SectionLabel(
-            tr.allAlarms,
-            trailing: alarms.isEmpty ? null : '${alarms.length}',
+            selected == null ? tr.allAlarms : tr.selectedCount(selected.length),
+            trailing: alarms.isEmpty || selected != null
+                ? null
+                : '${alarms.length}',
             action: widget.action,
           ),
         for (final (index, alarm) in alarms.indexed)
           EnterMotion(
             key: ValueKey(alarm.id),
             animate: _added.contains(alarm.id),
-            child: AlarmTile(alarm: alarm, tone: 1 + index % 3),
+            child: AlarmTile(
+              alarm: alarm,
+              tone: 1 + index % 3,
+              selected: selected?.contains(alarm.id),
+              onToggle: () => widget.onToggle(alarm.id),
+            ),
           ),
       ],
     );
@@ -316,28 +431,50 @@ class _TracklistState extends State<_Tracklist> {
 /// One alarm in the list: its time, label and repeat days, when it rings
 /// next, and its switch.
 class AlarmTile extends ConsumerWidget {
-  const AlarmTile({required this.alarm, this.tone = 1, super.key});
+  const AlarmTile({
+    required this.alarm,
+    required this.onToggle,
+    this.selected,
+    this.tone = 1,
+    super.key,
+  });
 
   final Alarm alarm;
 
   /// The color of its small record, from 1 to 3.
   final int tone;
 
+  /// Whether it is chosen; null while no alarm can be.
+  final bool? selected;
+
+  /// Chooses it, or no longer.
+  final VoidCallback onToggle;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final now = ref.watch(clockProvider);
     final ring = nextRing(alarm, now);
     final time = TimeOfDay(hour: alarm.time.hour, minute: alarm.time.minute);
-    return AlarmTrackRow(
+    final row = AlarmTrackRow(
       time: time,
       details: alarmDetails(alarm),
       status: ring == null ? tr.off : ringsIn(ring.difference(now)),
       enabled: alarm.enabled,
       tone: tone,
       switchLabel: tr.alarmAt(time.format(context)),
-      onTap: () => unawaited(context.push(AlarmEditorScreen.pathFor(alarm.id))),
+      selected: selected,
+      onLongPress: selected == null ? onToggle : null,
+      onTap: selected == null
+          ? () => unawaited(context.push(AlarmEditorScreen.pathFor(alarm.id)))
+          : onToggle,
       onEnabledChanged: (enabled) =>
           saveAlarm(context, ref, alarm.copyWith(enabled: enabled)),
+    );
+    if (selected != null) return row;
+    return SwipeToDelete(
+      label: tr.deleteAlarm,
+      onDelete: () => unawaited(deleteAlarmWithUndo(context, ref, alarm)),
+      child: row,
     );
   }
 }

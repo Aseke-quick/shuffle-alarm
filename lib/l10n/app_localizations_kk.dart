@@ -276,6 +276,36 @@ class AppLocalizationsKk extends AppLocalizations {
   String get deleteAlarmNote => 'Ол енді шырылдамайды.';
 
   @override
+  String get selectAlarms => 'Таңдау';
+
+  @override
+  String get selectAll => 'Барлығын таңдау';
+
+  @override
+  String selectedCount(int count) {
+    return 'Таңдалды: $count';
+  }
+
+  @override
+  String deleteAlarmsQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count оятқышты жою керек пе?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteAlarmsNote => 'Олар енді шырылдамайды.';
+
+  @override
+  String get alarmDeleted => 'Оятқыш жойылды';
+
+  @override
+  String get undo => 'Қайтару';
+
+  @override
   String get noGenresYet =>
       'Кітапханада әзірге жанр жоқ, сондықтан бұл оятқыш барлық дыбысты ойнатады.';
 

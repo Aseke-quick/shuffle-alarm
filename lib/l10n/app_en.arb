@@ -212,6 +212,27 @@
   "deleteAlarm": "Delete alarm",
   "deleteAlarmQuestion": "Delete this alarm?",
   "deleteAlarmNote": "It will not ring again.",
+  "selectAlarms": "Select",
+  "selectAll": "Select all",
+  "selectedCount": "Selected: {count}",
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteAlarmsQuestion": "{count, plural, =1{Delete 1 alarm?} other{Delete {count} alarms?}}",
+  "@deleteAlarmsQuestion": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteAlarmsNote": "They will not ring again.",
+  "alarmDeleted": "Alarm deleted",
+  "undo": "Undo",
   "noGenresYet": "The library has no genres yet, so this alarm plays every sound.",
   "noGenreChosen": "None chosen, so it plays every genre.",
   "alarmTime": "Alarm time",

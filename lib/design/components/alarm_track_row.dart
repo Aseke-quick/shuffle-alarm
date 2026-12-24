@@ -9,6 +9,9 @@ import 'package:shuffle_alarm/design/tokens.dart';
 /// One alarm in the list: a small record, its [time], [details] such as its
 /// label and days, its [status] such as "Rings in 7 h 20 min" or "Off", and
 /// its switch. A tap on the row opens it.
+///
+/// While alarms are chosen from the list ([selected] is not null), a check mark
+/// takes the place of the switch, and a tap on the row chooses it.
 class AlarmTrackRow extends StatelessWidget {
   const AlarmTrackRow({
     required this.time,
@@ -19,6 +22,8 @@ class AlarmTrackRow extends StatelessWidget {
     required this.onTap,
     required this.onEnabledChanged,
     this.tone = 1,
+    this.selected,
+    this.onLongPress,
     super.key,
   });
 
@@ -36,6 +41,10 @@ class AlarmTrackRow extends StatelessWidget {
   /// What screen readers call the switch, such as "7:00 AM alarm".
   final String switchLabel;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
+
+  /// Whether the alarm is chosen; null when none can be.
+  final bool? selected;
   final ValueChanged<bool> onEnabledChanged;
 
   @override
@@ -84,6 +93,7 @@ class AlarmTrackRow extends StatelessWidget {
                 Expanded(
                   child: InkWell(
                     onTap: onTap,
+                    onLongPress: onLongPress,
                     child: ConstrainedBox(
                       constraints: BoxConstraints(minHeight: beside ? 92 : 78),
                       child: Padding(
@@ -155,7 +165,13 @@ class AlarmTrackRow extends StatelessWidget {
                   padding: const EdgeInsets.only(right: Space.s12),
                   child: Semantics(
                     label: switchLabel,
-                    child: Switch(value: enabled, onChanged: onEnabledChanged),
+                    child: selected == null
+                        ? Switch(value: enabled, onChanged: onEnabledChanged)
+                        : Checkbox(
+                            value: selected,
+                            shape: const CircleBorder(),
+                            onChanged: (_) => onTap(),
+                          ),
                   ),
                 ),
               ],

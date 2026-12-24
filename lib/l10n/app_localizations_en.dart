@@ -281,6 +281,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAlarmNote => 'It will not ring again.';
 
   @override
+  String get selectAlarms => 'Select';
+
+  @override
+  String get selectAll => 'Select all';
+
+  @override
+  String selectedCount(int count) {
+    return 'Selected: $count';
+  }
+
+  @override
+  String deleteAlarmsQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count alarms?',
+      one: 'Delete 1 alarm?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteAlarmsNote => 'They will not ring again.';
+
+  @override
+  String get alarmDeleted => 'Alarm deleted';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
   String get noGenresYet =>
       'The library has no genres yet, so this alarm plays every sound.';
 

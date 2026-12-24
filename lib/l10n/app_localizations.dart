@@ -544,6 +544,48 @@ abstract class AppLocalizations {
   /// **'It will not ring again.'**
   String get deleteAlarmNote;
 
+  /// No description provided for @selectAlarms.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get selectAlarms;
+
+  /// No description provided for @selectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get selectAll;
+
+  /// No description provided for @selectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected: {count}'**
+  String selectedCount(int count);
+
+  /// No description provided for @deleteAlarmsQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delete 1 alarm?} other{Delete {count} alarms?}}'**
+  String deleteAlarmsQuestion(int count);
+
+  /// No description provided for @deleteAlarmsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'They will not ring again.'**
+  String get deleteAlarmsNote;
+
+  /// No description provided for @alarmDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm deleted'**
+  String get alarmDeleted;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
   /// No description provided for @noGenresYet.
   ///
   /// In en, this message translates to:

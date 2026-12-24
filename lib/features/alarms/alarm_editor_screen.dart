@@ -333,27 +333,8 @@ class _AlarmFormState extends ConsumerState<_AlarmForm> {
   }
 
   Future<void> _delete() async {
-    final danger = WakemixColors.of(context).danger;
-    final sure = await showDialog<bool>(
-      context: context,
-      animationStyle: Motion.styleOf(context),
-      builder: (context) => AlertDialog(
-        title: Text(tr.deleteAlarmQuestion),
-        content: Text(tr.deleteAlarmNote),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(tr.cancel),
-          ),
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: danger),
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(tr.delete),
-          ),
-        ],
-      ),
-    );
-    if (sure != true || !mounted) return;
+    final sure = await askToDeleteAlarms(context, 1);
+    if (!sure || !mounted) return;
     setState(() => _busy = true);
     final deleted = await deleteAlarm(context, ref, _original.id);
     if (!mounted) return;

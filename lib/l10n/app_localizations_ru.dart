@@ -286,6 +286,39 @@ class AppLocalizationsRu extends AppLocalizations {
   String get deleteAlarmNote => 'Он больше не прозвонит.';
 
   @override
+  String get selectAlarms => 'Выбрать';
+
+  @override
+  String get selectAll => 'Выбрать все';
+
+  @override
+  String selectedCount(int count) {
+    return 'Выбрано: $count';
+  }
+
+  @override
+  String deleteAlarmsQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Удалить $count будильника?',
+      many: 'Удалить $count будильников?',
+      few: 'Удалить $count будильника?',
+      one: 'Удалить $count будильник?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteAlarmsNote => 'Они больше не прозвонят.';
+
+  @override
+  String get alarmDeleted => 'Будильник удалён';
+
+  @override
+  String get undo => 'Вернуть';
+
+  @override
   String get noGenresYet =>
       'В библиотеке пока нет жанров, поэтому этот будильник играет все звуки.';
 

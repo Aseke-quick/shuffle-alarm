@@ -31,6 +31,7 @@ class WideButton extends StatelessWidget {
     this.icon,
     this.leading,
     this.size = WideButtonSize.normal,
+    this.danger = false,
     super.key,
   }) : secondary = false;
 
@@ -41,7 +42,8 @@ class WideButton extends StatelessWidget {
     this.leading,
     this.size = WideButtonSize.normal,
     super.key,
-  }) : secondary = true;
+  }) : secondary = true,
+       danger = false;
 
   final String label;
 
@@ -52,11 +54,18 @@ class WideButton extends StatelessWidget {
   /// In the place of the [icon], such as the [StopSquare].
   final Widget? leading;
   final bool secondary;
+
+  /// Whether it deletes something.
+  final bool danger;
   final WideButtonSize size;
 
   @override
   Widget build(BuildContext context) {
+    final c = WakemixColors.of(context);
     final style = ButtonStyle(
+      backgroundColor: danger && onPressed != null
+          ? WidgetStatePropertyAll(c.danger)
+          : null,
       minimumSize: WidgetStatePropertyAll(Size.fromHeight(size.height)),
       padding: WidgetStatePropertyAll(
         EdgeInsets.symmetric(
@@ -73,7 +82,7 @@ class WideButton extends StatelessWidget {
         WakemixFonts.headingStyle(size: size.fontSize, height: 1.15),
       ),
       foregroundColor: secondary && onPressed != null
-          ? WidgetStatePropertyAll(WakemixColors.of(context).text)
+          ? WidgetStatePropertyAll(c.text)
           : null,
     );
     final text = Text(label, textAlign: TextAlign.center);
