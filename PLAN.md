@@ -133,7 +133,7 @@ Done when: the alarm rings with the main window closed on all three systems.
 Done when: a 4-week experiment can run on one device and export a CSV with one row per morning.
 
 ## Phase 8 — Release
-- [ ] 8.1 App icon, splash screen, store screenshots (English).
+- [ ] 8.1 App icon (done 2026-12-24: `tool/app_icon/generate.sh` makes every size from `icon.png`), splash screen, store screenshots (English).
 - [ ] 8.2 Privacy policy (local-first, no data collected), published on the web site.
 - [ ] 8.3 Android: Play Console declarations (exact alarms, full-screen intent); internal testing track.
 - [ ] 8.4 iOS: TestFlight (needs a paid Apple Developer account).
