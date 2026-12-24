@@ -37,6 +37,42 @@
       "attribution": "\"Brass Rush\" by Wakemix, made with ChatGPT."
     },
     {
+      "id": "quiet-strings",
+      "title": "Quiet Strings",
+      "artist": "Wakemix",
+      "genre": "acoustic",
+      "intensity": 1,
+      "file": "acoustic/wav/quiet-strings.wav",
+      "durationSec": 21.5,
+      "license": "original",
+      "sourceUrl": "docs/music_proof/synthesized-clips.md",
+      "attribution": "\"Quiet Strings\" by Wakemix, synthesized for this app."
+    },
+    {
+      "id": "back-porch",
+      "title": "Back Porch",
+      "artist": "Wakemix",
+      "genre": "acoustic",
+      "intensity": 2,
+      "file": "acoustic/wav/back-porch.wav",
+      "durationSec": 20.4,
+      "license": "original",
+      "sourceUrl": "docs/music_proof/synthesized-clips.md",
+      "attribution": "\"Back Porch\" by Wakemix, synthesized for this app."
+    },
+    {
+      "id": "wake-up-strum",
+      "title": "Wake-Up Strum",
+      "artist": "Wakemix",
+      "genre": "acoustic",
+      "intensity": 3,
+      "file": "acoustic/wav/wake-up-strum.wav",
+      "durationSec": 16.0,
+      "license": "original",
+      "sourceUrl": "docs/music_proof/synthesized-clips.md",
+      "attribution": "\"Wake-Up Strum\" by Wakemix, synthesized for this app."
+    },
+    {
       "id": "first-glass",
       "title": "First Glass",
       "artist": "Wakemix",
@@ -73,6 +109,42 @@
       "attribution": "\"Ignition\" by Wakemix, made with ChatGPT."
     },
     {
+      "id": "soft-circuit",
+      "title": "Soft Circuit",
+      "artist": "Wakemix",
+      "genre": "electronic",
+      "intensity": 1,
+      "file": "electronic/wav/soft-circuit.wav",
+      "durationSec": 19.2,
+      "license": "original",
+      "sourceUrl": "docs/music_proof/synthesized-clips.md",
+      "attribution": "\"Soft Circuit\" by Wakemix, synthesized for this app."
+    },
+    {
+      "id": "morning-signal",
+      "title": "Morning Signal",
+      "artist": "Wakemix",
+      "genre": "electronic",
+      "intensity": 2,
+      "file": "electronic/wav/morning-signal.wav",
+      "durationSec": 19.46,
+      "license": "original",
+      "sourceUrl": "docs/music_proof/synthesized-clips.md",
+      "attribution": "\"Morning Signal\" by Wakemix, synthesized for this app."
+    },
+    {
+      "id": "fast-lane",
+      "title": "Fast Lane",
+      "artist": "Wakemix",
+      "genre": "electronic",
+      "intensity": 3,
+      "file": "electronic/wav/fast-lane.wav",
+      "durationSec": 16.0,
+      "license": "original",
+      "sourceUrl": "docs/music_proof/synthesized-clips.md",
+      "attribution": "\"Fast Lane\" by Wakemix, synthesized for this app."
+    },
+    {
       "id": "honeydew",
       "title": "Honeydew",
       "artist": "Wakemix",
@@ -107,6 +179,42 @@
       "license": "original",
       "sourceUrl": "docs/music_proof/wakemix-alarms.md",
       "attribution": "\"Needle Drop\" by Wakemix, made with ChatGPT."
+    },
+    {
+      "id": "warm-tape",
+      "title": "Warm Tape",
+      "artist": "Wakemix",
+      "genre": "lo-fi",
+      "intensity": 1,
+      "file": "lo-fi/wav/warm-tape.wav",
+      "durationSec": 20.2,
+      "license": "original",
+      "sourceUrl": "docs/music_proof/synthesized-clips.md",
+      "attribution": "\"Warm Tape\" by Wakemix, synthesized for this app."
+    },
+    {
+      "id": "coffee-steam",
+      "title": "Coffee Steam",
+      "artist": "Wakemix",
+      "genre": "lo-fi",
+      "intensity": 2,
+      "file": "lo-fi/wav/coffee-steam.wav",
+      "durationSec": 19.0,
+      "license": "original",
+      "sourceUrl": "docs/music_proof/synthesized-clips.md",
+      "attribution": "\"Coffee Steam\" by Wakemix, synthesized for this app."
+    },
+    {
+      "id": "brisk-walk",
+      "title": "Brisk Walk",
+      "artist": "Wakemix",
+      "genre": "lo-fi",
+      "intensity": 3,
+      "file": "lo-fi/wav/brisk-walk.wav",
+      "durationSec": 16.66,
+      "license": "original",
+      "sourceUrl": "docs/music_proof/synthesized-clips.md",
+      "attribution": "\"Brisk Walk\" by Wakemix, synthesized for this app."
     }
   ]
 }

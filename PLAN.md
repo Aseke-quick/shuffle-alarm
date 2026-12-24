@@ -188,7 +188,7 @@ Done when: testers can install the app on every platform.
 - 2026-12-24 · Look "Vinyl" (the user's pictures): coral on plum or blush, a record that turns while an alarm rings, Roboto Flex for headings and numerals, and a side panel on a computer (docs/DECISIONS.md).
 - 2026-12-24 · 5.1 · On an iPhone 14 with iOS 27.3, AlarmKit played bundled and user-made sounds, a chain 30 s apart with a Stop that cancels the rest, and took 2000 alarms at once; iOS gets our own Swift code.
 - 2026-12-24 · 5.2 · `IosAlarmScheduler` rings through AlarmKit with one sound per alarm, on a locked iPhone with the app swiped away; Stop ends it and is logged, and the permission screen has an iPhone version (older iOS not run, see docs/DECISIONS.md).
-- 2026-12-24 · 3.4 · Nine clips made with OpenAI's Sound (acoustic, electronic, lo-fi; three strengths each) replace the placeholders, as .mp3 and for the iPhone .caf; commercial use of Sound still to be confirmed.
+- 2026-12-24 · 3.4 · Nine clips made with OpenAI's Sound (acoustic, electronic, lo-fi; three strengths each) join the nine synthesized ones, as .mp3 and for the iPhone .caf; commercial use of Sound still to be confirmed.
 
 ## References
 - Unfamiliar voices in sleep: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8896625/

@@ -133,7 +133,7 @@ void main() {
     test('is in the app: its manifest and every clip', () async {
       expect(await loadLibraryManifest(rootBundle), library);
       for (final entry in library) {
-        for (final file in [entry.file, _iosFile(entry)]) {
+        for (final file in {entry.file, _iosFile(entry)}) {
           final audio = await rootBundle.load('$libraryFolder/$file');
           expect(audio.lengthInBytes, greaterThan(44), reason: file);
         }
@@ -143,12 +143,13 @@ void main() {
     test('has a clip for every audio file in its folder', () {
       final files = {
         for (final file in Directory(libraryFolder).listSync(recursive: true))
-          if (file is File)
+          // Finder leaves a .DS_Store in a folder it showed.
+          if (file is File && !file.path.endsWith('.DS_Store'))
             file.path.replaceAll(r'\', '/').substring(libraryFolder.length + 1),
       }..remove('manifest.json');
 
       expect(files, {
-        for (final entry in library) ...[entry.file, _iosFile(entry)],
+        for (final entry in library) ...{entry.file, _iosFile(entry)},
       });
     });
 
@@ -173,6 +174,12 @@ void main() {
         // What tool/prepare_audio.sh writes: 160 kbit/s MP3, and 16-bit mono
         // samples at 44.1 kHz for the iPhone.
         final seconds = entry.duration.inMilliseconds / 1000;
+        if (entry.file.endsWith('.wav')) {
+          // The synthesized ones: 16-bit mono samples at 22.05 kHz.
+          final wav = File(entry.assetPath).lengthSync() / (22050 * 2);
+          expect(wav, closeTo(seconds, 0.1), reason: entry.file);
+          continue;
+        }
         final mp3 = File(entry.assetPath).lengthSync() / (160000 / 8);
         final caf =
             File('$libraryFolder/${_iosFile(entry)}').lengthSync() /
@@ -236,8 +243,9 @@ Map<String, Object?> _entry({
 String _manifest(List<Map<String, Object?>> sounds) =>
     jsonEncode({'sounds': sounds});
 
-/// The copy of the clip of [entry] for the iPhone, in the library's folder.
+/// The file of the clip of [entry] on an iPhone, in the library's folder.
 String _iosFile(LibraryEntry entry) {
+  if (!entry.file.endsWith('.mp3')) return entry.file;
   final [genre, name] = entry.file.split('/');
   return '$genre/ios/${name.replaceFirst('.mp3', '.caf')}';
 }

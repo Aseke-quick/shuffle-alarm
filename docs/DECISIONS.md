@@ -702,8 +702,8 @@ Add an entry when a task makes a choice that the code does not explain by itself
 - **Before iOS 26 not run:** Xcode 27.3 offers no older simulator. AlarmKit, ActivityKit and AppIntents are linked weakly, and all calls are behind `#available`; the app says "Alarms need iOS 26".
 - **For 5.3:** the clip repeats until Stop, past 30 s, and with the app closed nothing ends a ring after 10 min. AlarmKit plays no MP3. The person's own sounds are skipped, and iOS has no previews and cannot read an imported song yet (`IosSoundPlayer`).
 
-## 2026-12-24 · 3.4 · Nine clips made with Sound replace the placeholders
+## 2026-12-24 · 3.4 · Nine clips made with Sound join the nine synthesized ones
 - **Where from:** OpenAI's Sound, from the user's prompts; license `original`, and the credits say they were made with ChatGPT. Commercial use of Sound is not confirmed (`docs/music_proof/wakemix-alarms.md`): settle it before a store release.
 - **Two files per clip:** `<genre>/<id>.mp3`, and for the iPhone `<genre>/ios/<id>.caf` (PCM, mono), as AlarmKit plays no MP3. `platforms` in `pubspec.yaml` gives each platform only its own. The .caf takes about 2 MB a clip; a smaller format (IMA4) needs a test on an iPhone.
 - **Gentle clips stay quieter:** -18, -16 and -14 LUFS for intensity 1, 2 and 3 (open since 2.3). Silence at the end of four clips is cut, so the next sound starts at once.
-- The placeholder generator is retired; it is in git before this change.
+- **The nine synthesized clips stay** (the user compared them and wants both mixed): the same WAV files as before, in `<genre>/wav/`, on every platform. Their generator is retired; it is in git up to 8862c00.

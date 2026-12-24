@@ -236,7 +236,7 @@ void main() {
       container.invalidate(databaseProvider);
       await container.read(librarySyncProvider.future);
 
-      expect(await SoundRepository(db).all(), hasLength(9));
+      expect(await SoundRepository(db).all(), hasLength(18));
       expect(logs, hasLength(2));
       expect(logs.last, startsWith('Saved the built-in library: '));
     });

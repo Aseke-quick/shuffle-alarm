@@ -51,7 +51,10 @@ void main() {
     await alarms.save(
       Alarm(id: 'off', time: ClockTime(hour: 22, minute: 15), enabled: false),
     );
-    await syncLibrary(db, [for (final entry in library) entry.toStoredSound()]);
+    // Nine sounds, as the cards of a longer mix are a row, not a fan.
+    await syncLibrary(db, [
+      for (final entry in library.take(9)) entry.toStoredSound(),
+    ]);
     await openAlarms(tester, db: db, now: now, size: size);
     await tester.pumpAndSettle();
   }
