@@ -37,8 +37,9 @@ class DueRing {
   /// it on its own, as Android does (task 4.3). Empty: the app chooses.
   final List<String> soundIds;
 
-  /// When it was stopped without the app, as on Android's notification before
-  /// the first unlock after a restart. Null: it was not.
+  /// When it was stopped without the app: on the lock screen of an iPhone, or
+  /// on Android's notification before the first unlock after a restart. Null:
+  /// it was not.
   final DateTime? stoppedAt;
 
   /// Whether [other] is this ring: the same alarm, set for the same time, and

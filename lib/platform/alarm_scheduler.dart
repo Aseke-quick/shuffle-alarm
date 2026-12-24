@@ -9,12 +9,13 @@ typedef RingTexts = ({String channel, String title, String stop});
 /// Tells when an alarm is due to ring. Each platform has its own way
 /// (`CLAUDE.md`), and the app reaches it only through this interface.
 abstract interface class AlarmScheduler {
-  /// Whether alarms come due on this platform yet: the web version and
-  /// Android. iOS and the desktop follow in Phases 5 and 6.
+  /// Whether alarms come due on this platform yet: the web version,
+  /// Android and iOS. The desktop follows in Phase 6.
   bool get ringsAlarms;
 
   /// Whether the platform plays the rings on its own, also while the app is
-  /// closed, as Android does (task 4.3). It then needs [prepare] and [ended],
+  /// closed, as Android (task 4.3) and iOS (task 5.2) do. It then needs
+  /// [prepare] and [ended],
   /// and its [dueRings] say which sounds play (`DueRing.soundIds`).
   bool get ringsAlone;
 

@@ -204,8 +204,20 @@ class FakeSoundPlayer implements SoundPlayer {
 }
 
 class FakeAlarmPermissions implements AlarmPermissions {
-  FakeAlarmPermissions([Set<AlarmPermission>? missing])
-    : missingNow = {...?missing};
+  FakeAlarmPermissions([
+    Set<AlarmPermission>? missing,
+    this.asks = const [
+      AlarmPermission.notifications,
+      AlarmPermission.exactAlarms,
+      AlarmPermission.fullScreen,
+    ],
+  ]) : missingNow = {...?missing};
+
+  @override
+  final List<AlarmPermission> asks;
+
+  @override
+  bool get hasBatterySettings => !asks.contains(AlarmPermission.alarms);
 
   Set<AlarmPermission> missingNow;
   final requested = <AlarmPermission>[];

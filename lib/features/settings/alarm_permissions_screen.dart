@@ -29,18 +29,41 @@ class AlarmPermissionsScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _request(WidgetRef ref, AlarmPermission permission) async {
+    await ref.read(alarmPermissionsProvider).request(permission);
+    // iOS answers at once; on Android the app comes back to the front later.
+    if (ref.context.mounted) ref.invalidate(missingPermissionsProvider);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final missing = ref.watch(missingPermissionsProvider).value;
     final permissions = ref.read(alarmPermissionsProvider);
     final theme = Theme.of(context);
 
-    Widget item(
-      AlarmPermission permission,
-      IconData icon,
-      String title,
-      String message,
-    ) {
+    Widget item(AlarmPermission permission) {
+      final (icon, title, message) = switch (permission) {
+        AlarmPermission.alarms || AlarmPermission.newerSystem => (
+          Icons.alarm,
+          tr.permissionAlarms,
+          tr.permissionAlarmsExplain,
+        ),
+        AlarmPermission.notifications => (
+          Icons.notifications_outlined,
+          tr.permissionNotifications,
+          tr.permissionNotificationsExplain,
+        ),
+        AlarmPermission.exactAlarms => (
+          Icons.schedule,
+          tr.permissionExactAlarms,
+          tr.permissionExactAlarmsExplain,
+        ),
+        AlarmPermission.fullScreen => (
+          Icons.fullscreen,
+          tr.permissionFullScreen,
+          tr.permissionFullScreenExplain,
+        ),
+      };
       final needed = missing?.contains(permission) ?? false;
       return NoticeCard(
         icon: needed ? icon : Icons.check_circle_outline,
@@ -50,7 +73,7 @@ class AlarmPermissionsScreen extends ConsumerWidget {
         action: needed
             ? WideButton(
                 label: tr.permissionAllow,
-                onPressed: () => unawaited(permissions.request(permission)),
+                onPressed: () => unawaited(_request(ref, permission)),
               )
             : null,
       );
@@ -63,41 +86,35 @@ class AlarmPermissionsScreen extends ConsumerWidget {
             ? const Center(child: CircularProgressIndicator())
             : ListView(
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.all(Layout.gutter),
-                    child: Text(
-                      tr.alarmPermissionsIntro,
-                      style: theme.textTheme.bodyLarge,
+                  if (missing.contains(AlarmPermission.newerSystem))
+                    NoticeCard(
+                      icon: Icons.system_update_outlined,
+                      title: tr.alarmsNeedNewerIos,
+                      message: tr.alarmsNeedNewerIosExplain,
+                    )
+                  else ...[
+                    Padding(
+                      padding: const EdgeInsets.all(Layout.gutter),
+                      child: Text(
+                        permissions.asks.contains(AlarmPermission.alarms)
+                            ? tr.alarmPermissionsIntroIos
+                            : tr.alarmPermissionsIntro,
+                        style: theme.textTheme.bodyLarge,
+                      ),
                     ),
-                  ),
-                  item(
-                    AlarmPermission.notifications,
-                    Icons.notifications_outlined,
-                    tr.permissionNotifications,
-                    tr.permissionNotificationsExplain,
-                  ),
-                  item(
-                    AlarmPermission.exactAlarms,
-                    Icons.schedule,
-                    tr.permissionExactAlarms,
-                    tr.permissionExactAlarmsExplain,
-                  ),
-                  item(
-                    AlarmPermission.fullScreen,
-                    Icons.fullscreen,
-                    tr.permissionFullScreen,
-                    tr.permissionFullScreenExplain,
-                  ),
-                  NoticeCard(
-                    icon: Icons.battery_saver_outlined,
-                    title: tr.permissionBattery,
-                    message: tr.permissionBatteryExplain,
-                    action: WideButton.secondary(
-                      label: tr.openSettings,
-                      onPressed: () =>
-                          unawaited(permissions.openBatterySettings()),
-                    ),
-                  ),
+                    for (final permission in permissions.asks) item(permission),
+                    if (permissions.hasBatterySettings)
+                      NoticeCard(
+                        icon: Icons.battery_saver_outlined,
+                        title: tr.permissionBattery,
+                        message: tr.permissionBatteryExplain,
+                        action: WideButton.secondary(
+                          label: tr.openSettings,
+                          onPressed: () =>
+                              unawaited(permissions.openBatterySettings()),
+                        ),
+                      ),
+                  ],
                   const SizedBox(height: Space.s16),
                 ],
               ),

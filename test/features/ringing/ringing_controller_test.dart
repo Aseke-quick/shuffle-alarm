@@ -222,6 +222,16 @@ void main() {
       expect(ring.scheduler.over, [own]);
     });
 
+    test('a Stop outside the app ends the ring that the app shows', () async {
+      await due(own());
+      expect(ring.ringing, isNotNull);
+      await due(own(stoppedAt: _seven), late: const Duration(seconds: 5));
+
+      expect(ring.ringing, isNull);
+      final session = (await ring.sessions).single;
+      expect(session.outcome, RingOutcome.stopped);
+    });
+
     test('a ring plays in the order the platform plays', () async {
       daily = await ring.save(
         _alarm('daily', days: _everyDay).copyWith(gentleStart: false),

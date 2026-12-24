@@ -1,0 +1,52 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSAlarmKitUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wakemix rings the alarms you set, also when the phone is locked or on silent."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wakemix звонит в заданное вами время, даже если телефон заблокирован или стоит без звука."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wakemix телефон құлыптаулы не дыбыссыз тұрса да, сіз қойған уақытта шылдырлайды."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wakemix records your voice messages for your alarm. They stay on this device."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wakemix записывает голосовые сообщения для вашего будильника. Они остаются на этом устройстве."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wakemix оятқышыңызға арналған дауыстық хабарламаларды жазады. Олар осы құрылғыда қалады."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

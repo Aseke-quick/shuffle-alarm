@@ -694,3 +694,10 @@ Add an entry when a task makes a choice that the code does not explain by itself
 - **Flash:** with "Flash for Alerts" on, the LED went on blinking after Stop, also for an alarm with the default sound and no intent, so our cancelling is not the cause. 5.5 compares it with the Clock app.
 - Without `NSAlarmKitUsageDescription` in the built Info.plist, asking for permission fails with `Code=1`; the `INFOPLIST_KEY_` build setting does not write it.
 
+## 2026-12-24 · 5.2 · iOS keeps each alarm in AlarmKit by its clock time
+- **One AlarmKit alarm per alarm** (`AlarmStore.swift`), `.relative` with the repeat days, so iOS repeats it and follows the time zone, also if the app is never opened. A snooze is a `.fixed` one. `Ring.systemIds` is a list and `StopRingIntent` ends all of them, ready for the chain of 5.3, whose links 30 s apart can only be `.fixed`.
+- **Same channel as Android:** `NativeAlarmScheduler` (Dart) serves both. A Stop on the lock screen reaches the log as `stoppedAt`, also when the app was showing that ring. iOS always shows its own Stop, so "Hard to stop" holds only inside the app.
+- **Permission:** the first `schedule` would ask by itself, so nothing is scheduled before the permission screen got it. After a refusal its button opens the iPhone's Settings.
+- **On the iPhone 14 (iOS 27.3, Silent mode asked for):** swiped away and locked, it rang with our clip and Stop after 68 s ended it and was logged. With the app open the ring was found after 51 ms, and Stop in the app ended it. The permission screen and Snooze were tried on the iOS 26.5 simulator only.
+- **Before iOS 26 not run:** Xcode 27.3 offers no older simulator. AlarmKit, ActivityKit and AppIntents are linked weakly, and all calls are behind `#available`; the app says "Alarms need iOS 26".
+- **For 5.3:** the clip repeats until Stop, past 30 s, and with the app closed nothing ends a ring after 10 min. AlarmKit plays no MP3. The person's own sounds are skipped, and iOS has no previews and cannot read an imported song yet (`IosSoundPlayer`).

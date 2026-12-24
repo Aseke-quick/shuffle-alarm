@@ -12,6 +12,16 @@ class AndroidAlarmPermissions implements AlarmPermissions {
   bool get supported => true;
 
   @override
+  List<AlarmPermission> get asks => const [
+    AlarmPermission.notifications,
+    AlarmPermission.exactAlarms,
+    AlarmPermission.fullScreen,
+  ];
+
+  @override
+  bool get hasBatterySettings => true;
+
+  @override
   Future<Set<AlarmPermission>> missing() async {
     final names = await _channel.invokeListMethod<String>('missing');
     return {

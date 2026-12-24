@@ -901,6 +901,24 @@ class AppLocalizationsKk extends AppLocalizations {
       'Wakemix-ке не істеуге болатынын өзіңіз шешесіз. Бұл рұқсаттар оятқыштың уақытында шылдырлауына көмектеседі.';
 
   @override
+  String get alarmPermissionsIntroIos =>
+      'iPhone қолданбаға оятқыш қоюға бола ма деп сізден сұрайды. Онсыз Wakemix сізді оята алмайды.';
+
+  @override
+  String get permissionAlarms => 'Оятқыштар';
+
+  @override
+  String get permissionAlarmsExplain =>
+      'Телефон құлыптаулы не дыбыссыз тұрса да уақытында шылдырлайды.';
+
+  @override
+  String get alarmsNeedNewerIos => 'Оятқышқа iOS 26 керек';
+
+  @override
+  String get alarmsNeedNewerIosExplain =>
+      'Бұл iOS нұсқасында қолданба сенімді шылдырлай алмайды. iPhone-ды iOS 26 не одан жаңа нұсқаға жаңартыңыз.';
+
+  @override
   String get permissionNotifications => 'Хабарландырулар';
 
   @override

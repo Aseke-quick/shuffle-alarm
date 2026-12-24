@@ -257,12 +257,17 @@ class RingingController extends Notifier<Ringing?> {
   /// Starts the ring of [due], unless another one rings: then it is missed.
   Future<void> _startUnlessRinging(DueRing due, RingSession session) async {
     if (!ref.mounted) return;
+    final ringing = state;
+    if (ringing != null && ringing.due.isSameRing(due)) {
+      // Stopped outside the app, such as on the lock screen, while the app
+      // showed it.
+      if (due.stoppedAt != null) await stop();
+      return;
+    }
     if (due.stoppedAt case final stoppedAt?) {
       await _logStopped(due, session, stoppedAt);
       return;
     }
-    final ringing = state;
-    if (ringing != null && ringing.due.isSameRing(due)) return;
     if (ringing != null && !ringing.over) {
       debugPrint(
         'Missed the alarm set for ${due.scheduledFor}: another one rings',

@@ -215,6 +215,46 @@ void main() {
     expect(due.single.stoppedAt, stop);
   });
 
+  group('a ring stopped outside the app', () {
+    final stop = seven.add(const Duration(minutes: 1));
+
+    test('while the app rang it comes out again, with its Stop', () async {
+      phone.fire('once', seven, ringing: true);
+      scheduler.watch([once]);
+      await pumpEventQueue();
+      // The app switched it off when it came due.
+      scheduler.watch([once.copyWith(enabled: false)]);
+      phone.fire('once', seven, stoppedAt: stop);
+      await phone.tellFired();
+
+      expect([for (final ring in due) ring.stoppedAt], [null, stop]);
+      expect(due.last.isSameRing(due.first), isTrue);
+    });
+
+    test('after a Snooze waits for the log to bring the snooze back', () async {
+      phone.fire(
+        'daily',
+        seven.subtract(const Duration(minutes: 6)),
+        startsAt: seven.millisecondsSinceEpoch,
+        stoppedAt: stop,
+      );
+      scheduler.watch([daily]);
+      await pumpEventQueue();
+      expect(due, isEmpty);
+
+      scheduler.schedule(
+        DueRing(
+          daily,
+          scheduledFor: seven.subtract(const Duration(minutes: 6)),
+          startsAt: seven,
+          snoozedSoundId: 'sound',
+        ),
+      );
+      await pumpEventQueue();
+      expect(due.single.stoppedAt, stop);
+    });
+  });
+
   test('gives Android the mixes, the texts and the end of a ring', () async {
     scheduler
       ..prepare(

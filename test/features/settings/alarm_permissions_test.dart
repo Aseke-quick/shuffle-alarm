@@ -76,4 +76,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(card), findsOneWidget);
   });
+
+  testWidgets('an iPhone has one permission, for its alarms', (tester) async {
+    final permissions = FakeAlarmPermissions(
+      {AlarmPermission.alarms},
+      const [AlarmPermission.alarms],
+    );
+    await open(tester, permissions);
+    await tester.tap(find.text('See what is missing'));
+    await tester.pumpAndSettle();
+    expect(find.text('Notifications'), findsNothing);
+    expect(find.text('Battery saving'), findsNothing);
+
+    // The answer counts at once, without a change of the app.
+    permissions.missingNow = {};
+    await tester.tap(find.text('Allow'));
+    await tester.pumpAndSettle();
+    expect(permissions.requested, [AlarmPermission.alarms]);
+    expect(find.text('Allowed'), findsOneWidget);
+  });
+
+  testWidgets('an iPhone before iOS 26 is told to update', (tester) async {
+    await open(
+      tester,
+      FakeAlarmPermissions(
+        {AlarmPermission.newerSystem},
+        const [AlarmPermission.alarms],
+      ),
+    );
+    expect(find.text('Alarms need iOS 26'), findsOneWidget);
+    expect(find.text('See what is missing'), findsNothing);
+  });
 }

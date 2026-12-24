@@ -1600,6 +1600,36 @@ abstract class AppLocalizations {
   /// **'Android lets you decide what Wakemix may do. These help your alarm ring on time.'**
   String get alarmPermissionsIntro;
 
+  /// No description provided for @alarmPermissionsIntroIos.
+  ///
+  /// In en, this message translates to:
+  /// **'Your iPhone asks you before an app may set alarms. Without this, Wakemix cannot wake you.'**
+  String get alarmPermissionsIntroIos;
+
+  /// No description provided for @permissionAlarms.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms'**
+  String get permissionAlarms;
+
+  /// No description provided for @permissionAlarmsExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'They ring on time, also when the phone is locked or on silent.'**
+  String get permissionAlarmsExplain;
+
+  /// No description provided for @alarmsNeedNewerIos.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms need iOS 26'**
+  String get alarmsNeedNewerIos;
+
+  /// No description provided for @alarmsNeedNewerIosExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'On this iOS version no app can ring an alarm for sure. Update your iPhone to iOS 26 or later.'**
+  String get alarmsNeedNewerIosExplain;
+
   /// No description provided for @permissionNotifications.
   ///
   /// In en, this message translates to:

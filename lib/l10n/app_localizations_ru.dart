@@ -931,6 +931,24 @@ class AppLocalizationsRu extends AppLocalizations {
       'Вы решаете, что можно Wakemix. Эти разрешения помогают будильнику звонить вовремя.';
 
   @override
+  String get alarmPermissionsIntroIos =>
+      'iPhone спрашивает вас, можно ли приложению ставить будильники. Без этого Wakemix не сможет вас разбудить.';
+
+  @override
+  String get permissionAlarms => 'Будильники';
+
+  @override
+  String get permissionAlarmsExplain =>
+      'Звонят вовремя, даже если телефон заблокирован или стоит без звука.';
+
+  @override
+  String get alarmsNeedNewerIos => 'Будильникам нужна iOS 26';
+
+  @override
+  String get alarmsNeedNewerIosExplain =>
+      'В этой версии iOS приложение не может надёжно звонить. Обновите iPhone до iOS 26 или новее.';
+
+  @override
   String get permissionNotifications => 'Уведомления';
 
   @override

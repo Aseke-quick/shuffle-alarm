@@ -921,6 +921,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'Android lets you decide what Wakemix may do. These help your alarm ring on time.';
 
   @override
+  String get alarmPermissionsIntroIos =>
+      'Your iPhone asks you before an app may set alarms. Without this, Wakemix cannot wake you.';
+
+  @override
+  String get permissionAlarms => 'Alarms';
+
+  @override
+  String get permissionAlarmsExplain =>
+      'They ring on time, also when the phone is locked or on silent.';
+
+  @override
+  String get alarmsNeedNewerIos => 'Alarms need iOS 26';
+
+  @override
+  String get alarmsNeedNewerIosExplain =>
+      'On this iOS version no app can ring an alarm for sure. Update your iPhone to iOS 26 or later.';
+
+  @override
   String get permissionNotifications => 'Notifications';
 
   @override

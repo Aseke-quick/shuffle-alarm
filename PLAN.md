@@ -107,7 +107,7 @@ Done when: every 4.5 check passes on at least one real Android phone.
 ## Phase 5 — iOS (iOS 26+, AlarmKit)
 Goal: alarms ring with the app closed and the phone on silent.
 - [x] 5.1 Spike on a real iPhone: (a) a bundled `.caf` plays as the alarm sound; (b) a chain of alarms 30 s apart with different sounds, where Stop cancels the rest; (c) can a user song or voice recording be the alarm sound?; (d) how many alarms can be scheduled at once? Record results in `docs/DECISIONS.md`.
-- [ ] 5.2 `IosAlarmScheduler` in our own Swift code (docs/DECISIONS.md, 5.1; bring the iOS lines of `CLAUDE.md` up to date); `NSAlarmKitUsageDescription` in Info.plist; a permission screen.
+- [x] 5.2 `IosAlarmScheduler` in our own Swift code (docs/DECISIONS.md, 5.1; bring the iOS lines of `CLAUDE.md` up to date); `NSAlarmKitUsageDescription` in Info.plist; a permission screen.
 - [ ] 5.3 Rotation through the alarm chain; escalation = clips ordered from gentle to strong.
 - [x] 5.4 (Not needed: 5.1(c) works, so 5.3 also puts user songs and voice messages in the chain.) If 5.1(c) fails: user songs and voice messages play inside the app after the user opens the alarm; explain this in the UI.
 - [ ] 5.5 Run the alarm test checklist from 4.5 on the iPhone, and compare the blinking flash after Stop with the Clock app.
@@ -187,6 +187,7 @@ Done when: testers can install the app on every platform.
 - 2026-12-24 · 4.5 · Not run: no real Android phone yet, so Phase 4 stays open.
 - 2026-12-24 · Look "Vinyl" (the user's pictures): coral on plum or blush, a record that turns while an alarm rings, Roboto Flex for headings and numerals, and a side panel on a computer (docs/DECISIONS.md).
 - 2026-12-24 · 5.1 · On an iPhone 14 with iOS 27.3, AlarmKit played bundled and user-made sounds, a chain 30 s apart with a Stop that cancels the rest, and took 2000 alarms at once; iOS gets our own Swift code.
+- 2026-12-24 · 5.2 · `IosAlarmScheduler` rings through AlarmKit with one sound per alarm, on a locked iPhone with the app swiped away; Stop ends it and is logged, and the permission screen has an iPhone version (older iOS not run, see docs/DECISIONS.md).
 
 ## References
 - Unfamiliar voices in sleep: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8896625/
