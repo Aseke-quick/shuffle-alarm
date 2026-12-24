@@ -133,7 +133,7 @@ class SnoozedRings extends Notifier<List<SnoozedRing>> {
 /// A platform that rings without the app, as Android does, plays the ring
 /// itself, and says which sounds (`DueRing.soundIds`): this controller follows
 /// them by the same clock, tells the platform when the ring is over, and logs a
-/// ring that was stopped without the app.
+/// ring that was stopped or snoozed without the app.
 ///
 /// Every sound goes in the log when it ends, so a tab closed in the middle of
 /// a ring leaves it as missed. A log or a weight that cannot be written only
@@ -259,13 +259,14 @@ class RingingController extends Notifier<Ringing?> {
     if (!ref.mounted) return;
     final ringing = state;
     if (ringing != null && ringing.due.isSameRing(due)) {
-      // Stopped outside the app, such as on the lock screen, while the app
-      // showed it.
+      // Ended outside the app, such as on the lock screen, while the app showed
+      // it.
       if (due.stoppedAt != null) await stop();
+      if (due.snoozedAt case final at?) await _snooze(ringing, outsideAt: at);
       return;
     }
-    if (due.stoppedAt case final stoppedAt?) {
-      await _logStopped(due, session, stoppedAt);
+    if (due.endedOutside) {
+      await _logEnded(due, session);
       return;
     }
     if (ringing != null && !ringing.over) {
@@ -278,24 +279,28 @@ class RingingController extends Notifier<Ringing?> {
     await _start(due, session);
   }
 
-  /// Logs the ring of [due], which was stopped at [stoppedAt] without the app,
-  /// as [stop] does: the sound at the tap gets heavier. No Morning card, as the
-  /// app may open hours later.
-  Future<void> _logStopped(
-    DueRing due,
-    RingSession session,
-    DateTime stoppedAt,
-  ) async {
+  /// Logs the ring of [due], which was stopped or snoozed without the app, as
+  /// [stop] and [snooze] do. No Morning card, as the app may open hours later.
+  Future<void> _logEnded(DueRing due, RingSession session) async {
+    final snoozedAt = due.snoozedAt;
     await _prepareRing(due);
     if (!ref.mounted) return;
-    final stopped = eventsUntil(
+    final ended = eventsUntil(
       _clips,
       startsAt: due.startsAt,
-      end: stoppedAt,
-      action: RingAction.stop,
+      end: snoozedAt ?? due.stoppedAt!,
+      action: snoozedAt == null ? RingAction.stop : RingAction.snooze,
     ).fold(session, (session, event) => session.withEvent(event));
-    _log(stopped);
-    _learn(stopped.events.last.soundId, (weights, id) => weights.afterStop(id));
+    _log(ended);
+    final soundId = ended.events.last.soundId;
+    if (snoozedAt == null) {
+      _learn(soundId, (weights, id) => weights.afterStop(id));
+      return;
+    }
+    _learn(soundId, (weights, id) => weights.afterSnooze(id));
+    final back = ringAfterSnooze(due, soundId: soundId, at: snoozedAt);
+    ref.read(alarmSchedulerProvider).schedule(back);
+    _snoozed.add(SnoozedRing(back, ended));
   }
 
   /// Takes the snoozed ring that came due as [due] out of the list.
@@ -375,8 +380,8 @@ class RingingController extends Notifier<Ringing?> {
       _log(session.missedAt(now));
       return;
     }
-    _session = session;
-    _log(session);
+    _session = _withEarlierClips(session, due, elapsed);
+    _log(_session);
     _capTimer?.cancel();
     _capTimer = Timer(_clips.last.endsAt - elapsed, () {
       if (state case Ringing(:final due, over: false)) _goQuiet(due);
@@ -385,6 +390,33 @@ class RingingController extends Notifier<Ringing?> {
     unawaited(_play(due));
     // The ring has taken over: a question that still shows is gone.
     ref.read(morningCardProvider.notifier).session = null;
+  }
+
+  /// [session] with the clips that the platform played to their end before the
+  /// app found the ring of [due], such as when it opened in the middle of it.
+  RingSession _withEarlierClips(
+    RingSession session,
+    DueRing due,
+    Duration elapsed,
+  ) {
+    final known = session.events.lastOrNull;
+    if (due.soundIds.isEmpty ||
+        known != null && !known.startedAt.isBefore(due.startsAt)) {
+      return session;
+    }
+    return _clips
+        .takeWhile((clip) => clip.endsAt <= elapsed)
+        .fold(
+          session,
+          (session, clip) => session.withEvent(
+            RingEvent(
+              soundId: clip.sound.id,
+              startedAt: due.startsAt.add(clip.startsAt),
+              endedAt: due.startsAt.add(clip.endsAt),
+              action: RingAction.timeout,
+            ),
+          ),
+        );
   }
 
   /// The sounds of the device, or of the library. None when neither can be
@@ -566,16 +598,31 @@ class RingingController extends Notifier<Ringing?> {
   /// lighter, and the ring comes back after the snooze.
   Future<void> snooze() async {
     final ringing = state;
-    if (ringing == null || ringing.over) return;
+    if (ringing != null) await _snooze(ringing);
+  }
+
+  /// Snoozes [ringing]. With [outsideAt] the tap was outside the app at that
+  /// time, and the platform rings again by itself.
+  Future<void> _snooze(Ringing ringing, {DateTime? outsideAt}) async {
+    if (ringing.over) return;
     final soundId = _endByTap(
       ringing,
       RingAction.snooze,
       learn: (weights, id) => weights.afterSnooze(id),
     );
-    final back = ringAfterSnooze(ringing.due, soundId: soundId, at: _now);
-    ref.read(alarmSchedulerProvider)
-      ..schedule(back, mix: _mixAfterSnooze(back))
-      ..ended(ringing.due);
+    final back = ringAfterSnooze(
+      ringing.due,
+      soundId: soundId,
+      at: outsideAt ?? _now,
+    );
+    final scheduler = ref.read(alarmSchedulerProvider);
+    if (outsideAt == null) {
+      scheduler
+        ..schedule(back, mix: _mixAfterSnooze(back))
+        ..ended(ringing.due);
+    } else {
+      scheduler.schedule(back);
+    }
     _snoozed.add(SnoozedRing(back, _session));
     state = null;
     debugPrint(

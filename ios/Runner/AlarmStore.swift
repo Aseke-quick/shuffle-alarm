@@ -8,7 +8,7 @@ import os
 private let log = Logger(subsystem: "com.asanali.shuffleAlarm", category: "alarms")
 
 /// Keeps the `AlarmSchedule` on the iPhone, and sets AlarmKit's alarms for it (docs/DECISIONS.md,
-/// 5.2). It also runs without the app's screen: iOS starts the app for `StopRingIntent`.
+/// 5.2 and 5.3): one that starts each ring, and a chain of them for its other sounds. It also runs without the app's screen: iOS starts the app for `StopRingIntent`.
 @available(iOS 26.0, *)
 @MainActor
 final class AlarmStore {
@@ -23,8 +23,13 @@ final class AlarmStore {
   /// The rings that ring and that this run of the app took.
   private var told: [Fired] = []
 
-  /// The work in progress, one after the other.
+  /// The work in progress, one after the other, and how much of it there is.
   private var work: Task<Void, Never>?
+  private var working = 0
+
+  /// The rings that went quiet without a tap that this has heard of, and since when: what the tap
+  /// was, Stop or Snooze, comes a moment later.
+  private var quiet: [UUID: Date] = [:]
 
   /// Readable also before the first unlock after a restart, when Stop can already be tapped.
   private static let file = URL.applicationSupportDirectory.appending(path: "alarm_schedule.json")
@@ -58,18 +63,31 @@ final class AlarmStore {
     Task {
       for await _ in manager.authorizationUpdates { await update() }
     }
+    // The chains stand at fixed moments, so another time zone or clock needs new ones.
+    for change in [
+      UIApplication.willEnterForegroundNotification,
+      UIApplication.significantTimeChangeNotification, .NSSystemTimeZoneDidChange,
+    ] {
+      Task {
+        for await _ in NotificationCenter.default.notifications(named: change).map({ _ in }) {
+          await update()
+        }
+      }
+    }
   }
 
   /// Changes the schedule with `change`, after the rings that are over are taken out of it, and
   /// then sets AlarmKit's alarms for it.
   func update(_ change: @escaping @MainActor (AlarmStore) -> Void = { _ in }) async {
     let before = work
+    working += 1
     let task = Task {
       await before?.value
       advance()
       change(self)
       await settle()
       save()
+      working -= 1
       if !schedule.fired.isEmpty || ringing().contains(where: { !told.contains($0) }) { onFired?() }
     }
     work = task
@@ -110,6 +128,39 @@ final class AlarmStore {
         let start = ring.lastStart(until: Self.soon), start > ring.since
       else { return }
       store.end(ring, start: start, stoppedAt: now, tell: true)
+      store.stopOthers()
+    }
+    // iOS can suspend the app after this, and the next ring needs its chain.
+    while working > 0 { await work?.value }
+  }
+
+  /// Snoozes the ring of the AlarmKit alarm `systemId`: the person tapped Snooze outside the app.
+  func snoozed(systemId: UUID) async {
+    // To the millisecond, as the app keeps it.
+    let now = Date(timeIntervalSince1970: (Date.now.timeIntervalSince1970 * 1000).rounded() / 1000)
+    await update { store in
+      guard let ring = store.schedule.rings.first(where: { $0.systemIds.contains(systemId) }),
+        let start = ring.lastStart(until: Self.soon), start > ring.since
+      else { return }
+      let soundId = ring.soundId(at: now, from: start)
+      let back = Ring(
+        alarmId: ring.alarmId,
+        snooze: .init(
+          scheduledFor: ring.snooze?.scheduledFor ?? start,
+          startsAt: now + AlarmSchedule.snooze, soundId: soundId ?? ""),
+        sounds: ring.sounds(afterSnoozeOf: soundId), since: now)
+      store.end(ring, start: start, stoppedAt: nil, snoozedAt: now, tell: true)
+      store.schedule.rings.append(back)
+      store.stopOthers()
+    }
+    while working > 0 { await work?.value }
+  }
+
+  /// One Stop ends every ring that rings: the chain of another alarm would sound again after it.
+  private func stopOthers() {
+    let states = states()
+    for ring in schedule.rings where ring.isAlerting(in: states) {
+      end(ring, start: ring.lastStart(until: Self.soon) ?? .now, stoppedAt: .now, tell: true)
     }
   }
 
@@ -122,6 +173,8 @@ final class AlarmStore {
           abs((ring.snooze?.scheduledFor ?? start).timeIntervalSince(scheduledFor)) < 1
         else { continue }
         store.end(ring, start: start, stoppedAt: nil, tell: false)
+        // At its time cap nobody was awake, and another alarm must go on.
+        if Date.now.timeIntervalSince(start) < AlarmSchedule.cap - 1 { store.stopOthers() }
       }
     }
   }
@@ -162,27 +215,44 @@ final class AlarmStore {
     let states = states()
     for ring in schedule.rings {
       if ring.isAlerting(in: states) {
+        ring.systemId.map { quiet[$0] = nil }
         let start = ring.lastStart(until: Self.soon)
         if let start, now.timeIntervalSince(start) < AlarmSchedule.cap { continue }
         end(ring, start: start ?? now, stoppedAt: nil, tell: true)
       } else if let start = ring.lastStart(until: now), start > ring.since {
         let late = now.timeIntervalSince(start)
-        // AlarmKit may be about to ring it, or its Stop is on the way.
+        // AlarmKit may be about to ring it.
         if late < 5, ring.systemIds.contains(where: { states[$0] != nil }) { continue }
-        end(ring, start: start, stoppedAt: late < AlarmSchedule.cap ? now : nil, tell: true)
+        // Or its Stop or Snooze is on the way.
+        let since = ring.systemId.flatMap { quiet[$0] } ?? now
+        if let id = ring.systemId, late < AlarmSchedule.cap, now.timeIntervalSince(since) < 5 {
+          if quiet[id] == nil {
+            quiet[id] = now
+            Task {
+              try? await Task.sleep(for: .seconds(5.1))
+              await update()
+            }
+          }
+          continue
+        }
+        end(ring, start: start, stoppedAt: late < AlarmSchedule.cap ? since : nil, tell: true)
       }
     }
   }
 
-  private func end(_ ring: Ring, start: Date, stoppedAt: Date?, tell: Bool) {
+  private func end(
+    _ ring: Ring, start: Date, stoppedAt: Date?, snoozedAt: Date? = nil, tell: Bool
+  ) {
+    ring.systemId.map { quiet[$0] = nil }
     log.info("Ring over, \(Date.now.timeIntervalSince(start)) s after its start")
     if ring.repeats {
-      let states = states()
-      for id in ring.systemIds where states[id] == .alerting { try? manager.stop(id: id) }
+      if let id = ring.systemId, states()[id] == .alerting { try? manager.stop(id: id) }
+      cancel(ring.links.map(\.id))
     } else {
       cancel(ring.systemIds)
     }
-    schedule.finish(ring, start: start, stoppedAt: stoppedAt, now: .now, tell: tell)
+    schedule.finish(
+      ring, start: start, stoppedAt: stoppedAt, snoozedAt: snoozedAt, now: .now, tell: tell)
   }
 
   private func cancel(_ ids: [UUID]) {
@@ -190,8 +260,11 @@ final class AlarmStore {
     for id in ids {
       guard let state = states[id] else { continue }
       do {
-        if state == .alerting { try manager.stop(id: id) }
-        if self.states()[id] != nil { try manager.cancel(id: id) }
+        if state == .alerting {
+          try manager.stop(id: id)
+          if self.states()[id] == nil { continue }
+        }
+        try manager.cancel(id: id)
       } catch {
         log.error("Could not cancel an alarm: \(error)")
       }
@@ -204,67 +277,126 @@ final class AlarmStore {
     guard manager.authorizationState == .authorized else { return }
     let states = states()
     for ring in schedule.rings {
-      guard let time = ring.time, !schedule.wanted.contains(time), !ring.isAlerting(in: states)
+      guard let time = ring.time, !schedule.wanted.contains(time), !isBusy(ring, states)
       else { continue }
       cancel(ring.systemIds)
-      schedule.rings.removeAll { $0.systemIds == ring.systemIds }
+      schedule.rings.removeAll { $0.systemId == ring.systemId }
     }
     let known = Set(schedule.rings.flatMap(\.systemIds))
     cancel(states.keys.filter { !known.contains($0) })
 
     for time in schedule.wanted where !schedule.rings.contains(where: { $0.time == time }) {
       schedule.rings.append(
-        Ring(alarmId: time.id, time: time, title: "", systemIds: [], since: .now))
+        Ring(alarmId: time.id, time: time, since: .now))
     }
+    await setStarts(states)
+    // Not set, so nothing rings; the next update tries again.
+    schedule.rings.removeAll { $0.systemId == nil && $0.time != nil }
+    save()
+    await setLinks()
+  }
+
+  /// Sets the alarm that starts each ring.
+  private func setStarts(_ states: [UUID: Alarm.State]) async {
     for index in schedule.rings.indices {
       var ring = schedule.rings[index]
-      if ring.isAlerting(in: states) { continue }
-      let isSet = ring.systemIds.contains { states[$0] != nil }
+      if isBusy(ring, states) { continue }
       let old = ring
-      ring.title = schedule.title
-      if ring.time != nil { ring.sound = schedule.nextSound(of: ring.alarmId) }
+      let isSet = old.systemId.map { states[$0] != nil } ?? false
+      ring.texts = schedule.texts
+      if ring.time != nil { ring.sounds = schedule.mixes[ring.alarmId]?.first ?? [] }
       if isSet {
-        if ring == old { continue }
         // Too close to its time to set it again.
-        let next = ring.lastStart(until: .now.addingTimeInterval(5))
-        if let next, next > .now { continue }
+        if ring.nextStart(after: .now) != ring.nextStart(after: .now + 5) { continue }
+        if ring.texts == old.texts, ring.sounds.first == old.sounds.first {
+          schedule.rings[index] = ring
+          continue
+        }
       }
       do {
-        let id = try await set(ring)
-        ring.systemIds = [id]
+        let when: Alarm.Schedule
+        if let snooze = ring.snooze {
+          when = .fixed(snooze.startsAt)
+        } else {
+          // By the clock of the iPhone, so it follows a change of the time zone.
+          let time = ring.time!
+          let days = time.days.sorted().map { Self.weekdays[$0 - 1] }
+          when = .relative(
+            .init(
+              time: .init(hour: time.hour, minute: time.minute),
+              repeats: days.isEmpty ? .never : .weekly(days)))
+        }
+        ring.systemId = try await set(
+          when, texts: ring.texts, sound: Self.alertSound(ring.sounds.first))
+        ring.links = []
+        ring.linksFrom = nil
         schedule.rings[index] = ring
         cancel(old.systemIds)
       } catch {
         log.error("Could not set an alarm: \(error)")
       }
     }
-    // Not set, so nothing rings; the next update tries again.
-    schedule.rings.removeAll { $0.systemIds.isEmpty && $0.time != nil }
   }
 
-  private func set(_ ring: Ring) async throws -> UUID {
+  /// Sets the chains, soonest ring first. While an alarm rings they wait for its end, so that Stop
+  /// and Snooze do not wait for them.
+  private func setLinks() async {
+    let starts = schedule.rings.indices
+      .compactMap { index in
+        schedule.rings[index].nextStart(after: .now).map { (index: index, start: $0) }
+      }
+      .sorted { $0.start < $1.start }
+    for (index, start) in starts {
+      // The next work sets the rest.
+      if working > 1 || !ringing().isEmpty { return }
+      let ring = schedule.rings[index]
+      let steps = ring.steps(from: start)
+      let states = states()
+      if ring.systemId == nil || isBusy(ring, states) || start < .now + 5
+        || (ring.linksFrom == start && ring.links.map(\.step) == steps
+          && ring.links.allSatisfy { states[$0.id] != nil })
+      { continue }
+      let began = Date.now
+      cancel(ring.links.map(\.id))
+      schedule.rings[index].links = []
+      schedule.rings[index].linksFrom = start
+      for step in steps {
+        do {
+          let id = try await set(
+            .fixed(step.at), texts: ring.texts,
+            sound: step.sound == nil ? .named("silence.caf") : Self.alertSound(step.sound))
+          schedule.rings[index].links.append(Link(id: id, step: step))
+        } catch {
+          log.error("Could not set a sound of a ring: \(error)")
+        }
+      }
+      save()
+      log.info(
+        "Set \(self.schedule.rings[index].links.count) of \(steps.count) links in \(Date.now.timeIntervalSince(began)) s")
+    }
+  }
+
+  /// Whether it rings, or just went quiet and waits for its Stop or Snooze.
+  private func isBusy(_ ring: Ring, _ states: [UUID: Alarm.State]) -> Bool {
+    ring.isAlerting(in: states) || ring.systemId.map { quiet[$0] != nil } ?? false
+  }
+
+  private func set(
+    _ when: Alarm.Schedule, texts: RingTexts, sound: AlertConfiguration.AlertSound
+  ) async throws -> UUID {
     let id = UUID()
-    let title: LocalizedStringResource = "\(ring.title)"
+    let title: LocalizedStringResource = "\(texts.title)"
+    let snooze = AlarmButton(
+      text: "\(texts.snooze)", textColor: .white, systemImageName: "moon.zzz.fill")
     let alert: AlarmPresentation.Alert
     if #available(iOS 26.1, *) {
-      alert = .init(title: title)
+      alert = .init(title: title, secondaryButton: snooze, secondaryButtonBehavior: .custom)
     } else {
       alert = .init(
         title: title,
         stopButton: AlarmButton(
-          text: "\(schedule.stop)", textColor: .white, systemImageName: "stop.fill"))
-    }
-    let when: Alarm.Schedule
-    if let snooze = ring.snooze {
-      when = .fixed(snooze.startsAt)
-    } else {
-      // By the clock of the iPhone, so it follows a change of the time zone.
-      let time = ring.time!
-      let days = time.days.sorted().map { Self.weekdays[$0 - 1] }
-      when = .relative(
-        .init(
-          time: .init(hour: time.hour, minute: time.minute),
-          repeats: days.isEmpty ? .never : .weekly(days)))
+          text: "\(texts.stop)", textColor: .white, systemImageName: "stop.fill"),
+        secondaryButton: snooze, secondaryButtonBehavior: .custom)
     }
     _ = try await manager.schedule(
       id: id,
@@ -273,8 +405,8 @@ final class AlarmStore {
         attributes: AlarmAttributes(
           presentation: AlarmPresentation(alert: alert), metadata: RingMetadata(),
           tintColor: Color(red: 1, green: 0.51, blue: 0.4)),
-        stopIntent: StopRingIntent(systemId: id), sound: Self.alertSound(ring.sound)))
-    log.info("Set an alarm, sound \(ring.sound?.id ?? "default")")
+        stopIntent: StopRingIntent(systemId: id),
+        secondaryIntent: SnoozeRingIntent(systemId: id), sound: sound))
     return id
   }
 
@@ -282,10 +414,15 @@ final class AlarmStore {
     .monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday,
   ]
 
-  /// The sound by its path in the app's bundle, where Flutter's assets are.
+  /// The file of a sound: a Flutter asset in the app's bundle, or the person's own in
+  /// `Library/Sounds`. The default sound without one.
   private static func alertSound(_ sound: RingSound?) -> AlertConfiguration.AlertSound {
-    guard let sound else { return .default }
-    let path = FlutterDartProject.lookupKey(forAsset: sound.path)
+    guard let sound, !sound.path.isEmpty else { return .default }
+    if OwnSounds.isOwn(sound.path) {
+      let name = OwnSounds.alarmFile(sound)
+      return OwnSounds.length(of: name) == nil ? .default : .named(name)
+    }
+    let path = FlutterDartProject.lookupKey(forAsset: AlarmSchedule.onIPhone(sound.path))
     guard FileManager.default.fileExists(atPath: Bundle.main.bundleURL.appending(path: path).path)
     else {
       log.error("No sound at \(path)")
@@ -293,6 +430,9 @@ final class AlarmStore {
     }
     return .named(path)
   }
+
+  /// Every sound that rings, now or later.
+  var sounds: [RingSound] { schedule.sounds }
 }
 
 @available(iOS 26.0, *)
@@ -320,6 +460,25 @@ struct StopRingIntent: LiveActivityIntent {
 
   func perform() async throws -> some IntentResult {
     if let id = UUID(uuidString: systemId) { await AlarmStore.shared.stopped(systemId: id) }
+    return .result()
+  }
+}
+
+/// Runs when Snooze is tapped on the alarm that iOS shows, also when the app is closed: it ends the
+/// ring, and sets the one that comes back.
+@available(iOS 26.0, *)
+struct SnoozeRingIntent: LiveActivityIntent {
+  static let title: LocalizedStringResource = "Snooze"
+  static let isDiscoverable = false
+
+  @Parameter(title: "Alarm") var systemId: String
+
+  init() {}
+
+  init(systemId: UUID) { self.systemId = systemId.uuidString }
+
+  func perform() async throws -> some IntentResult {
+    if let id = UUID(uuidString: systemId) { await AlarmStore.shared.snoozed(systemId: id) }
     return .result()
   }
 }

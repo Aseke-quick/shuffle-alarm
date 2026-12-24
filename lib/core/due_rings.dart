@@ -16,6 +16,7 @@ class DueRing {
     this.snoozedSoundId,
     this.soundIds = const [],
     this.stoppedAt,
+    this.snoozedAt,
   }) : startsAt = startsAt ?? scheduledFor;
 
   final Alarm alarm;
@@ -42,6 +43,13 @@ class DueRing {
   /// it was not.
   final DateTime? stoppedAt;
 
+  /// When Snooze was tapped without the app: on the lock screen of an iPhone.
+  /// The platform then rings again by itself, `defaultSnooze` later.
+  final DateTime? snoozedAt;
+
+  /// Whether it is over: it was stopped or snoozed without the app.
+  bool get endedOutside => stoppedAt != null || snoozedAt != null;
+
   /// Whether [other] is this ring: the same alarm, set for the same time, and
   /// the same start, to the millisecond, as a platform keeps it. What is known
   /// about the ring can differ.
@@ -59,7 +67,8 @@ class DueRing {
       other.startsAt == startsAt &&
       other.snoozedSoundId == snoozedSoundId &&
       _sameList(other.soundIds, soundIds) &&
-      other.stoppedAt == stoppedAt;
+      other.stoppedAt == stoppedAt &&
+      other.snoozedAt == snoozedAt;
 
   @override
   int get hashCode => Object.hash(
@@ -69,13 +78,14 @@ class DueRing {
     snoozedSoundId,
     Object.hashAll(soundIds),
     stoppedAt,
+    snoozedAt,
   );
 
   @override
   String toString() =>
       'DueRing(${alarm.id}, scheduledFor: $scheduledFor, startsAt: $startsAt, '
       'snoozedSoundId: $snoozedSoundId, soundIds: $soundIds, '
-      'stoppedAt: $stoppedAt)';
+      'stoppedAt: $stoppedAt, snoozedAt: $snoozedAt)';
 }
 
 bool _sameList(List<String> a, List<String> b) {

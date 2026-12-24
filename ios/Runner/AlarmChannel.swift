@@ -46,6 +46,7 @@ final class AlarmChannel {
           "snoozedSoundId": fired.snoozedSoundId as Any? ?? NSNull(),
           "soundIds": fired.soundIds,
           "stoppedAt": fired.stoppedAt?.milliseconds as Any? ?? NSNull(),
+          "snoozedAt": fired.snoozedAt?.milliseconds as Any? ?? NSNull(),
           "ringing": ringing,
         ] as [String: Any]
       }
@@ -60,21 +61,27 @@ final class AlarmChannel {
       }
       await store.edit { $0.wanted = wanted }
     case "setMixes":
-      let mixes = arguments["mixes"] as? [String: [[Any]]] ?? [:]
+      let mixes = (arguments["mixes"] as? [String: [[Any]]] ?? [:])
+        .mapValues { $0.map(sounds) }
+      await prepare(Array(mixes.values.joined().joined()))
       await store.edit {
-        $0.mixes = mixes.mapValues { $0.map(sounds) }
-        $0.title = arguments["title"] as? String ?? $0.title
-        $0.stop = arguments["stop"] as? String ?? $0.stop
+        $0.mixes = mixes
+        $0.texts.title = arguments["title"] as? String ?? $0.texts.title
+        $0.texts.stop = arguments["stop"] as? String ?? $0.texts.stop
+        $0.texts.snooze = arguments["snooze"] as? String ?? $0.texts.snooze
       }
+      let used = store.sounds
+      await Task.detached { OwnSounds.keepOnly(used) }.value
     case "snooze":
       guard let id = arguments["id"] as? String, let scheduledFor = date(arguments["scheduledFor"]),
         let startsAt = date(arguments["at"]), let soundId = arguments["soundId"] as? String
       else { return FlutterError(code: "arguments", message: nil, details: nil) }
+      let mix = sounds(arguments["mix"] as? [Any] ?? [])
+      await prepare(mix)
       let ring = Ring(
         alarmId: id,
         snooze: .init(scheduledFor: scheduledFor, startsAt: startsAt, soundId: soundId),
-        sound: AlarmSchedule.playable(in: sounds(arguments["mix"] as? [Any] ?? [])),
-        title: "", systemIds: [], since: .now)
+        sounds: mix, since: .now)
       await store.edit { $0.rings.append(ring) }
     case "endRing", "cancelSnooze":
       guard let id = arguments["id"] as? String, let scheduledFor = date(arguments["scheduledFor"])
@@ -116,14 +123,19 @@ final class AlarmChannel {
     }
   }
 
-  /// The sounds of a mix. Each clip is a list: the sound id, its path, and more that AlarmKit
-  /// has no use for.
+  /// Away from the main thread: a song takes a moment.
+  private static func prepare(_ sounds: [RingSound]) async {
+    await Task.detached { OwnSounds.prepare(sounds) }.value
+  }
+
+  /// The sounds of a mix. Each clip is a list: the sound id, its path, where its part of the file
+  /// starts and ends in milliseconds, and its volume, which AlarmKit cannot set.
   private static func sounds(_ mix: [Any]) -> [RingSound] {
     mix.compactMap { clip in
-      guard let clip = clip as? [Any], clip.count > 1, let id = clip[0] as? String,
-        let path = clip[1] as? String
+      guard let clip = clip as? [Any], clip.count > 3, let id = clip[0] as? String,
+        let path = clip[1] as? String, let from = clip[2] as? Double, let to = clip[3] as? Double
       else { return nil }
-      return RingSound(id: id, path: path)
+      return RingSound(id: id, path: path, from: from / 1000, length: (to - from) / 1000)
     }
   }
 

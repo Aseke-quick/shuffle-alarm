@@ -20,6 +20,9 @@
 		5A2000000000000000000012 /* AlarmSchedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A2000000000000000000002 /* AlarmSchedule.swift */; };
 		5A2000000000000000000013 /* AlarmStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A2000000000000000000003 /* AlarmStore.swift */; };
 		5A2000000000000000000014 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 5A2000000000000000000004 /* InfoPlist.xcstrings */; };
+		5A2000000000000000000015 /* OwnSounds.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A2000000000000000000005 /* OwnSounds.swift */; };
+		5A2000000000000000000016 /* SoundChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A2000000000000000000006 /* SoundChannel.swift */; };
+		5A2000000000000000000017 /* silence.caf in Resources */ = {isa = PBXBuildFile; fileRef = 5A2000000000000000000007 /* silence.caf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -67,6 +70,9 @@
 		5A2000000000000000000002 /* AlarmSchedule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmSchedule.swift; sourceTree = "<group>"; };
 		5A2000000000000000000003 /* AlarmStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmStore.swift; sourceTree = "<group>"; };
 		5A2000000000000000000004 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		5A2000000000000000000005 /* OwnSounds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OwnSounds.swift; sourceTree = "<group>"; };
+		5A2000000000000000000006 /* SoundChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundChannel.swift; sourceTree = "<group>"; };
+		5A2000000000000000000007 /* silence.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = silence.caf; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -133,6 +139,9 @@
 				5A2000000000000000000001 /* AlarmChannel.swift */,
 				5A2000000000000000000002 /* AlarmSchedule.swift */,
 				5A2000000000000000000003 /* AlarmStore.swift */,
+				5A2000000000000000000005 /* OwnSounds.swift */,
+				5A2000000000000000000006 /* SoundChannel.swift */,
+				5A2000000000000000000007 /* silence.caf */,
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
@@ -240,6 +249,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				5A2000000000000000000014 /* InfoPlist.xcstrings in Resources */,
+				5A2000000000000000000017 /* silence.caf in Resources */,
 				97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */,
 				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
@@ -299,6 +309,8 @@
 				5A2000000000000000000011 /* AlarmChannel.swift in Sources */,
 				5A2000000000000000000012 /* AlarmSchedule.swift in Sources */,
 				5A2000000000000000000013 /* AlarmStore.swift in Sources */,
+				5A2000000000000000000015 /* OwnSounds.swift in Sources */,
+				5A2000000000000000000016 /* SoundChannel.swift in Sources */,
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,

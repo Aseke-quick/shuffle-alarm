@@ -207,11 +207,12 @@ void main() {
       await ring.settle();
     }
 
-    DueRing own({DateTime? stoppedAt}) => DueRing(
+    DueRing own({DateTime? stoppedAt, DateTime? snoozedAt}) => DueRing(
       daily,
       scheduledFor: _seven,
       soundIds: ids,
       stoppedAt: stoppedAt,
+      snoozedAt: snoozedAt,
     );
 
     test('a ring follows the sounds of the platform, and tells it that it is '
@@ -229,6 +230,54 @@ void main() {
 
       expect(ring.ringing, isNull);
       final session = (await ring.sessions).single;
+      expect(session.outcome, RingOutcome.stopped);
+    });
+
+    test('a Snooze outside the app snoozes the ring that the app shows, and '
+        'leaves the next ring to the platform', () async {
+      await due(own());
+      final at = _seven.add(const Duration(seconds: 5));
+      await due(own(snoozedAt: at), late: const Duration(seconds: 6));
+
+      expect(ring.ringing, isNull);
+      expect(ring.scheduler.over, isEmpty);
+      expect(ring.scheduler.snoozeMix, isEmpty);
+      final back = ring.scheduler.scheduled.single;
+      expect(back.startsAt, at.add(const Duration(minutes: 5)));
+      final session = (await ring.sessions).single;
+      expect(session.outcome, RingOutcome.snoozed);
+    });
+
+    test('a ring snoozed without the app is logged, and comes back', () async {
+      final at = _seven.add(const Duration(seconds: 25));
+      await due(own(snoozedAt: at), late: const Duration(minutes: 1));
+
+      expect(ring.ringing, isNull);
+      expect(ring.player.plays, isEmpty);
+      final back = ring.scheduler.scheduled.single;
+      expect(back.startsAt, at.add(const Duration(minutes: 5)));
+      ring.now = back.startsAt;
+      ring.scheduler.ringScheduled();
+      await ring.settle();
+      await ring.stop();
+      await ring.settle();
+
+      final session = (await ring.sessions).single;
+      expect(
+        [for (final event in session.events) event.action],
+        [RingAction.timeout, RingAction.snooze, RingAction.stop],
+      );
+    });
+
+    test('the log has the clips that played before the app opened', () async {
+      await due(own(), late: const Duration(seconds: 25));
+      await ring.stop();
+      await ring.settle();
+
+      final session = (await ring.sessions).single;
+      expect(session.events, hasLength(2));
+      expect(session.events.first.startedAt, _seven);
+      expect(session.events.first.action, RingAction.timeout);
       expect(session.outcome, RingOutcome.stopped);
     });
 

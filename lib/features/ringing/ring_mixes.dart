@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:shuffle_alarm/core/ring_mix.dart';
+import 'package:shuffle_alarm/core/snooze.dart';
 import 'package:shuffle_alarm/data/providers.dart';
 import 'package:shuffle_alarm/features/alarms/tonight_mix.dart';
 import 'package:shuffle_alarm/features/settings/language.dart';
@@ -60,6 +61,7 @@ final ringMixesProvider = FutureProvider<void>((ref) async {
       channel: tr.tabAlarms,
       title: tr.alarmRinging,
       stop: tr.stop,
+      snooze: tr.snoozeMinutes(defaultSnooze.inMinutes),
     ));
   } on Object catch (error) {
     // The mixes it had stay, and a ring without one plays a tone.

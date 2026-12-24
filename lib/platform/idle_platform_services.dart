@@ -4,10 +4,9 @@ import 'package:shuffle_alarm/platform/alarm_permissions.dart';
 import 'package:shuffle_alarm/platform/alarm_scheduler.dart';
 import 'package:shuffle_alarm/platform/android/android_alarm_permissions.dart';
 import 'package:shuffle_alarm/platform/android/android_alarm_scheduler.dart';
-import 'package:shuffle_alarm/platform/android/android_sound_player.dart';
 import 'package:shuffle_alarm/platform/ios/ios_alarm_permissions.dart';
 import 'package:shuffle_alarm/platform/ios/ios_alarm_scheduler.dart';
-import 'package:shuffle_alarm/platform/ios/ios_sound_player.dart';
+import 'package:shuffle_alarm/platform/native_sound_player.dart';
 import 'package:shuffle_alarm/platform/screen_wake_lock.dart';
 import 'package:shuffle_alarm/platform/sound_player.dart';
 import 'package:shuffle_alarm/platform/system_notifications.dart';
@@ -21,10 +20,8 @@ AlarmScheduler createAlarmScheduler() => Platform.isAndroid
     ? IosAlarmScheduler()
     : const IdleAlarmScheduler();
 
-SoundPlayer createSoundPlayer() => Platform.isAndroid
-    ? AndroidSoundPlayer()
-    : Platform.isIOS
-    ? IosSoundPlayer()
+SoundPlayer createSoundPlayer() => Platform.isAndroid || Platform.isIOS
+    ? NativeSoundPlayer()
     : const SilentSoundPlayer();
 
 AlarmPermissions createAlarmPermissions() => Platform.isAndroid

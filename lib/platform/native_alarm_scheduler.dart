@@ -38,13 +38,13 @@ class NativeAlarmScheduler implements AlarmScheduler {
   final _spent = <Alarm>{};
   final _scheduled = <DueRing>[];
 
-  /// The rings that rang when the app took them. A Stop outside the app ends
-  /// one, and then it comes out of [dueRings] again, with that Stop.
+  /// The rings that rang when the app took them. A Stop or Snooze outside the
+  /// app ends one, and then it comes out of [dueRings] again, with that tap.
   final _rang = <DueRing>[];
 
-  /// The rings after Snooze that were stopped outside the app before the log
-  /// brought their snooze back ([schedule]).
-  final _stoppedSnoozes = <DueRing>[];
+  /// The rings after Snooze that were stopped or snoozed outside the app before
+  /// the log brought their snooze back ([schedule]).
+  final _endedSnoozes = <DueRing>[];
 
   /// The calls to the phone, one after the other.
   Future<void> _calls = Future.value();
@@ -91,8 +91,8 @@ class NativeAlarmScheduler implements AlarmScheduler {
   });
 
   /// Tells about the ring that the phone calls [fired], unless its alarm is
-  /// gone, or is off and it neither rings nor was stopped. A ring that rings
-  /// without an alarm ends: nobody could stop it.
+  /// gone, or is off and it neither rings nor was ended by a tap. A ring that
+  /// rings without an alarm ends: nobody could stop it.
   void _tell(Map<Object?, Object?> fired) {
     final id = fired['id'];
     final rings = fired['ringing']! as bool;
@@ -111,6 +111,8 @@ class NativeAlarmScheduler implements AlarmScheduler {
     final snoozedSoundId = fired['snoozedSoundId'] as String?;
     final scheduledFor = _time(fired['scheduledFor'])!;
     final stoppedAt = _time(fired['stoppedAt']);
+    final snoozedAt = _time(fired['snoozedAt']);
+    final tapped = stoppedAt != null || snoozedAt != null;
     DueRing dueOf(DueRing? known) => DueRing(
       known?.alarm ?? alarm,
       scheduledFor: scheduledFor,
@@ -118,8 +120,9 @@ class NativeAlarmScheduler implements AlarmScheduler {
       snoozedSoundId: snoozedSoundId,
       soundIds: (fired['soundIds']! as List<Object?>).cast(),
       stoppedAt: stoppedAt,
+      snoozedAt: snoozedAt,
     );
-    if (stoppedAt != null) {
+    if (tapped) {
       final due = dueOf(null);
       final rang = _rang.where(due.isSameRing).firstOrNull;
       if (rang != null) {
@@ -139,12 +142,12 @@ class NativeAlarmScheduler implements AlarmScheduler {
           .firstOrNull;
       // The app brings an old snooze back from its log (schedule).
       if (known == null && !rings) {
-        if (stoppedAt != null) _stoppedSnoozes.add(dueOf(null));
+        if (tapped) _endedSnoozes.add(dueOf(null));
         return;
       }
       _scheduled.remove(known);
     } else {
-      if (!alarm.enabled && !rings && stoppedAt == null) return;
+      if (!alarm.enabled && !rings && !tapped) return;
       if (alarm.enabled && alarm.repeatDays.isEmpty) _spent.add(alarm);
     }
     final due = dueOf(known);
@@ -161,9 +164,9 @@ class NativeAlarmScheduler implements AlarmScheduler {
     ];
     _scheduled.removeWhere(late.contains);
     for (final ring in late) {
-      final stopped = _stoppedSnoozes.where(ring.isSameRing).firstOrNull;
-      _stoppedSnoozes.remove(stopped);
-      _add(stopped ?? ring);
+      final ended = _endedSnoozes.where(ring.isSameRing).firstOrNull;
+      _endedSnoozes.remove(ended);
+      _add(ended ?? ring);
     }
   }
 
@@ -211,6 +214,7 @@ class NativeAlarmScheduler implements AlarmScheduler {
           'channel': texts.channel,
           'title': texts.title,
           'stop': texts.stop,
+          'snooze': texts.snooze,
         }),
       );
 

@@ -231,6 +231,16 @@ void main() {
       expect(due.last.isSameRing(due.first), isTrue);
     });
 
+    test('comes out with its Snooze', () async {
+      phone.fire('once', seven, ringing: true);
+      scheduler.watch([once]);
+      await pumpEventQueue();
+      phone.fire('once', seven, snoozedAt: stop);
+      await phone.tellFired();
+
+      expect([for (final ring in due) ring.snoozedAt], [null, stop]);
+    });
+
     test('after a Snooze waits for the log to bring the snooze back', () async {
       phone.fire(
         'daily',
@@ -261,7 +271,7 @@ void main() {
         {
           'daily': [_mix],
         },
-        (channel: 'Alarms', title: 'Rings', stop: 'Stop'),
+        (channel: 'Alarms', title: 'Rings', stop: 'Stop', snooze: 'Snooze'),
       )
       ..ended(DueRing(daily, scheduledFor: seven));
     await pumpEventQueue();
@@ -277,6 +287,7 @@ void main() {
       'channel': 'Alarms',
       'title': 'Rings',
       'stop': 'Stop',
+      'snooze': 'Snooze',
     });
     expect(phone.calls.last.method, 'endRing');
   });
@@ -350,6 +361,7 @@ class _Phone {
     int? startsAt,
     bool ringing = false,
     DateTime? stoppedAt,
+    DateTime? snoozedAt,
   }) => _fired.add({
     'id': id,
     'scheduledFor': scheduledFor.millisecondsSinceEpoch,
@@ -357,6 +369,7 @@ class _Phone {
     'snoozedSoundId': startsAt == null ? null : 'sound',
     'soundIds': _ids,
     'stoppedAt': stoppedAt?.millisecondsSinceEpoch,
+    'snoozedAt': snoozedAt?.millisecondsSinceEpoch,
     'ringing': ringing,
   });
 

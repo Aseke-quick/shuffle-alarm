@@ -4,7 +4,12 @@ import 'package:shuffle_alarm/core/ring_mix.dart';
 
 /// The texts of the notification that a ring shows without the app, in the
 /// language of the app.
-typedef RingTexts = ({String channel, String title, String stop});
+typedef RingTexts = ({
+  String channel,
+  String title,
+  String stop,
+  String snooze,
+});
 
 /// Tells when an alarm is due to ring. Each platform has its own way
 /// (`CLAUDE.md`), and the app reaches it only through this interface.

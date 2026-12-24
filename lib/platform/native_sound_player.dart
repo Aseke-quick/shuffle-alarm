@@ -2,18 +2,20 @@ import 'package:flutter/services.dart';
 
 import 'package:shuffle_alarm/platform/sound_player.dart';
 
-/// Plays sounds through Android's `MediaPlayer` (task 4.3). The Android side
-/// is `SoundChannel.kt`.
+/// A [SoundPlayer] that plays through the phone's own code over a channel:
+/// `SoundChannel.kt` on Android, `SoundChannel.swift` on iOS.
 ///
-/// While an alarm rings, Android plays the ring on its own, with or without
+/// While an alarm rings, the phone plays the ring on its own, with or without
 /// the app: [play] and [playTone] then start nothing, and complete when the
 /// clip that rings ends, and [stop] does not stop the ring
 /// (`AlarmScheduler.ended` does).
 ///
-/// The person's own sounds are in the database, which Android cannot read
+/// The person's own sounds are in the database, which that code cannot read
 /// while the app is closed. So each has a copy in the app's private storage,
 /// which goes when the sound leaves the mixes.
-class AndroidSoundPlayer implements SoundPlayer {
+class NativeSoundPlayer implements SoundPlayer {
+  NativeSoundPlayer();
+
   static const _channel = MethodChannel('wakemix/sound');
 
   /// What `userAudioPrefix` says, which belongs to the data layer.
@@ -76,7 +78,8 @@ class AndroidSoundPlayer implements SoundPlayer {
     });
   }
 
-  /// An empty path is the tone.
+  /// An empty path is the tone. On iOS only a ring has one: AlarmKit plays its
+  /// default sound.
   @override
   Future<void> playTone({required Duration length, required double volume}) =>
       _channel.invokeMethod<void>('play', {

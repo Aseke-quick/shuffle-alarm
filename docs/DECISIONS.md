@@ -707,3 +707,11 @@ Add an entry when a task makes a choice that the code does not explain by itself
 - **Two files per clip:** `<genre>/<id>.mp3`, and for the iPhone `<genre>/ios/<id>.caf` (PCM, mono), as AlarmKit plays no MP3. `platforms` in `pubspec.yaml` gives each platform only its own. The .caf takes about 2 MB a clip; a smaller format (IMA4) needs a test on an iPhone.
 - **Gentle clips stay quieter:** -18, -16 and -14 LUFS for intensity 1, 2 and 3 (open since 2.3). Silence at the end of four clips is cut, so the next sound starts at once.
 - **The nine synthesized clips stay** (the user compared them and wants both mixed): the same WAV files as before, in `<genre>/wav/`, on every platform. Their generator is retired; it is in git up to 8862c00.
+
+## 2026-12-25 · 5.3 · A ring on iOS is a chain of AlarmKit alarms
+- **The chain:** the `.relative` alarm of 5.2 starts the ring with the first sound, and a `.fixed` alarm starts each next one when the sound before it ends (about 30, set in 0.2 s on the simulator). The last one, at 10 min, is silence (`silence.caf`), as AlarmKit has no end of its own. Order from gentle to strong comes from `buildRingSequence`.
+- **Limits:** a chain stands for the next ring only, so after a ring that nobody ended and without opening the app, the next one repeats its first sound. After a flight the chain keeps the old time zone until the app opens.
+- **Own songs and voice messages** are cut to 29.8 s into a `.caf` in `Library/Sounds` (`OwnSounds.swift`), and go when the sound does. `NativeSoundPlayer` (Dart) now serves both phones, with previews.
+- **Lock screen:** iOS draws it, and an app adds one button: Snooze (`SnoozeRingIntent`). The ring after it goes on with the next sound. One Stop ends every alarm that rings.
+- **On the iPhone 14 (iOS 27.3), locked:** the sounds changed, Stop left silence, and an unanswered ring went quiet at 10 min (the user's report). The log had only the last sound of a ring stopped there; fixed after that test. Not yet tried on it: Snooze on the lock screen.
+- **Flash:** still blinks after Stop until the unlock, as in 5.1 without our code. We know no API for it; 5.5 compares the Clock app.

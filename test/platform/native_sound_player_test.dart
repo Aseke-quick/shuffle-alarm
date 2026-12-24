@@ -1,14 +1,14 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:shuffle_alarm/platform/android/android_sound_player.dart';
+import 'package:shuffle_alarm/platform/native_sound_player.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel('wakemix/sound');
   final calls = <MethodCall>[];
   final copies = <String>{};
-  late AndroidSoundPlayer player;
+  late NativeSoundPlayer player;
   setUp(() {
     calls.clear();
     copies.clear();
@@ -29,7 +29,7 @@ void main() {
           }
           return null;
         });
-    player = AndroidSoundPlayer()
+    player = NativeSoundPlayer()
       ..useUserAudio((path) async => path == 'user:gone' ? null : Uint8List(1));
   });
 
