@@ -8,7 +8,8 @@ import os
 private let log = Logger(subsystem: "com.asanali.shuffleAlarm", category: "alarms")
 
 /// Keeps the `AlarmSchedule` on the iPhone, and sets AlarmKit's alarms for it (docs/DECISIONS.md,
-/// 5.2 and 5.3): one that starts each ring, and a chain of them for its other sounds. It also runs without the app's screen: iOS starts the app for `StopRingIntent`.
+/// 5.2 and 5.3): one that starts each ring, and a chain of them for its other sounds. It also runs
+/// without the app's screen: iOS starts the app for `StopRingIntent`.
 @available(iOS 26.0, *)
 @MainActor
 final class AlarmStore {
@@ -27,8 +28,8 @@ final class AlarmStore {
   private var work: Task<Void, Never>?
   private var working = 0
 
-  /// The rings that went quiet without a tap that this has heard of, and since when: what the tap
-  /// was, Stop or Snooze, comes a moment later.
+  /// The rings that should ring but do not, and since when this knows it: AlarmKit is about to ring
+  /// them, or a tap ended them, and which one, Stop or Snooze, comes a moment later.
   private var quiet: [UUID: Date] = [:]
 
   /// Readable also before the first unlock after a restart, when Stop can already be tapped.
@@ -96,6 +97,9 @@ final class AlarmStore {
 
   /// The rings that are over, and those that ring and that this run of the app has not taken.
   func takeFired() async -> [(fired: Fired, ringing: Bool)] {
+    // Not while it is open what a ring does: the app would take it for one that nobody ended.
+    await update()
+    while !quiet.isEmpty { try? await Task.sleep(for: .seconds(0.1)) }
     var over: [Fired] = []
     var new: [Fired] = []
     await update { store in
@@ -221,16 +225,19 @@ final class AlarmStore {
         end(ring, start: start ?? now, stoppedAt: nil, tell: true)
       } else if let start = ring.lastStart(until: now), start > ring.since {
         let late = now.timeIntervalSince(start)
-        // AlarmKit may be about to ring it.
-        if late < 5, ring.systemIds.contains(where: { states[$0] != nil }) { continue }
-        // Or its Stop or Snooze is on the way.
+        // AlarmKit may be about to ring it, or its Stop or Snooze is on the way.
         let since = ring.systemId.flatMap { quiet[$0] } ?? now
-        if let id = ring.systemId, late < AlarmSchedule.cap, now.timeIntervalSince(since) < 5 {
+        let isSet = ring.systemIds.contains { states[$0] != nil }
+        if let id = ring.systemId, late < AlarmSchedule.cap,
+          now.timeIntervalSince(since) < (isSet ? 10 : 5)
+        {
           if quiet[id] == nil {
             quiet[id] = now
             Task {
-              try? await Task.sleep(for: .seconds(5.1))
-              await update()
+              while quiet[id] != nil {
+                try? await Task.sleep(for: .seconds(5.1))
+                await update()
+              }
             }
           }
           continue

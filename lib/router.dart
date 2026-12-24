@@ -163,12 +163,32 @@ final routerProvider = Provider<GoRouter>((ref) {
 
 /// Opens the ringing page above everything. It takes the place of a Morning
 /// card, whose question is gone by then, so no old card waits below the ring.
-Future<void> openRingingPage(GoRouter router) {
-  final pages = router.routerDelegate.currentConfiguration;
-  return pages.isNotEmpty &&
-          pages.last.matchedLocation == MorningCardScreen.path
+/// One that is open already stays, and shows the new ring.
+Future<void> openRingingPage(GoRouter router) async {
+  final open = _topPage(router);
+  if (open == RingingScreen.path) return;
+  await (open == MorningCardScreen.path
       ? router.pushReplacement(RingingScreen.path)
-      : router.push(RingingScreen.path);
+      : router.push(RingingScreen.path));
+}
+
+/// Closes the ringing page after its ring: for the Morning [card] that a Stop
+/// left, or else for the page below.
+void leaveRingingPage(GoRouter router, {required bool card}) {
+  if (_topPage(router) != RingingScreen.path) return;
+  if (!router.canPop()) {
+    router.go(card ? MorningCardScreen.path : AlarmsScreen.path);
+  } else if (card) {
+    unawaited(router.pushReplacement(MorningCardScreen.path));
+  } else {
+    router.pop();
+  }
+}
+
+/// The address of the page above all others.
+String? _topPage(GoRouter router) {
+  final pages = router.routerDelegate.currentConfiguration;
+  return pages.isEmpty ? null : pages.last.matchedLocation;
 }
 
 /// A page above the tabs: it comes in with the platform's transition, or at

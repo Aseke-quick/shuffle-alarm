@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shuffle_alarm/core/ring_sequence.dart';
 import 'package:shuffle_alarm/core/snooze.dart';
@@ -14,11 +13,8 @@ import 'package:shuffle_alarm/design/components/time_text.dart';
 import 'package:shuffle_alarm/design/components/wide_button.dart';
 import 'package:shuffle_alarm/design/tokens.dart';
 import 'package:shuffle_alarm/features/alarms/alarm_texts.dart';
-import 'package:shuffle_alarm/features/alarms/alarms_screen.dart';
 import 'package:shuffle_alarm/features/alarms/clock.dart';
 import 'package:shuffle_alarm/features/alarms/tonight_mix.dart';
-import 'package:shuffle_alarm/features/ringing/morning_card.dart';
-import 'package:shuffle_alarm/features/ringing/morning_card_screen.dart';
 import 'package:shuffle_alarm/features/ringing/ringing_controller.dart';
 import 'package:shuffle_alarm/features/ringing/stop_moves.dart';
 import 'package:shuffle_alarm/l10n/texts.dart';
@@ -26,7 +22,7 @@ import 'package:shuffle_alarm/l10n/texts.dart';
 /// The ringing screen (task 2.5), above everything else: a very big clock, the
 /// record, which turns while a sound plays, the mix as bars with that sound
 /// lit, and Snooze and Stop as two wide buttons, Stop the bigger. The app
-/// opens it when a ring starts.
+/// opens it when a ring starts, and closes it when the ring ends.
 class RingingScreen extends ConsumerStatefulWidget {
   const RingingScreen({super.key});
 
@@ -42,23 +38,6 @@ class _RingingScreenState extends ConsumerState<RingingScreen> {
 
   /// Where Stop sits at this ring when "Stop moves" is on.
   late final StopPlace _stopPlace = ref.read(stopPlaceKeeperProvider).next();
-
-  /// Runs a tap on Stop, Snooze or Close, then leaves the page: for the Morning
-  /// card that a Stop left, or else for the page below.
-  Future<void> _thenLeave(Future<void> Function() tap) async {
-    await tap();
-    if (!mounted) return;
-    final card = ref.read(morningCardProvider) != null;
-    if (context.canPop()) {
-      if (card) {
-        context.pushReplacement(MorningCardScreen.path);
-      } else {
-        context.pop();
-      }
-    } else {
-      context.go(card ? MorningCardScreen.path : AlarmsScreen.path);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -138,7 +117,7 @@ class _RingingScreenState extends ConsumerState<RingingScreen> {
                       size: low ? WideButtonSize.normal : WideButtonSize.large,
                       onPressed: ringing == null
                           ? null
-                          : () => unawaited(_thenLeave(controller.snooze)),
+                          : () => unawaited(controller.snooze()),
                     );
               final hold = shown?.due.alarm.holdToStop ?? false;
               final stop = hold && !over
@@ -148,7 +127,7 @@ class _RingingScreenState extends ConsumerState<RingingScreen> {
                       size: stopSize,
                       onHeld: ringing == null
                           ? null
-                          : () => unawaited(_thenLeave(controller.stop)),
+                          : () => unawaited(controller.stop()),
                     )
                   : WideButton(
                       label: over ? tr.close : tr.stop,
@@ -156,7 +135,7 @@ class _RingingScreenState extends ConsumerState<RingingScreen> {
                       size: stopSize,
                       onPressed: ringing == null
                           ? null
-                          : () => unawaited(_thenLeave(controller.stop)),
+                          : () => unawaited(controller.stop()),
                     );
               final above = moves && _stopPlace.aboveSnooze;
               return Column(

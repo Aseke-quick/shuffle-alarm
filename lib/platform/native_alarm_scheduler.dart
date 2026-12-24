@@ -38,8 +38,9 @@ class NativeAlarmScheduler implements AlarmScheduler {
   final _spent = <Alarm>{};
   final _scheduled = <DueRing>[];
 
-  /// The rings that rang when the app took them. A Stop or Snooze outside the
-  /// app ends one, and then it comes out of [dueRings] again, with that tap.
+  /// The rings that rang when the app took them, or that it found late itself
+  /// ([_tellLateSnoozes]). A Stop or Snooze outside the app ends one, and then
+  /// it comes out of [dueRings] again, with that tap.
   final _rang = <DueRing>[];
 
   /// The rings after Snooze that were stopped or snoozed outside the app before
@@ -166,6 +167,8 @@ class NativeAlarmScheduler implements AlarmScheduler {
     for (final ring in late) {
       final ended = _endedSnoozes.where(ring.isSameRing).firstOrNull;
       _endedSnoozes.remove(ended);
+      // Its Stop or Snooze outside the app may still be on the way.
+      if (ended == null) _rang.add(ring);
       _add(ended ?? ring);
     }
   }

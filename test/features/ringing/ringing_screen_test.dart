@@ -523,6 +523,33 @@ void main() {
       ]);
     });
 
+    testWidgets('outside the app closes the screen too, so the ring that comes '
+        'back has only one', (tester) async {
+      final alarm = _alarm();
+      await open(tester, alarm);
+      await ring(tester, alarm);
+      final due = DueRing(alarm, scheduledFor: DateTime(2026, 11, 12, 7));
+
+      scheduler.ring(
+        DueRing(
+          alarm,
+          scheduledFor: due.scheduledFor,
+          snoozedAt: now = DateTime(2026, 11, 12, 7, 0, 10),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(RingingScreen, skipOffstage: false), findsNothing);
+
+      now = scheduler.scheduled.single.startsAt;
+      scheduler.ringScheduled();
+      await tester.pumpAndSettle();
+      expect(find.byType(RingingScreen, skipOffstage: false), findsOneWidget);
+      await tester.tap(find.text('Stop'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlarmsScreen), findsOneWidget);
+      expect(find.byType(RingingScreen, skipOffstage: false), findsNothing);
+    });
+
     testWidgets('Stop alarm on the card ends the snooze', (tester) async {
       final alarm = _alarm();
       await open(tester, alarm);

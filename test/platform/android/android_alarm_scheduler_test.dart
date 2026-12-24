@@ -263,6 +263,33 @@ void main() {
       await pumpEventQueue();
       expect(due.single.stoppedAt, stop);
     });
+
+    test(
+      'ends a snooze that the app found late, before it heard of the Stop',
+      () async {
+        scheduler
+          ..watch([daily])
+          ..schedule(
+            DueRing(
+              daily,
+              scheduledFor: seven.subtract(const Duration(minutes: 6)),
+              startsAt: seven,
+              snoozedSoundId: 'sound',
+            ),
+          );
+        await pumpEventQueue();
+        expect(due.single.stoppedAt, isNull);
+
+        phone.fire(
+          'daily',
+          seven.subtract(const Duration(minutes: 6)),
+          startsAt: seven.millisecondsSinceEpoch,
+          stoppedAt: stop,
+        );
+        await phone.tellFired();
+        expect([for (final ring in due) ring.stoppedAt], [null, stop]);
+      },
+    );
   });
 
   test('gives Android the mixes, the texts and the end of a ring', () async {

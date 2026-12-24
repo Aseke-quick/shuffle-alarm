@@ -26,11 +26,24 @@ class ShuffleAlarmApp extends ConsumerWidget {
     final router = ref.watch(routerProvider);
     final language = ref.watch(languageProvider);
     // Rings the alarms that come due, while the app runs, and shows the
-    // ringing page above everything when one starts.
+    // ringing page above everything from the start of a ring to its end, also
+    // when it ends outside the app, such as on the lock screen.
     ref
       ..listen(ringingProvider, (before, now) {
         if (before == null && now != null) {
           unawaited(openRingingPage(router));
+        } else if (before != null && now == null) {
+          // After a frame, which a phone draws only once the app is on the
+          // screen: until then the page may not be there to close.
+          WidgetsBinding.instance
+            ..addPostFrameCallback((_) {
+              if (!context.mounted || ref.read(ringingProvider) != null) return;
+              leaveRingingPage(
+                router,
+                card: ref.read(morningCardProvider) != null,
+              );
+            })
+            ..ensureVisualUpdate();
         }
       })
       // Gives a platform that rings without the app the next mixes.
