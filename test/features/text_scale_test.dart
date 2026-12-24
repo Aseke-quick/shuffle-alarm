@@ -11,7 +11,6 @@ import 'package:shuffle_alarm/data/database.dart';
 import 'package:shuffle_alarm/data/library_manifest.dart';
 import 'package:shuffle_alarm/data/library_sync.dart';
 import 'package:shuffle_alarm/design/components/alarm_track_row.dart';
-import 'package:shuffle_alarm/design/components/nav_bar.dart';
 import 'package:shuffle_alarm/design/tokens.dart';
 import 'package:shuffle_alarm/features/alarms/clock.dart';
 import 'package:shuffle_alarm/features/ringing/morning_card_screen.dart';
@@ -75,10 +74,15 @@ void main() {
       expect(find.text('New alarm'), findsOneWidget);
 
       // The editor of the long alarm, from the dial to the genres.
+      await tester.ensureVisible(find.text('10:45 AM').last);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('10:45 AM').last);
       await tester.pumpAndSettle();
       expect(find.text('Edit alarm'), findsOneWidget);
       await _scrollThrough(tester);
+      // Back up to the genres, which large text leaves above the end.
+      await tester.ensureVisible(find.text('Genres', skipOffstage: false));
+      await tester.pumpAndSettle();
       expect(find.text('Genres'), findsOneWidget);
       expect(find.byType(FilterChip), findsNWidgets(3));
       // A chosen chip gets a check mark, and the chips wrap again.
@@ -143,12 +147,7 @@ void main() {
     await openAlarms(tester, db: db, now: wednesdayEvening, size: phone);
 
     for (final tab in ['Library', 'Analytics']) {
-      await tester.tap(
-        find.descendant(
-          of: find.byType(WakemixNavBar),
-          matching: find.text(tab),
-        ),
-      );
+      await tester.tap(findTab(tab));
       await tester.pumpAndSettle();
       expect(find.widgetWithText(AppBar, tab), findsOneWidget);
     }
@@ -279,7 +278,11 @@ void main() {
     player.unlocks = true;
     await tester.tap(find.text('Arm alarms'));
     await tester.pumpAndSettle();
-    expect(find.text('Keep this tab open'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Keep this tab open'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await _scrollThrough(tester);
 
     player.blocked = true;

@@ -262,3 +262,24 @@ class Analytics {
     return Duration(microseconds: sum.inMicroseconds ~/ times.length);
   }
 }
+
+/// The distance between the lines of a chart of times whose longest bar is
+/// [longest]: a round time, of which two are at least as long as the bar.
+Duration chartStep(Duration longest) {
+  const steps = [
+    Duration(seconds: 15),
+    Duration(seconds: 30),
+    Duration(minutes: 1),
+    Duration(minutes: 2),
+    Duration(minutes: 3),
+    Duration(minutes: 5),
+    Duration(minutes: 10),
+    Duration(minutes: 15),
+    Duration(minutes: 30),
+  ];
+  for (final step in steps) {
+    if (step * 2 >= longest) return step;
+  }
+  const hour = Duration.microsecondsPerHour;
+  return Duration(hours: (longest.inMicroseconds / 2 / hour).ceil());
+}

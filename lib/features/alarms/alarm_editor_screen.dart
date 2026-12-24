@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-
 import 'package:shuffle_alarm/core/bedtime.dart';
 import 'package:shuffle_alarm/core/genres.dart';
 import 'package:shuffle_alarm/core/models/alarm.dart';
@@ -10,8 +9,8 @@ import 'package:shuffle_alarm/core/next_ring.dart';
 import 'package:shuffle_alarm/data/ids.dart';
 import 'package:shuffle_alarm/data/providers.dart';
 import 'package:shuffle_alarm/design/components/day_keys.dart';
-import 'package:shuffle_alarm/design/components/glass_card.dart';
 import 'package:shuffle_alarm/design/components/layout.dart';
+import 'package:shuffle_alarm/design/components/panel.dart';
 import 'package:shuffle_alarm/design/components/section_label.dart';
 import 'package:shuffle_alarm/design/components/setting_switch_row.dart';
 import 'package:shuffle_alarm/design/components/status_view.dart';
@@ -145,15 +144,6 @@ class _AlarmFormState extends ConsumerState<_AlarmForm> {
     enabled: true,
   );
 
-  /// How warm the page is for [time]: warmest in the morning, coolest at
-  /// night, so the page says what kind of hour the wheels show.
-  static double _warmth(ClockTime time) {
-    final hours = time.hour + time.minute / TimeOfDay.minutesPerHour;
-    final fromMorning = (hours - 7.5).abs();
-    final away = fromMorning > 12 ? 24 - fromMorning : fromMorning;
-    return (1 - away / 9).clamp(0.1, 1);
-  }
-
   @override
   Widget build(BuildContext context) {
     final c = WakemixColors.of(context);
@@ -171,11 +161,10 @@ class _AlarmFormState extends ConsumerState<_AlarmForm> {
     final time = [
       Padding(
         padding: gutter,
-        child: GlassCard(
-          radius: Corners.hero,
+        child: Panel(
           padding: const EdgeInsets.symmetric(
-            horizontal: Space.s8,
-            vertical: Space.s16,
+            horizontal: Space.s12,
+            vertical: Space.s8,
           ),
           child: Column(
             children: [
@@ -187,13 +176,14 @@ class _AlarmFormState extends ConsumerState<_AlarmForm> {
                   () => _time = ClockTime(hour: time.hour, minute: time.minute),
                 ),
               ),
-              const SizedBox(height: Space.s12),
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: Space.s12),
+                child: Divider(),
+              ),
               Text(
                 ringsIn(ring.difference(now)),
                 textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium!.copyWith(
-                  color: c.accentText,
-                ),
+                style: theme.textTheme.titleMedium,
               ),
               const SizedBox(height: Space.s4),
               Text(
@@ -205,6 +195,7 @@ class _AlarmFormState extends ConsumerState<_AlarmForm> {
                 textAlign: TextAlign.center,
                 style: hint,
               ),
+              const SizedBox(height: Space.s8),
             ],
           ),
         ),
@@ -268,7 +259,6 @@ class _AlarmFormState extends ConsumerState<_AlarmForm> {
       const SizedBox(height: Space.s24),
     ];
     return PageScaffold(
-      warmth: _warmth(_time),
       appBar: ContentAppBar(
         wide: wide,
         title: Text(_isNew ? tr.newAlarm : tr.editAlarm),

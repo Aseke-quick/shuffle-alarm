@@ -35,7 +35,7 @@ void main() {
     );
     await tester.tap(find.text('Library'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Record a voice message'));
+    await tester.tap(find.byTooltip('Record a voice message'));
     await tester.pumpAndSettle();
   }
 

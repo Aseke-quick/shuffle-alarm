@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:shuffle_alarm/design/components/glass_card.dart';
+import 'package:shuffle_alarm/design/components/panel.dart';
 import 'package:shuffle_alarm/design/theme.dart';
 import 'package:shuffle_alarm/design/tokens.dart';
 
@@ -37,7 +37,7 @@ class SettingSwitchRow extends StatelessWidget {
         Layout.gutter,
         Space.s12,
       ),
-      child: GlassCard(
+      child: Panel(
         padding: const EdgeInsets.fromLTRB(
           Space.s16,
           Space.s16,

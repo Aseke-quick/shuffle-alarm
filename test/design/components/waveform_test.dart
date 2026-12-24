@@ -1,9 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-
-import 'package:shuffle_alarm/design/components/mini_waveform.dart';
-
-import '../design_app.dart';
+import 'package:shuffle_alarm/design/components/waveform.dart';
 
 void main() {
   group('waveformHeights', () {
@@ -32,23 +28,5 @@ void main() {
         }
       }
     });
-  });
-
-  testWidgets('is decoration: screen readers skip it', (tester) async {
-    final semantics = tester.ensureSemantics();
-    await pumpDesign(
-      tester,
-      const Center(child: MiniWaveform(seed: 'a1', active: true)),
-    );
-
-    expect(tester.getSize(find.byType(MiniWaveform)), MiniWaveform.size);
-    expect(
-      find.descendant(
-        of: find.byType(MiniWaveform),
-        matching: find.byType(ExcludeSemantics),
-      ),
-      findsOneWidget,
-    );
-    semantics.dispose();
   });
 }

@@ -1,14 +1,11 @@
 # Handoff
 
 ## Current handoff
-**From:** redesign 2 and task 2.8 (2026-11-14). **To:** the next task, `PLAN.md` 2.6 (import own songs).
+**From:** the look "Vinyl" (2026-12-24). **To:** `PLAN.md` 5.1 (the AlarmKit spike, on the user's iPhone 14). Task 4.5 waits for a real Android phone.
 
-- **State:** `main` has the "Soft depth" look (ADR-005), the time wheels, the sound deck and Analytics. See `status.md` for whether it is pushed.
-- **New in `lib/design/`:** tokens `glass`, `glassLine`, `gentle`, `medium`, `strong`, `fieldOlive`, `fieldPine`, `fieldBronze`, `shadow`, `WakemixColors.strength(1..3)`; `Layout.isWide`, `wideBreakpoint`, `maxWideWidth`; components `Backdrop`, `PageScaffold`, `TabPage`, `GlassCard`, `NextAlarmCard`, `InfoTile`, `MixBars` (`MixSegment`), `TimeWheels`, `SoundDeck` (`DeckCard`), `MonthCalendar`, `BarChart` (`ChartBar`), `WaveformTile`. Gone: `RecordHero`, `RecordArt`, `SpinningRecord`, `RotaryTimeDial`, `AccentPage`, the fonts Unbounded and Geist Mono.
-- **A page** is a `PageScaffold` (a transparent `Scaffold` over the `Backdrop`), a tab is a `TabPage` (no app bar when wide: the shell's top bar stands in). A plain `Scaffold` would hide the color fields.
-- **Renamed:** `recordSegmentsOf` to `mixSegmentsOf`, `recordStrengthOf` to `mixStrengthOf`, `morningRecordSegments` to `morningMixSegments`, `InsightsScreen` to `AnalyticsScreen` (`/analytics`; `/insights` redirects).
-- **For 2.6:** its worktree (`peaceful-ritchie-054466`, not committed) changes `lib/design/theme.dart`, `layout.dart` and the Library screen of the old look. Rebase it onto this one: use `TabPage`, `GlassCard` and the theme's text styles, and no `WakemixFonts.display` look of its own. The Library tab on `main` is still the placeholder.
-- **For 2.6 and 2.7, from the code review:** `buildRingSequence` with a user sound of a few milliseconds would make hundreds of thousands of clips; give an imported clip a least length.
+- **A page** is a `PageScaffold` over the `Backdrop`, a tab is a `TabPage`. From 1000 px the shell shows `WakemixSidePanel`, below that `WakemixNavBar`; a page lays out two columns with `WideColumns`.
+- **In `lib/design/`:** `Record` (turns while `playing`), `RecordTile`, `GenreCover`, `Panel` (was `GlassCard`), `SoundRow`, `StrengthBars`, `RoundButton`, `SegmentedKeys`, `MorningSign`; tokens `ArtColors`, `MorningMark`; fonts `WakemixFonts.headingStyle` and `numeralsStyle`.
+- **In tests** a record keeps still (`test/flutter_test_config.dart`), and `findTab` (`test/features/alarms/alarms_app.dart`) finds a tab on a phone and on a wide screen.
 - **Texts (2.9):** no English literal in a screen: add the text to `lib/l10n/app_en.arb`, `app_ru.arb` and `app_kk.arb`, run `flutter gen-l10n`, and read it as `tr.name`. `test/architecture_test.dart` and `test/l10n/translations_test.dart` hold that. In a test, `tr` is English unless the test sets the device's language (`test/features/languages_test.dart`). A sound's title is shown with `soundTitle(sound)`.
 - **Ringing:** `RingingController._onDue` now starts rings one after the other (`_starts`), so a ring is "missed: another one rings" only when one really rings.
 

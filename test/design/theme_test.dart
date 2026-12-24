@@ -20,54 +20,63 @@ void main() {
         expect(theme.materialTapTargetSize, MaterialTapTargetSize.padded);
       });
 
-      test('sets the wght axis of each text style to its weight', () {
+      test('writes text in Geist, with the wght axis set to the weight', () {
+        final text = theme.textTheme;
         final type = theme.extension<WakemixType>()!;
-        final styles = {
-          ..._roles(theme.textTheme),
-          'meta': type.meta,
-          'caption': type.caption,
-        };
-        for (final MapEntry(key: role, value: style) in styles.entries) {
+        for (final (role, style) in [
+          ('bodyLarge', text.bodyLarge!),
+          ('bodyMedium', text.bodyMedium!),
+          ('bodySmall', text.bodySmall!),
+          ('labelMedium', text.labelMedium!),
+          ('labelSmall', text.labelSmall!),
+          ('meta', type.meta),
+          ('caption', type.caption),
+        ]) {
+          expect(style.fontFamily, WakemixFonts.text, reason: role);
           expect(style.fontVariations, [
             FontVariation('wght', style.fontWeight!.value.toDouble()),
           ], reason: role);
         }
       });
 
-      test('uses Geist for everything: display, text and meta', () {
-        expect(WakemixFonts.display, 'Geist');
-        expect(WakemixFonts.text, 'Geist');
-        expect(WakemixFonts.meta, 'Geist');
+      test('writes titles and buttons in the heading font', () {
+        final text = theme.textTheme;
+        for (final style in [
+          text.headlineLarge,
+          text.headlineMedium,
+          text.titleLarge,
+          text.titleMedium,
+          text.titleSmall,
+          text.labelLarge,
+          theme.appBarTheme.titleTextStyle,
+          theme.filledButtonTheme.style!.textStyle!.resolve({}),
+        ]) {
+          expect(style!.fontFamily, WakemixFonts.heading);
+          // Digits, Cyrillic and the letters of Kazakh are in it; anything
+          // else comes from Geist.
+          expect(style.fontFamilyFallback, contains(WakemixFonts.text));
+        }
+      });
+
+      test('writes times in the numerals, and AM in the heading font', () {
         final text = theme.textTheme;
         for (final style in [
           text.displayLarge,
           text.displayMedium,
+          text.displaySmall,
           text.headlineSmall,
-          text.titleLarge,
         ]) {
-          expect(style!.fontFamily, WakemixFonts.display);
+          expect(style!.fontFamily, WakemixFonts.numerals);
+          expect(style.fontFamilyFallback!.first, WakemixFonts.heading);
         }
-        for (final style in [
-          text.titleMedium,
-          text.bodyLarge,
-          text.bodyMedium,
-          text.bodySmall,
-          text.labelLarge,
-          text.labelMedium,
-          text.labelSmall,
-        ]) {
-          expect(style!.fontFamily, WakemixFonts.text);
-        }
-        final type = theme.extension<WakemixType>()!;
-        expect(type.meta.fontFamily, WakemixFonts.meta);
-        expect(type.caption.fontFamily, WakemixFonts.meta);
       });
 
       test('has the type scale of the tokens', () {
         final text = theme.textTheme;
         final type = theme.extension<WakemixType>()!;
         expect(text.displayLarge!.fontSize, TypeScale.hero);
-        expect(text.headlineLarge!.fontSize, TypeScale.figure);
+        expect(text.headlineLarge!.fontSize, TypeScale.page);
+        expect(text.headlineMedium!.fontSize, TypeScale.figure);
         expect(text.headlineSmall!.fontSize, TypeScale.rowTime);
         expect(text.bodyMedium!.fontSize, TypeScale.body);
         expect(text.labelMedium!.fontSize, TypeScale.label);
@@ -98,8 +107,8 @@ void main() {
           theme.chipTheme.color!.resolve({WidgetState.selected}),
           colors.accent,
         );
-        expect(theme.chipTheme.color!.resolve({}), colors.surfaceHigh);
-        expect(theme.chipTheme.shape, const StadiumBorder());
+        expect(theme.chipTheme.color!.resolve({}), colors.surface);
+        expect(theme.chipTheme.shape, _key);
         final label = theme.inputDecorationTheme.floatingLabelStyle!;
         expect(
           WidgetStateProperty.resolveAs(label, {WidgetState.focused}).color,
@@ -111,26 +120,16 @@ void main() {
         );
         expect(theme.appBarTheme.elevation, 0);
         expect(theme.appBarTheme.scrolledUnderElevation, 0);
-        // The color fields of the page show through the bar.
+        // The light of the ringing page shows through the bar.
         expect(theme.appBarTheme.backgroundColor, Colors.transparent);
         final filled = theme.filledButtonTheme.style!;
         expect(filled.backgroundColor!.resolve({}), colors.accent);
         expect(filled.foregroundColor!.resolve({}), colors.onAccent);
-        expect(filled.shape!.resolve({}), const StadiumBorder());
-      });
-
-      test('fills the chosen key of a segmented button with the accent', () {
-        final style = theme.segmentedButtonTheme.style!;
-        expect(
-          style.backgroundColor!.resolve({WidgetState.selected}),
-          colors.accent,
-        );
-        expect(
-          style.foregroundColor!.resolve({WidgetState.selected}),
-          colors.onAccent,
-        );
-        expect(style.backgroundColor!.resolve({}), colors.glass);
-        expect(style.foregroundColor!.resolve({}), colors.text);
+        expect(filled.shape!.resolve({}), _key);
+        final outlined = theme.outlinedButtonTheme.style!;
+        expect(outlined.backgroundColor!.resolve({}), colors.surface);
+        expect(outlined.side!.resolve({})!.color, colors.accentText);
+        expect(outlined.shape!.resolve({}), _key);
       });
 
       testWidgets('writes a chip label in the text color of its fill', (
@@ -162,13 +161,18 @@ void main() {
             .style
             ?.color;
         // The pairs of contrast_test.dart: text on the accent, and text on
-        // an input or day key.
+        // a panel.
         expect(labelColor('Lo-fi'), colors.onAccent);
         expect(labelColor('Acoustic'), colors.text);
       });
     });
   }
 }
+
+/// The shape of chips and small buttons.
+const _key = RoundedRectangleBorder(
+  borderRadius: BorderRadius.all(Radius.circular(Corners.key)),
+);
 
 Map<String, TextStyle> _roles(TextTheme text) => {
   'displayLarge': text.displayLarge!,

@@ -2,7 +2,6 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-
 import 'package:shuffle_alarm/core/due_rings.dart';
 import 'package:shuffle_alarm/core/models/alarm.dart';
 import 'package:shuffle_alarm/core/models/clock_time.dart';
@@ -15,6 +14,7 @@ import 'package:shuffle_alarm/data/ring_session_repository.dart';
 import 'package:shuffle_alarm/data/sound_repository.dart';
 import 'package:shuffle_alarm/design/components/backdrop.dart';
 import 'package:shuffle_alarm/design/components/mix_bars.dart';
+import 'package:shuffle_alarm/design/components/record.dart';
 import 'package:shuffle_alarm/design/tokens.dart';
 import 'package:shuffle_alarm/features/alarms/alarms_screen.dart';
 import 'package:shuffle_alarm/features/alarms/clock.dart';
@@ -222,7 +222,7 @@ void main() {
     });
 
     for (final brightness in brightnesses) {
-      testWidgets('is the warm end of the page, in ${brightness.name}', (
+      testWidgets('lights the page around the record, in ${brightness.name}', (
         tester,
       ) async {
         tester.platformDispatcher.platformBrightnessTestValue = brightness;
@@ -235,8 +235,12 @@ void main() {
             ? WakemixColors.dark
             : WakemixColors.light;
         expect(
-          tester.widget<Backdrop>(inScreen(find.byType(Backdrop))).warmth,
-          1,
+          tester.widget<Backdrop>(inScreen(find.byType(Backdrop))).glow,
+          isTrue,
+        );
+        expect(
+          tester.widget<Record>(inScreen(find.byType(Record))).playing,
+          isTrue,
         );
         // Stop is the filled one, and the bigger one.
         final stop = find.widgetWithText(FilledButton, 'Stop');

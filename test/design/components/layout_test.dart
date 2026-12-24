@@ -6,6 +6,7 @@ import 'package:shuffle_alarm/design/components/section_label.dart';
 import 'package:shuffle_alarm/design/components/status_view.dart';
 import 'package:shuffle_alarm/design/components/wide_button.dart';
 import 'package:shuffle_alarm/design/components/wordmark.dart';
+import 'package:shuffle_alarm/design/fonts.dart';
 import 'package:shuffle_alarm/design/tokens.dart';
 
 import '../design_app.dart';
@@ -96,7 +97,7 @@ void main() {
     await pumpDesign(tester, const Wordmark());
 
     final text = tester.widget<Text>(find.text('wakemix'));
-    expect(text.style!.fontFamily, 'Geist');
+    expect(text.style!.fontFamily, WakemixFonts.heading);
     expect(find.bySemanticsLabel('Wakemix'), findsOneWidget);
     semantics.dispose();
   });

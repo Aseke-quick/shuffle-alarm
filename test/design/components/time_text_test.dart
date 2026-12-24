@@ -23,7 +23,7 @@ void main() {
     final span = tester.widget<Text>(find.text('7:05 PM')).textSpan!;
     final period = (span as TextSpan).children!.single as TextSpan;
     expect(period.text, ' PM');
-    expect(period.style!.fontSize, closeTo(34 * 0.42, 0.01));
+    expect(period.style!.fontSize, closeTo(34 * 0.4, 0.01));
     expect(find.bySemanticsLabel('7:05 PM'), findsOneWidget);
     semantics.dispose();
   });

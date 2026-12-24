@@ -34,6 +34,8 @@ class DayKeys extends StatelessWidget {
             child: _DayKey(
               label: label(day),
               semanticsLabel: semanticsLabel(day),
+              first: day == DateTime.monday,
+              last: day == DateTime.sunday,
               selected: selected.contains(day),
               onPressed: () =>
                   onChanged(day, selected: !selected.contains(day)),
@@ -48,12 +50,19 @@ class _DayKey extends StatelessWidget {
   const _DayKey({
     required this.label,
     required this.semanticsLabel,
+    required this.first,
+    required this.last,
     required this.selected,
     required this.onPressed,
   });
 
   final String label;
   final String semanticsLabel;
+
+  /// Whether it is at an end of the row, which has the wider margin that
+  /// brings the row in line with the page.
+  final bool first;
+  final bool last;
   final bool selected;
   final VoidCallback onPressed;
 
@@ -61,7 +70,7 @@ class _DayKey extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = WakemixColors.of(context);
     const shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(Radius.circular(Corners.dayKey)),
+      borderRadius: BorderRadius.all(Radius.circular(Corners.key)),
     );
     return Semantics(
       container: true,
@@ -75,7 +84,7 @@ class _DayKey extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onPressed,
         child: Padding(
-          padding: const EdgeInsets.all(2),
+          padding: EdgeInsets.fromLTRB(first ? 4 : 2, 2, last ? 4 : 2, 2),
           child: AnimatedContainer(
             duration: Motion.of(context, Motion.fast),
             curve: Motion.curve,
@@ -83,8 +92,10 @@ class _DayKey extends StatelessWidget {
               minHeight: Layout.minTouchTarget - 4,
             ),
             decoration: ShapeDecoration(
-              shape: shape,
-              color: selected ? c.accent : c.surfaceHigh,
+              shape: selected
+                  ? shape
+                  : shape.copyWith(side: BorderSide(color: c.outline)),
+              color: selected ? c.accent : c.surface,
             ),
             child: Material(
               type: MaterialType.transparency,

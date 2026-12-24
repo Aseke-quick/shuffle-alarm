@@ -1,23 +1,24 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:shuffle_alarm/design/components/glass_card.dart';
-import 'package:shuffle_alarm/design/components/mini_waveform.dart';
+import 'package:shuffle_alarm/design/components/panel.dart';
+import 'package:shuffle_alarm/design/components/record.dart';
 import 'package:shuffle_alarm/design/components/time_text.dart';
+import 'package:shuffle_alarm/design/fonts.dart';
 import 'package:shuffle_alarm/design/tokens.dart';
 
-/// One alarm in the list, as a glass row: a tile with a small waveform, its
-/// [time], [details] such as its label and days, its [status] such as "Rings
-/// in 7 h 20 min" or "Off", and its switch. A tap on the row opens it.
+/// One alarm in the list: a small record, its [time], [details] such as its
+/// label and days, its [status] such as "Rings in 7 h 20 min" or "Off", and
+/// its switch. A tap on the row opens it.
 class AlarmTrackRow extends StatelessWidget {
   const AlarmTrackRow({
     required this.time,
     required this.details,
     required this.status,
     required this.enabled,
-    required this.waveformSeed,
     required this.switchLabel,
     required this.onTap,
     required this.onEnabledChanged,
+    this.tone = 1,
     super.key,
   });
 
@@ -29,8 +30,8 @@ class AlarmTrackRow extends StatelessWidget {
   /// and its [status] says "Off".
   final bool enabled;
 
-  /// The seed of the waveform, such as the alarm's id.
-  final String waveformSeed;
+  /// The color of the small record, from 1 to 3 ([RecordTile.tone]).
+  final int tone;
 
   /// What screen readers call the switch, such as "7:00 AM alarm".
   final String switchLabel;
@@ -40,71 +41,110 @@ class AlarmTrackRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = WakemixColors.of(context);
-    final theme = Theme.of(context);
+    final theme = Theme.of(context).textTheme;
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         Layout.gutter,
         0,
         Layout.gutter,
-        Space.s12,
+        Space.s8 + 2,
       ),
-      child: GlassCard(
+      child: Panel(
         padding: EdgeInsets.zero,
         child: LayoutBuilder(
           builder: (context, constraints) {
-            // The tile is decoration: it gives way when the text needs the
+            // The record is decoration: it gives way when the text needs the
             // room, such as with large text on a small phone.
             final roomForTile = 300 + (textScale - 1) * 240;
+            // On a wide row the details stand beside the time.
+            final beside = constraints.maxWidth >= 460 * textScale;
+            final timeText = TimeText(
+              time,
+              style: theme.headlineSmall!,
+              color: enabled ? c.text : c.textDisabled,
+            );
+            final detailsText = Text(
+              details,
+              style: beside
+                  ? theme.titleMedium!.copyWith(
+                      color: enabled ? null : c.textMuted,
+                    )
+                  : WakemixFonts.weighted(
+                      theme.bodySmall!,
+                      FontWeight.w600,
+                    ).copyWith(color: enabled ? null : c.textMuted),
+            );
+            final statusText = Text(
+              status,
+              style: theme.bodySmall!.copyWith(color: c.textMuted),
+            );
             return Row(
               children: [
                 Expanded(
                   child: InkWell(
                     onTap: onTap,
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 80),
+                      constraints: BoxConstraints(minHeight: beside ? 92 : 78),
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(
                           Space.s12,
-                          Space.s12,
+                          Space.s8 + 2,
                           Space.s8,
-                          Space.s12,
+                          Space.s8 + 2,
                         ),
                         child: Row(
                           children: [
                             if (constraints.maxWidth >= roomForTile) ...[
-                              WaveformTile(seed: waveformSeed, active: enabled),
-                              const SizedBox(width: Space.s16),
+                              RecordTile(tone: tone, active: enabled),
+                              SizedBox(width: beside ? Space.s20 : Space.s12),
                             ] else
                               const SizedBox(width: Space.s4),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  TimeText(
-                                    time,
-                                    style: theme.textTheme.headlineSmall!,
-                                    color: enabled ? c.text : c.textDisabled,
-                                  ),
-                                  const SizedBox(height: Space.s4),
-                                  Text(
-                                    details,
-                                    style: theme.textTheme.bodySmall!.copyWith(
-                                      color: c.textMuted,
-                                    ),
-                                  ),
-                                  Text(
-                                    status,
-                                    style: theme.textTheme.labelMedium!
-                                        .copyWith(
-                                          color: enabled
-                                              ? c.accentText
-                                              : c.textMuted,
-                                        ),
-                                  ),
-                                ],
+                            if (beside) ...[
+                              // One width for every time, so the details of
+                              // the rows line up.
+                              ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  minWidth: 142 * textScale,
+                                ),
+                                child: timeText,
                               ),
-                            ),
+                              const SizedBox(width: Space.s8),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    detailsText,
+                                    const SizedBox(height: Space.s4),
+                                    statusText,
+                                  ],
+                                ),
+                              ),
+                            ] else
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Wrap(
+                                      spacing: Space.s8,
+                                      crossAxisAlignment:
+                                          WrapCrossAlignment.end,
+                                      children: [
+                                        timeText,
+                                        // Down to the line the time is on.
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            bottom: 3,
+                                          ),
+                                          child: detailsText,
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 2),
+                                    statusText,
+                                  ],
+                                ),
+                              ),
                           ],
                         ),
                       ),

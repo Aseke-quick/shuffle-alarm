@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:shuffle_alarm/design/components/mini_waveform.dart';
 import 'package:shuffle_alarm/design/components/mix_track_row.dart';
+import 'package:shuffle_alarm/design/components/waveform.dart';
 import 'package:shuffle_alarm/design/tokens.dart';
 
 /// One card of a [SoundDeck]: a sound of a mix.
@@ -199,19 +199,14 @@ class _SoundCard extends StatelessWidget {
             },
       child: DecoratedBox(
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color.lerp(fill, c.surface, 0.14)!, fill],
+          color: fill,
+          borderRadius: const BorderRadius.all(Radius.circular(Corners.panel)),
+          // Keeps the cards apart where they lie on each other.
+          border: Border.all(
+            color: c.background,
+            width: 2,
+            strokeAlign: BorderSide.strokeAlignOutside,
           ),
-          borderRadius: const BorderRadius.all(Radius.circular(Corners.card)),
-          boxShadow: [
-            BoxShadow(
-              color: c.shadow,
-              blurRadius: 30,
-              offset: const Offset(0, 14),
-            ),
-          ],
         ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(Space.s16, Space.s12, Space.s8, 8),
@@ -227,7 +222,7 @@ class _SoundCard extends StatelessWidget {
                       Text(
                         '$place',
                         style: theme.textTheme.labelMedium!.copyWith(
-                          color: ink.withValues(alpha: 0.6),
+                          color: WakemixColors.onStrengthMuted,
                         ),
                         semanticsLabel:
                             placeLabel?.call(place) ?? 'Number $place',
@@ -245,7 +240,7 @@ class _SoundCard extends StatelessWidget {
                       Text(
                         card.details,
                         style: theme.textTheme.bodySmall!.copyWith(
-                          color: ink.withValues(alpha: 0.72),
+                          color: WakemixColors.onStrengthMuted,
                         ),
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
@@ -296,9 +291,9 @@ class _SoundCard extends StatelessWidget {
                               height:
                                   8 +
                                   26 * height * (0.55 + 0.15 * card.intensity),
-                              decoration: BoxDecoration(
-                                color: ink.withValues(alpha: 0.8),
-                                borderRadius: const BorderRadius.all(
+                              decoration: const BoxDecoration(
+                                color: WakemixColors.onStrengthMuted,
+                                borderRadius: BorderRadius.all(
                                   Radius.circular(2),
                                 ),
                               ),
@@ -326,7 +321,11 @@ class _SoundCard extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: Space.s8),
                     minimumSize: const Size(0, Layout.minTouchTarget),
                   ),
-                  child: Text(card.actionLabel),
+                  // On one line: the card has no room for a second.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(card.actionLabel),
+                  ),
                 ),
               ),
             ],

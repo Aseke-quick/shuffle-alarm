@@ -65,8 +65,6 @@ class _BedtimeReminderScreenState extends ConsumerState<BedtimeReminderScreen> {
     );
     final theme = Theme.of(context);
     return PageScaffold(
-      // A page about the night: the cool end of the color fields.
-      warmth: 0.2,
       appBar: ContentAppBar(title: Text(tr.bedtimeReminder)),
       body: ContentWidth(
         child: ListView(

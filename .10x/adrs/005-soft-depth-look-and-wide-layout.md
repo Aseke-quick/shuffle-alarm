@@ -1,6 +1,6 @@
 # ADR-005: The "Soft depth" look, a wide layout, time wheels and the sound deck
 
-**Status:** Accepted
+**Status:** Accepted; its look and top bar were replaced on 2026-12-24 by "Vinyl" (`docs/DECISIONS.md`)
 **Date:** 2026-11-14
 **Feature:** visual-identity-2
 **Author:** 10x-Team (Architect + Staff Engineer)

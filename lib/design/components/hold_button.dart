@@ -2,16 +2,19 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:shuffle_alarm/design/components/wide_button.dart';
+import 'package:shuffle_alarm/design/fonts.dart';
+import 'package:shuffle_alarm/design/tokens.dart';
 
-/// A button that does its action only when it is held for [hold]: a fill
-/// grows while the finger stays (or Space or Enter stays down), and lifting
-/// early drops it. A screen reader's long press counts as a hold too.
-/// [hint] tells how to use it.
+/// Stop when it is hard to stop: as big as the other Stop, but it works only
+/// when it is held for [hold]. A fill grows while the finger stays (or Space
+/// or Enter stays down), and lifting early drops it. A screen reader's long
+/// press counts as a hold too. [hint] tells how to use it.
 class HoldButton extends StatefulWidget {
   const HoldButton({
     required this.label,
     required this.hint,
     required this.onHeld,
+    this.size = WideButtonSize.huge,
     this.hold = const Duration(seconds: 3),
     super.key,
   });
@@ -21,6 +24,7 @@ class HoldButton extends StatefulWidget {
   /// Said under the label, such as "Hold for 3 seconds".
   final String hint;
   final VoidCallback? onHeld;
+  final WideButtonSize size;
   final Duration hold;
 
   @override
@@ -58,8 +62,13 @@ class _HoldButtonState extends State<HoldButton>
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final theme = Theme.of(context);
+    final c = WakemixColors.of(context);
+    final size = widget.size;
+    final label = WakemixFonts.headingStyle(
+      size: size.fontSize,
+      height: 1.15,
+      color: c.onAccent,
+    );
     return Semantics(
       button: true,
       enabled: widget.onHeld != null,
@@ -80,39 +89,61 @@ class _HoldButtonState extends State<HoldButton>
           onPointerDown: (_) => _down(),
           onPointerUp: (_) => _up(),
           onPointerCancel: (_) => _up(),
-          child: SizedBox(
-            height: WideButton.tallHeight,
-            child: ClipPath(
-              clipper: const ShapeBorderClipper(shape: StadiumBorder()),
+          child: ClipRRect(
+            borderRadius: BorderRadius.all(Radius.circular(size.radius)),
+            child: ColoredBox(
+              color: c.accent,
               child: Stack(
-                fit: StackFit.expand,
                 children: [
-                  ColoredBox(color: scheme.primary.withValues(alpha: 0.55)),
-                  AnimatedBuilder(
-                    animation: _fill,
-                    builder: (context, _) => FractionallySizedBox(
-                      alignment: Alignment.centerLeft,
-                      widthFactor: _fill.value,
-                      child: ColoredBox(color: scheme.primary),
+                  Positioned.fill(
+                    child: AnimatedBuilder(
+                      animation: _fill,
+                      builder: (context, _) => FractionallySizedBox(
+                        alignment: Alignment.centerLeft,
+                        widthFactor: _fill.value,
+                        // Toward the color of the page's text: the words on
+                        // the button read better on it, not worse.
+                        child: ColoredBox(
+                          color: Color.lerp(c.accent, c.text, 0.3)!,
+                        ),
+                      ),
                     ),
                   ),
-                  Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          widget.label,
-                          style: theme.textTheme.titleLarge!.copyWith(
-                            color: scheme.onPrimary,
-                          ),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: size.height),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Space.s16,
+                        vertical: Space.s12,
+                      ),
+                      child: Center(
+                        heightFactor: 1,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Row(
+                                children: [
+                                  IconTheme(
+                                    data: IconThemeData(color: c.onAccent),
+                                    child: const StopSquare(),
+                                  ),
+                                  const SizedBox(width: Space.s16),
+                                  Text(widget.label, style: label),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: Space.s4),
+                            Text(
+                              widget.hint,
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.labelMedium!
+                                  .copyWith(color: c.onAccent),
+                            ),
+                          ],
                         ),
-                        Text(
-                          widget.hint,
-                          style: theme.textTheme.bodySmall!.copyWith(
-                            color: scheme.onPrimary,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ],

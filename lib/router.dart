@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,7 +20,6 @@ import 'package:shuffle_alarm/features/ringing/ringing_screen.dart';
 import 'package:shuffle_alarm/features/settings/alarm_permissions_screen.dart';
 import 'package:shuffle_alarm/features/settings/bedtime_reminder_screen.dart';
 import 'package:shuffle_alarm/features/settings/credits_screen.dart';
-import 'package:shuffle_alarm/features/settings/settings_button.dart';
 import 'package:shuffle_alarm/features/settings/settings_screen.dart';
 import 'package:shuffle_alarm/l10n/texts.dart';
 
@@ -178,8 +179,8 @@ Page<void> _page(BuildContext context, GoRouterState state, Widget child) =>
     : MaterialPage<void>(key: state.pageKey, child: child);
 
 /// The frame around the tabs: the open tab, with the tabs in a bar across
-/// the bottom on a phone, and across the top on a wide screen, next to the
-/// wordmark and Settings (ADR-005).
+/// the bottom on a phone, and on a wide screen in a panel at the left, with
+/// the wordmark and Settings.
 class AppShell extends ConsumerWidget {
   const AppShell({required this.navigationShell, super.key});
 
@@ -222,15 +223,22 @@ class AppShell extends ConsumerWidget {
 
     return PageScaffold(
       body: wide
-          ? Column(
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                WakemixNavBar(
-                  top: true,
-                  leading: const Wordmark(),
-                  trailing: const SettingsButton(),
+                WakemixSidePanel(
+                  header: const Wordmark(),
                   selectedIndex: navigationShell.currentIndex,
                   onSelected: select,
                   destinations: _destinations,
+                  footer: NavDestination(
+                    icon: Icons.settings_outlined,
+                    selectedIcon: Icons.settings,
+                    label: tr.settings,
+                  ),
+                  // `push` keeps the tabs below, so Back returns to the same
+                  // tab.
+                  onFooter: () => unawaited(context.push(SettingsScreen.path)),
                 ),
                 Expanded(child: navigationShell),
               ],

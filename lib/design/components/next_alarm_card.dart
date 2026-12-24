@@ -2,14 +2,15 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:shuffle_alarm/design/components/glass_card.dart';
+import 'package:shuffle_alarm/design/components/record.dart';
 import 'package:shuffle_alarm/design/components/time_text.dart';
+import 'package:shuffle_alarm/design/fonts.dart';
 import 'package:shuffle_alarm/design/tokens.dart';
 
-/// The alarm that rings next, as the big card of the Alarms tab: "Next
-/// alarm", how long until it rings, its [time] in very big numerals and its
-/// [details], over soft waves (ADR-005). Without a [time], [title] says that
-/// no alarm is set.
+/// The alarm that rings next, as the cover of a record, which looks out at
+/// the right: "Next alarm", its [time] in very big numerals, its [details]
+/// and how long until it rings. Without a [time], [title] says that no alarm
+/// is set.
 class NextAlarmCard extends StatelessWidget {
   const NextAlarmCard({
     this.time,
@@ -23,7 +24,7 @@ class NextAlarmCard extends StatelessWidget {
     super.key,
   });
 
-  /// The text of the tag at the top of the card.
+  /// The caption above the time.
   final String tagLabel;
 
   /// When the next alarm rings, or null if no alarm is on.
@@ -51,82 +52,103 @@ class NextAlarmCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = WakemixColors.of(context);
-    final theme = Theme.of(context);
-    final time = this.time;
     final wide = Layout.isWide(context);
-    final content = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (time != null) ...[
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: Space.s8,
-            runSpacing: Space.s8,
-            children: [
-              _Tag(icon: Icons.alarm, text: tagLabel),
-              if (countdown != null) _Tag(text: countdown!, filled: true),
-            ],
-          ),
-          SizedBox(height: wide ? Space.s24 : Space.s16),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: TimeText(
-              time,
-              style: theme.textTheme.displayLarge!.copyWith(
-                fontSize: wide ? TypeScale.heroWide : TypeScale.hero,
-                letterSpacing:
-                    -0.05 * (wide ? TypeScale.heroWide : TypeScale.hero),
-              ),
-            ),
-          ),
-          if (details != null) ...[
-            const SizedBox(height: Space.s12),
-            Text(details!, style: theme.textTheme.titleMedium),
-          ],
-        ] else ...[
-          if (title != null) Text(title!, style: theme.textTheme.headlineLarge),
-          if (note != null) ...[
-            const SizedBox(height: Space.s8),
-            Text(
-              note!,
-              style: theme.textTheme.bodyLarge!.copyWith(color: c.textMuted),
-            ),
-          ],
-        ],
-        // Room for the waves.
-        SizedBox(height: wide ? 120 : 72),
-      ],
-    );
-    final card = GlassCard(
-      radius: Corners.hero,
-      padding: EdgeInsets.zero,
-      tint: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          c.fieldOlive,
-          c.fieldOlive.withValues(alpha: 0),
-          c.fieldBronze,
-        ],
-      ),
-      onTap: onTap,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: ExcludeSemantics(
-              child: CustomPaint(
-                painter: _WavesPainter([c.gentle, c.medium, c.strong]),
-              ),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.all(wide ? Space.s32 : Space.s24),
-            child: SizedBox(width: double.infinity, child: content),
-          ),
-        ],
+    // Large text gets more of the card, and the record less.
+    final large = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final card = Material(
+      color: c.coverStart,
+      borderRadius: const BorderRadius.all(Radius.circular(Corners.cover)),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final size = wide ? 486.0 : 214.0;
+            // Where the record begins. On a phone its middle is near the
+            // edge of the card; on a wide screen all of it is on the card
+            // when that leaves the text its share.
+            final left = wide
+                ? math.max(
+                    width * (large ? 0.66 : 0.54),
+                    width - size - Space.s20,
+                  )
+                : width - size / 2 - (large ? -Space.s24 : Space.s20);
+            final edge = wide ? Space.s48 : Space.s16;
+            return Stack(
+              children: [
+                Positioned.fill(
+                  child: Ink(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [c.coverStart, c.coverEnd, c.coverGlow],
+                        stops: const [0, 0.6, 1],
+                      ),
+                    ),
+                  ),
+                ),
+                // The light around the record.
+                Positioned(
+                  left: left - size * 0.25,
+                  top: 0,
+                  bottom: 0,
+                  width: size * 1.5,
+                  child: OverflowBox(
+                    maxHeight: size * 1.5,
+                    minHeight: size * 1.5,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: RadialGradient(
+                          colors: [
+                            c.coverGlow.withValues(alpha: 0.5),
+                            c.coverGlow.withValues(alpha: 0.5),
+                            c.coverGlow.withValues(alpha: 0),
+                          ],
+                          stops: const [0, 0.64, 1],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: left,
+                  top: 0,
+                  bottom: 0,
+                  width: size,
+                  child: OverflowBox(
+                    maxHeight: size,
+                    minHeight: size,
+                    child: Record(size: size),
+                  ),
+                ),
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: wide ? 304 : 168,
+                    maxWidth: left - (wide ? Space.s16 : Space.s8),
+                    minWidth: left - (wide ? Space.s16 : Space.s8),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      edge,
+                      wide ? Space.s32 : Space.s16,
+                      0,
+                      wide ? Space.s32 : Space.s16,
+                    ),
+                    child: _Texts(
+                      tagLabel: tagLabel,
+                      time: time,
+                      countdown: countdown,
+                      details: details,
+                      title: title,
+                      note: note,
+                      wide: wide,
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
     return Semantics(
@@ -140,79 +162,102 @@ class NextAlarmCard extends StatelessWidget {
   }
 }
 
-/// A small pill on the card: a caption, or with [filled] the countdown.
-class _Tag extends StatelessWidget {
-  const _Tag({required this.text, this.icon, this.filled = false});
+class _Texts extends StatelessWidget {
+  const _Texts({
+    required this.tagLabel,
+    required this.time,
+    required this.countdown,
+    required this.details,
+    required this.title,
+    required this.note,
+    required this.wide,
+  });
 
-  final String text;
-  final IconData? icon;
-  final bool filled;
+  final String tagLabel;
+  final TimeOfDay? time;
+  final String? countdown;
+  final String? details;
+  final String? title;
+  final String? note;
+  final bool wide;
 
   @override
   Widget build(BuildContext context) {
-    final c = WakemixColors.of(context);
-    final color = filled ? c.onAccent : c.text;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: filled ? c.accent : c.background.withValues(alpha: 0.28),
-        borderRadius: const BorderRadius.all(Radius.circular(Corners.round)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Space.s12,
-          vertical: Space.s8,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[
-              Icon(icon, size: 18, color: filled ? color : c.accentText),
-              const SizedBox(width: Space.s8),
-            ],
-            Flexible(
-              child: Text(
-                text,
-                style: Theme.of(context).textTheme.labelLarge!
-                    .copyWith(color: color),
-              ),
+    final theme = Theme.of(context).textTheme;
+    final time = this.time;
+    // All of it in the color of the text: the muted one is too faint on the
+    // bright side of the light cover.
+    final body = theme.bodyLarge!.copyWith(fontSize: wide ? 21 : null);
+    final strong = WakemixFonts.weighted(body, FontWeight.w600);
+    if (time == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (title != null)
+            Text(
+              title!,
+              style: wide ? theme.headlineLarge : theme.headlineMedium,
             ),
+          if (note != null) ...[
+            const SizedBox(height: Space.s8),
+            Text(note!, style: body),
           ],
+        ],
+      );
+    }
+    // On one line, smaller when it is too long for it.
+    Widget line(Widget child) => FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: child,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        line(
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (wide) ...[
+                const Icon(Icons.alarm, size: 26),
+                const SizedBox(width: Space.s12),
+              ],
+              Text(
+                tagLabel,
+                style: wide ? theme.titleLarge : theme.titleMedium,
+              ),
+            ],
+          ),
         ),
-      ),
+        SizedBox(height: wide ? Space.s4 : 0),
+        line(
+          TimeText(
+            time,
+            style: theme.displayLarge!.copyWith(
+              fontSize: wide ? TypeScale.heroWide : TypeScale.hero,
+            ),
+          ),
+        ),
+        SizedBox(height: wide ? Space.s4 : 0),
+        if (wide)
+          Wrap(
+            spacing: Space.s12,
+            children: [
+              if (details != null) Text(details!, style: strong),
+              if (details != null && countdown != null)
+                Text('·', style: strong),
+              if (countdown != null) Text(countdown!, style: strong),
+            ],
+          )
+        else ...[
+          if (details != null) Text(details!, style: strong),
+          if (countdown != null) Text(countdown!, style: body),
+        ],
+      ],
     );
   }
-}
-
-/// Three soft waves along the bottom of the card, in the colors of the three
-/// strengths of a sound.
-class _WavesPainter extends CustomPainter {
-  const _WavesPainter(this.colors);
-
-  final List<Color> colors;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final height = math.min(size.height * 0.42, 190);
-    for (final (index, color) in colors.indexed) {
-      final amplitude = height * (0.22 - 0.045 * index);
-      final base = size.height - height * (0.62 - 0.17 * index);
-      final frequency = (0.0105 + 0.003 * index) * 660 / size.width;
-      final phase = 1.55 * index;
-      final path = Path()..moveTo(0, size.height);
-      for (var x = 0.0; x <= size.width; x += 6) {
-        final y =
-            base +
-            amplitude * math.sin(x * frequency + phase) +
-            amplitude * 0.35 * math.sin(x * frequency * 2.3 + phase);
-        path.lineTo(x, y);
-      }
-      path
-        ..lineTo(size.width, size.height)
-        ..close();
-      canvas.drawPath(path, Paint()..color = color.withValues(alpha: 0.26));
-    }
-  }
-
-  @override
-  bool shouldRepaint(_WavesPainter oldDelegate) => oldDelegate.colors != colors;
 }

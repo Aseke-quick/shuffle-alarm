@@ -29,9 +29,15 @@ Future<void> pumpDesign(
 /// Without it, a widget test draws every glyph as a square of the test
 /// font.
 Future<void> loadWakemixFonts() async {
-  await (FontLoader(
-    WakemixFonts.text,
-  )..addFont(rootBundle.load('assets/fonts/geist/Geist.ttf'))).load();
+  for (final (family, file) in const [
+    (WakemixFonts.text, 'geist/Geist.ttf'),
+    (WakemixFonts.heading, 'roboto_flex/RobotoFlex-Heading.ttf'),
+    (WakemixFonts.numerals, 'roboto_flex/RobotoFlex-Numerals.ttf'),
+  ]) {
+    await (FontLoader(
+      family,
+    )..addFont(rootBundle.load('assets/fonts/$file'))).load();
+  }
 }
 
 /// Makes the screen [size] logical pixels, as on a phone, until the test

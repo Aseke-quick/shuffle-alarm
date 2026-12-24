@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-
 import 'package:shuffle_alarm/core/models/alarm.dart';
 import 'package:shuffle_alarm/core/models/clock_time.dart';
 import 'package:shuffle_alarm/data/alarm_repository.dart';
@@ -10,8 +9,8 @@ import 'package:shuffle_alarm/data/database.dart';
 import 'package:shuffle_alarm/data/providers.dart';
 import 'package:shuffle_alarm/design/components/alarm_track_row.dart';
 import 'package:shuffle_alarm/design/components/info_tile.dart';
-import 'package:shuffle_alarm/design/components/mini_waveform.dart';
 import 'package:shuffle_alarm/design/components/next_alarm_card.dart';
+import 'package:shuffle_alarm/design/components/record.dart';
 import 'package:shuffle_alarm/design/components/wordmark.dart';
 
 import '../../data/memory_database.dart';
@@ -77,11 +76,11 @@ void main() {
           tester.getTopLeft(_row(time)).dy,
       ];
       expect(tops, orderedEquals([...tops]..sort()));
-      // Only the alarms that are on have a waveform in the accent.
+      // Only the alarms that are on have a record in color.
       expect(
         tester
-            .widgetList<WaveformTile>(find.byType(WaveformTile))
-            .map((waveform) => waveform.active),
+            .widgetList<RecordTile>(find.byType(RecordTile))
+            .map((record) => record.active),
         [true, true, false],
       );
     });

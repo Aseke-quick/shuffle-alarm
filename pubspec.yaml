@@ -109,13 +109,20 @@ flutter:
   # For details regarding adding assets from package dependencies, see
   # https://flutter.dev/to/asset-from-package
 
-  # The Wakemix font (lib/design/fonts.dart, ADR-005): Geist, a variable font
-  # under the SIL Open Font License, with its OFL.txt next to it. Where the
-  # file comes from: docs/DECISIONS.md, task 2.2a.
+  # The Wakemix fonts (lib/design/fonts.dart, docs/DECISIONS.md, Vinyl): Geist,
+  # a variable font for text, and two cuts of Roboto Flex for headings and for
+  # big numerals. Both under the SIL Open Font License, with an OFL.txt next to
+  # each. Where the files come from: docs/DECISIONS.md.
   fonts:
     - family: Geist
       fonts:
         - asset: assets/fonts/geist/Geist.ttf
+    - family: RobotoFlexHeading
+      fonts:
+        - asset: assets/fonts/roboto_flex/RobotoFlex-Heading.ttf
+    - family: RobotoFlexNumerals
+      fonts:
+        - asset: assets/fonts/roboto_flex/RobotoFlex-Numerals.ttf
     # Flutter's web engine downloads Roboto from Google's font servers as
     # its last-resort font, unless the app has a font family of that name.
     # Geist takes that role, so the web app downloads no font either.

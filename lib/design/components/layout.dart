@@ -3,14 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shuffle_alarm/design/components/backdrop.dart';
 import 'package:shuffle_alarm/design/tokens.dart';
 
-/// A page: a [Scaffold] over the [Backdrop], so the color fields show behind
-/// its bars and its content (ADR-005).
+/// A page: a [Scaffold] over the [Backdrop].
 class PageScaffold extends StatelessWidget {
   const PageScaffold({
     required this.body,
     this.appBar,
     this.bottomNavigationBar,
-    this.warmth = Backdrop.defaultWarmth,
+    this.glow = false,
     super.key,
   });
 
@@ -18,13 +17,13 @@ class PageScaffold extends StatelessWidget {
   final Widget body;
   final Widget? bottomNavigationBar;
 
-  /// How warm the page is, from 0 to 1 ([Backdrop.warmth]).
-  final double warmth;
+  /// Whether a soft light shines on the page ([Backdrop.glow]).
+  final bool glow;
 
   @override
   Widget build(BuildContext context) {
     return Backdrop(
-      warmth: warmth,
+      glow: glow,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: appBar,
@@ -36,22 +35,35 @@ class PageScaffold extends StatelessWidget {
 }
 
 /// The page of a tab, inside the app's shell, which paints the backdrop and
-/// holds the tabs. On a phone it has an app bar with [title] and [actions];
-/// on a wide screen the shell's top bar stands in for it.
+/// holds the tabs. On a phone it has an app bar with [title] and [actions].
+/// On a wide screen the shell's side panel has the name of the app and
+/// Settings, so only a [wideTitle] is left for the page to show.
 class TabPage extends StatelessWidget {
-  const TabPage({required this.body, this.title, this.actions, super.key});
+  const TabPage({
+    required this.body,
+    this.title,
+    this.wideTitle,
+    this.actions,
+    super.key,
+  });
 
   final Widget? title;
+
+  /// The title of the page on a wide screen, or null for none.
+  final Widget? wideTitle;
   final List<Widget>? actions;
   final Widget body;
 
   @override
   Widget build(BuildContext context) {
+    final wide = Layout.isWide(context);
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: Layout.isWide(context)
+      appBar: !wide
+          ? ContentAppBar(title: title, actions: actions, large: true)
+          : wideTitle == null
           ? null
-          : ContentAppBar(title: title, actions: actions),
+          : ContentAppBar(title: wideTitle, large: true, wide: true),
       body: body,
     );
   }
@@ -85,10 +97,64 @@ class ContentWidth extends StatelessWidget {
   }
 }
 
-/// An [AppBar] as wide as the content below it ([ContentWidth]), over the
-/// page's color fields.
+/// The two columns of a wide page, which scroll together: [left] and [right],
+/// as wide as the numbers of [flex] say.
+class WideColumns extends StatelessWidget {
+  const WideColumns({
+    required this.left,
+    required this.right,
+    this.flex = const (5, 6),
+    super.key,
+  });
+
+  final List<Widget> left;
+  final List<Widget> right;
+  final (int, int) flex;
+
+  @override
+  Widget build(BuildContext context) {
+    return ContentWidth(
+      wide: true,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          Layout.wideGutter - Layout.gutter,
+          Space.s8,
+          Layout.wideGutter - Layout.gutter,
+          Space.s24,
+        ),
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final (children, flex) in [
+                (left, flex.$1),
+                (right, flex.$2),
+              ])
+                Expanded(
+                  flex: flex,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: children,
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// An [AppBar] as wide as the content below it ([ContentWidth]). A long
+/// title gets smaller rather than cut off.
 class ContentAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const ContentAppBar({this.title, this.actions, this.wide = false, super.key});
+  const ContentAppBar({
+    this.title,
+    this.actions,
+    this.wide = false,
+    this.large = false,
+    super.key,
+  });
 
   final Widget? title;
   final List<Widget>? actions;
@@ -96,15 +162,38 @@ class ContentAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// Whether the page below it is a wide one ([ContentWidth.wide]).
   final bool wide;
 
+  /// Whether it is the bar of a tab, with a bigger title.
+  final bool large;
+
+  /// The height of a bar, of a [large] one, and of a large one on a wide
+  /// screen: its title is in line with the wordmark of the side panel.
+  static const height = 64.0;
+  static const largeHeight = 72.0;
+  static const wideHeight = 104.0;
+
+  double get _height => !large
+      ? height
+      : wide
+      ? wideHeight
+      : largeHeight;
+
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+  Size get preferredSize => Size.fromHeight(_height);
 
   @override
   Widget build(BuildContext context) {
     return ContentWidth(
       wide: wide,
       child: AppBar(
-        title: title,
+        toolbarHeight: _height,
+        // A tab on a wide screen: in line with its columns.
+        titleSpacing: large && wide ? Layout.wideGutter : null,
+        titleTextStyle: large
+            ? Theme.of(context).textTheme.headlineLarge
+            : null,
+        title: title == null
+            ? null
+            : FittedBox(fit: BoxFit.scaleDown, child: title),
         actions: [
           ...?actions,
           const SizedBox(width: Space.s4),
@@ -125,13 +214,19 @@ class BottomAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       top: false,
-      minimum: const EdgeInsets.fromLTRB(
-        Layout.gutter,
-        Space.s8,
-        Layout.gutter,
-        Space.s16,
+      minimum: const EdgeInsets.only(bottom: Space.s16),
+      // The margins are inside the width, as those of the content are.
+      child: ContentWidth(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Layout.gutter,
+            Space.s8,
+            Layout.gutter,
+            0,
+          ),
+          child: child,
+        ),
       ),
-      child: ContentWidth(child: child),
     );
   }
 }

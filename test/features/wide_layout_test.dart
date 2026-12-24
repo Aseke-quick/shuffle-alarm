@@ -21,9 +21,9 @@ import '../data/memory_database.dart';
 import '../design/design_app.dart';
 import 'alarms/alarms_app.dart';
 
-/// The wide layout (ADR-005): on a laptop, 1280 × 800, the tabs are in a top
-/// bar and the pages lay out two columns; also with large text. A widget
-/// test fails on any overflow by itself.
+/// The wide layout: on a laptop, 1280 × 800, the tabs are in a panel at the
+/// left and the pages lay out two columns; also with large text. A widget test
+/// fails on any overflow by itself.
 void main() {
   late AppDatabase db;
   late List<LibraryEntry> library;
@@ -57,25 +57,30 @@ void main() {
   }
 
   for (final scale in [1.0, 2.0]) {
-    testWidgets('the Alarms tab has a top bar and two columns, at text scale '
-        '$scale', (tester) async {
+    testWidgets('the Alarms tab has a side panel, and two columns under the '
+        'cover, at text scale $scale', (tester) async {
       setTextScale(tester, scale);
       await open(tester);
 
-      final bar = tester.widget<WakemixNavBar>(find.byType(WakemixNavBar));
-      expect(bar.top, isTrue);
-      expect(tester.getRect(find.byType(WakemixNavBar)).top, 0);
+      expect(find.byType(WakemixNavBar), findsNothing);
+      final panel = tester.getRect(find.byType(WakemixSidePanel));
+      expect(panel.topLeft, Offset.zero);
+      expect(panel.height, 800);
       expect(find.byType(Wordmark), findsOneWidget);
-      expect(find.byTooltip('Settings'), findsOneWidget);
       expect(find.byType(AppBar), findsNothing);
-      // The next alarm on the left, the list on the right.
+      // The next alarm across the page, then the mix on the left and the list
+      // on the right.
       final next = tester.getRect(find.byType(NextAlarmCard));
+      final mix = tester.getRect(find.textContaining("Tonight's mix"));
       final row = tester.getRect(find.byType(AlarmTrackRow).first);
-      expect(next.right, lessThan(row.left));
+      expect(next.left, greaterThan(panel.right));
+      expect(next.right, row.right - Layout.gutter);
+      expect(next.bottom, lessThan(mix.top));
+      expect(mix.right, lessThan(row.left));
       // "New alarm" sits in the header of the list, not across the bottom.
       final add = tester.getRect(find.text('New alarm'));
       expect(add.top, lessThan(row.top));
-      expect(add.left, greaterThan(next.right));
+      expect(add.left, greaterThan(mix.right));
     });
 
     testWidgets('the editor and the mix lay out wide, at text scale $scale', (
@@ -106,8 +111,7 @@ void main() {
   testWidgets('the tabs are across the bottom below 1000 px', (tester) async {
     await open(tester, size: const Size(Layout.wideBreakpoint - 1, 800));
 
-    final bar = tester.widget<WakemixNavBar>(find.byType(WakemixNavBar));
-    expect(bar.top, isFalse);
+    expect(find.byType(WakemixSidePanel), findsNothing);
     expect(tester.getRect(find.byType(WakemixNavBar)).bottom, 800);
     expect(find.byType(AppBar), findsOneWidget);
   });
@@ -119,17 +123,12 @@ void main() {
       ('Library', 'My songs'),
       ('Analytics', 'No mornings to show yet.'),
     ]) {
-      await tester.tap(
-        find.descendant(
-          of: find.byType(WakemixNavBar),
-          matching: find.text(tab),
-        ),
-      );
+      await tester.tap(findTab(tab));
       await tester.pumpAndSettle();
       expect(find.text(text), findsOneWidget, reason: tab);
     }
 
-    await tester.tap(find.byTooltip('Settings'));
+    await tester.tap(findTab('Settings'));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(AppBar, 'Settings'), findsOneWidget);
     expect(find.text('Morning card'), findsOneWidget);

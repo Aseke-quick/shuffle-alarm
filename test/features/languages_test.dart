@@ -19,8 +19,9 @@ import 'package:shuffle_alarm/data/providers.dart';
 import 'package:shuffle_alarm/data/ring_session_repository.dart';
 import 'package:shuffle_alarm/data/settings_repository.dart';
 import 'package:shuffle_alarm/design/components/month_calendar.dart';
-import 'package:shuffle_alarm/design/components/nav_bar.dart';
+import 'package:shuffle_alarm/design/components/segmented_keys.dart';
 import 'package:shuffle_alarm/design/components/time_wheels.dart';
+import 'package:shuffle_alarm/features/alarms/alarms_screen.dart';
 import 'package:shuffle_alarm/features/alarms/clock.dart';
 import 'package:shuffle_alarm/features/alarms/tonight_mix_screen.dart';
 import 'package:shuffle_alarm/features/insights/analytics_screen.dart';
@@ -85,12 +86,7 @@ void main() {
   }
 
   Future<void> openTab(WidgetTester tester, String label) async {
-    await tester.tap(
-      find.descendant(
-        of: find.byType(WakemixNavBar),
-        matching: find.text(label),
-      ),
-    );
+    await tester.tap(findTab(label));
     await tester.pumpAndSettle();
   }
 
@@ -141,7 +137,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(TimeWheels),
-          matching: find.byType(SegmentedButton<DayPeriod>),
+          matching: find.byType(SegmentedKeys<DayPeriod>),
         ),
         findsNothing,
       );
@@ -347,7 +343,7 @@ void main() {
           await tester.pumpAndSettle();
         }
 
-        final router = GoRouter.of(tester.element(find.byType(WakemixNavBar)));
+        final router = GoRouter.of(tester.element(find.byType(AlarmsScreen)));
         Future<void> go(String path) async {
           router.go(path);
           await tester.pumpAndSettle();
@@ -358,7 +354,11 @@ void main() {
         expect(find.text(tr.newAlarm), findsOneWidget);
         await scroll();
         await tapText(tr.armAlarms);
-        expect(find.text(tr.keepTabOpen), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.text(tr.keepTabOpen),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
         await scroll();
 
         // The editor, Tonight's mix, Analytics, the Library and Settings.

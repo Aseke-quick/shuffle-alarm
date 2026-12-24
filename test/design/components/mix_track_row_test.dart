@@ -31,14 +31,15 @@ void main() {
     expect(row.previews, 1);
   });
 
-  testWidgets('keeps the accent for the preview that plays', (tester) async {
-    await _pump(tester, preview: MixRowPreview.playing);
+  testWidgets('keeps the accent for the preview, on a round tint', (
+    tester,
+  ) async {
+    await _pump(tester);
 
     const colors = WakemixColors.dark;
-    expect(
-      tester.widget<Icon>(find.byIcon(Icons.stop)).color,
-      colors.accentText,
-    );
+    final preview = tester.widget<IconButton>(find.byType(IconButton)).style!;
+    expect(preview.foregroundColor!.resolve(const {}), colors.accentText);
+    expect(preview.backgroundColor!.resolve(const {}), colors.tint);
     final action = tester.widget<TextButton>(find.byType(TextButton));
     expect(action.style!.foregroundColor!.resolve(const {}), colors.textMuted);
   });

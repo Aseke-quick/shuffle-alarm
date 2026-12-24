@@ -1,10 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-
 import 'package:shuffle_alarm/data/library_manifest.dart';
-import 'package:shuffle_alarm/design/components/glass_card.dart';
 import 'package:shuffle_alarm/design/components/layout.dart';
+import 'package:shuffle_alarm/design/components/panel.dart';
 import 'package:shuffle_alarm/design/components/section_label.dart';
 import 'package:shuffle_alarm/design/components/status_view.dart';
 import 'package:shuffle_alarm/design/tokens.dart';
@@ -75,7 +74,7 @@ class CreditsScreen extends ConsumerWidget {
         Layout.gutter,
         Space.s12,
       ),
-      child: GlassCard(
+      child: Panel(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -83,7 +82,9 @@ class CreditsScreen extends ConsumerWidget {
             const SizedBox(height: Space.s4),
             Text(
               '${e.license} · ${e.sourceUrl}',
-              style: theme.textTheme.bodySmall,
+              style: theme.textTheme.bodySmall!.copyWith(
+                color: WakemixColors.of(context).textMuted,
+              ),
             ),
           ],
         ),

@@ -5,10 +5,11 @@ import 'package:shuffle_alarm/core/analytics.dart';
 import 'package:shuffle_alarm/core/fallback_tone.dart';
 import 'package:shuffle_alarm/data/providers.dart';
 import 'package:shuffle_alarm/design/components/bar_chart.dart';
-import 'package:shuffle_alarm/design/components/glass_card.dart';
 import 'package:shuffle_alarm/design/components/layout.dart';
 import 'package:shuffle_alarm/design/components/month_calendar.dart';
+import 'package:shuffle_alarm/design/components/panel.dart';
 import 'package:shuffle_alarm/design/components/section_label.dart';
+import 'package:shuffle_alarm/design/components/segmented_keys.dart';
 import 'package:shuffle_alarm/design/components/status_view.dart';
 import 'package:shuffle_alarm/design/theme.dart';
 import 'package:shuffle_alarm/design/tokens.dart';
@@ -31,7 +32,7 @@ final analyticsProvider = FutureProvider<Analytics>((ref) async {
   return Analytics(sessions: sessions, answers: answers);
 });
 
-/// The Analytics tab (ADR-005, task 2.8): a calendar with a mark on each day
+/// The Analytics tab (task 2.8): a calendar with a mark on each day
 /// an alarm rang, and the figures of the day, week, month or year that holds
 /// the chosen day.
 class AnalyticsScreen extends ConsumerStatefulWidget {
@@ -58,6 +59,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
     final today = dayOf(ref.watch(clockProvider));
     return TabPage(
       title: Text(tr.tabAnalytics),
+      wideTitle: Text(tr.tabAnalytics),
       actions: const [SettingsButton()],
       body: switch (analytics) {
         AsyncData(:final value) when value.isEmpty => StatusView(
@@ -116,6 +118,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
         : _Chart(
             period: _period,
             points: analytics.chart(_period, day),
+            marks: analytics.marks,
             summary: summary,
           );
     final best = _Best(summary: summary);
@@ -124,27 +127,9 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
       mornings: analytics.of(AnalyticsPeriod.day, day),
     );
     if (Layout.isWide(context)) {
-      return ContentWidth(
-        wide: true,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              flex: 5,
-              child: ListView(
-                padding: const EdgeInsets.only(bottom: Space.s24),
-                children: [calendar, mornings],
-              ),
-            ),
-            Expanded(
-              flex: 6,
-              child: ListView(
-                padding: const EdgeInsets.only(bottom: Space.s24),
-                children: [periods, figures, ?chart, best],
-              ),
-            ),
-          ],
-        ),
+      return WideColumns(
+        left: [calendar, mornings],
+        right: [periods, figures, ?chart, best],
       );
     }
     return ContentWidth(
@@ -175,8 +160,12 @@ String _periodTitle(
   };
 }
 
-/// The strength, from 1 to 3, that stands for [mark] in the design system.
-int _strengthOf(DayMark mark) => mark.index + 1;
+/// What stands for [mark] in the design system.
+MorningMark _signOf(DayMark mark) => switch (mark) {
+  DayMark.atOnce => MorningMark.gotUp,
+  DayMark.snoozed => MorningMark.snoozed,
+  DayMark.missed => MorningMark.missed,
+};
 
 class _Calendar extends StatelessWidget {
   const _Calendar({
@@ -214,12 +203,11 @@ class _Calendar extends StatelessWidget {
         Layout.gutter,
         Space.s12,
       ),
-      child: GlassCard(
-        radius: Corners.hero,
+      child: Panel(
         padding: const EdgeInsets.fromLTRB(
-          Space.s12,
           Space.s8,
-          Space.s12,
+          Space.s8,
+          Space.s8,
           Space.s16,
         ),
         child: Column(
@@ -230,7 +218,7 @@ class _Calendar extends StatelessWidget {
               month: month,
               marks: {
                 for (final MapEntry(:key, :value) in marks.entries)
-                  key: _strengthOf(value),
+                  key: _signOf(value),
               },
               selected: _inMonth(day) ? day.day : null,
               today: _inMonth(today) ? today.day : null,
@@ -246,7 +234,15 @@ class _Calendar extends StatelessWidget {
               onPrevious: onPrevious,
               onNext: onNext,
             ),
-            const SizedBox(height: Space.s12),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(
+                Space.s8,
+                Space.s8,
+                Space.s8,
+                Space.s16,
+              ),
+              child: Divider(),
+            ),
             const _Legend(),
           ],
         ),
@@ -255,7 +251,7 @@ class _Calendar extends StatelessWidget {
   }
 }
 
-/// What the three colors of the calendar mean.
+/// What the three signs of the calendar mean.
 class _Legend extends StatelessWidget {
   const _Legend();
 
@@ -273,7 +269,7 @@ class _Legend extends StatelessWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _Dot(color: c.strength(_strengthOf(mark))),
+                MorningSign(_signOf(mark), size: 8),
                 const SizedBox(width: Space.s8),
                 Text(
                   markName(mark),
@@ -285,21 +281,6 @@ class _Legend extends StatelessWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-class _Dot extends StatelessWidget {
-  const _Dot({required this.color});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 10,
-      height: 10,
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 }
@@ -320,14 +301,14 @@ class _Periods extends StatelessWidget {
         Layout.gutter,
         Space.s12,
       ),
-      child: SegmentedButton<AnalyticsPeriod>(
-        showSelectedIcon: false,
-        segments: [
+      child: SegmentedKeys<AnalyticsPeriod>(
+        expand: true,
+        keys: {
           for (final period in AnalyticsPeriod.values)
-            ButtonSegment(value: period, label: Text(periodName(period))),
-        ],
-        selected: {period},
-        onSelectionChanged: (periods) => onChanged(periods.single),
+            period: periodName(period),
+        },
+        selected: period,
+        onSelected: onChanged,
       ),
     );
   }
@@ -342,9 +323,11 @@ class _Figures extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = WakemixColors.of(context);
     final average = summary.averageToStop;
     final tiles = [
       _Figure(
+        fill: c.tintAlt,
         label: tr.gotUp,
         value: '${summary.gotUp}',
         note: summary.missed == 0
@@ -352,6 +335,7 @@ class _Figures extends StatelessWidget {
             : tr.missedCount(summary.missed),
       ),
       _Figure(
+        fill: c.tint,
         label: tr.alarmToStop,
         value: average == null ? '–' : spanText(average),
         note: tr.onAverage,
@@ -399,11 +383,15 @@ class _Figure extends StatelessWidget {
     required this.value,
     this.note,
     this.semanticsValue,
+    this.fill,
   });
 
   final String label;
   final String value;
   final String? note;
+
+  /// The color of the tile, or null for a plain one.
+  final Color? fill;
 
   /// What screen readers say for [value], when it is a sign.
   final String? semanticsValue;
@@ -412,7 +400,9 @@ class _Figure extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final type = WakemixType.of(context);
-    return GlassCard(
+    return Panel(
+      fill: fill,
+      padding: const EdgeInsets.all(Space.s12 + 2),
       child: MergeSemantics(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -425,7 +415,7 @@ class _Figure extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: Text(
                 value,
-                style: theme.textTheme.headlineLarge,
+                style: theme.textTheme.headlineMedium,
                 maxLines: 1,
                 semanticsLabel: semanticsValue,
               ),
@@ -444,11 +434,16 @@ class _Chart extends StatelessWidget {
   const _Chart({
     required this.period,
     required this.points,
+    required this.marks,
     required this.summary,
   });
 
   final AnalyticsPeriod period;
   final List<ChartPoint> points;
+
+  /// How the mornings of a day went, for the color of its bar. The bar of a
+  /// month has the color of a morning that went well.
+  final Map<DateTime, DayMark> marks;
   final AnalyticsSummary summary;
 
   String _label(BuildContext context, ChartPoint point) {
@@ -467,7 +462,10 @@ class _Chart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final type = WakemixType.of(context);
+    final longest = points
+        .map((point) => point.average ?? Duration.zero)
+        .fold(Duration.zero, (a, b) => a > b ? a : b);
+    final step = chartStep(longest);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         Layout.gutter,
@@ -475,20 +473,34 @@ class _Chart extends StatelessWidget {
         Layout.gutter,
         Space.s12,
       ),
-      child: GlassCard(
+      child: Panel(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ExcludeSemantics(child: Text(tr.alarmToStop, style: type.caption)),
-            const SizedBox(height: Space.s12),
+            ExcludeSemantics(
+              child: Text(
+                tr.alarmToStop,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+            const SizedBox(height: Space.s8),
             BarChart(
               semanticsLabel: chartSummary(summary),
+              lines: [
+                for (final time in [step, step * 2])
+                  ChartLine(time.inSeconds.toDouble(), spanText(time)),
+              ],
               bars: [
                 for (final point in points)
                   ChartBar(
                     value: point.average?.inSeconds.toDouble(),
                     label: _label(context, point),
-                    flagged: point.missed > 0,
+                    mark: switch (marks[point.start]) {
+                      final mark? when period != AnalyticsPeriod.year =>
+                        _signOf(mark),
+                      _ => MorningMark.gotUp,
+                    },
+                    missed: point.missed > 0,
                   ),
               ],
             ),
@@ -519,12 +531,17 @@ class _Best extends ConsumerWidget {
         Layout.gutter,
         Space.s12,
       ),
-      child: GlassCard(
+      child: Panel(
+        fill: c.tint,
         child: MergeSemantics(
           child: Row(
             children: [
               ExcludeSemantics(
-                child: Icon(Icons.wb_sunny_outlined, color: c.accentText),
+                child: Icon(
+                  Icons.headphones_outlined,
+                  size: 28,
+                  color: c.accentText,
+                ),
               ),
               const SizedBox(width: Space.s16),
               Expanded(
@@ -597,14 +614,14 @@ class _Mornings extends ConsumerWidget {
               Layout.gutter,
               Space.s12,
             ),
-            child: GlassCard(
+            child: Panel(
               child: MergeSemantics(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: _Dot(color: c.strength(_strengthOf(morning.mark))),
+                      padding: const EdgeInsets.only(top: 7),
+                      child: MorningSign(_signOf(morning.mark), size: 9),
                     ),
                     const SizedBox(width: Space.s12),
                     Expanded(

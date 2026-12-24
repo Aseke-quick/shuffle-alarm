@@ -285,8 +285,10 @@ class _Header extends ConsumerWidget {
               ),
             ],
           ),
+          // Beside the time on a wide page, below it over the whole width on
+          // a phone.
           SizedBox(
-            width: 220,
+            width: Layout.isWide(context) ? 320 : Layout.maxContentWidth,
             child: MixBars(segments: mixSegmentsOf(mix.round)),
           ),
         ],

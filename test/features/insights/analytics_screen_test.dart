@@ -12,7 +12,7 @@ import 'package:shuffle_alarm/data/ring_session_repository.dart';
 import 'package:shuffle_alarm/design/components/bar_chart.dart';
 import 'package:shuffle_alarm/design/components/month_calendar.dart';
 import 'package:shuffle_alarm/design/components/nav_bar.dart';
-import 'package:shuffle_alarm/design/components/wordmark.dart';
+import 'package:shuffle_alarm/design/tokens.dart';
 import 'package:shuffle_alarm/features/insights/analytics_screen.dart';
 import 'package:shuffle_alarm/router.dart';
 
@@ -84,12 +84,7 @@ void main() {
     Size size = const Size(800, 2400),
   }) async {
     await openAlarms(tester, db: db, now: now, size: size);
-    await tester.tap(
-      find.descendant(
-        of: find.byType(WakemixNavBar),
-        matching: find.text('Analytics'),
-      ),
-    );
+    await tester.tap(findTab('Analytics'));
     await tester.pumpAndSettle();
   }
 
@@ -168,10 +163,10 @@ void main() {
     await open(tester);
 
     expect(tester.widget<MonthCalendar>(find.byType(MonthCalendar)).marks, {
-      9: 1,
-      10: 2,
-      11: 3,
-      14: 1,
+      9: MorningMark.gotUp,
+      10: MorningMark.snoozed,
+      11: MorningMark.missed,
+      14: MorningMark.gotUp,
     });
     for (final label in [
       'Monday, November 9, 2026, Got up at once',
@@ -199,7 +194,14 @@ void main() {
     await tester.tap(find.text('Month'));
     await tester.pumpAndSettle();
     expect(figure(tester, 'Got up'), '3');
-    expect(tester.widget<BarChart>(find.byType(BarChart)).bars, hasLength(30));
+    final month = tester.widget<BarChart>(find.byType(BarChart));
+    expect(month.bars, hasLength(30));
+    // The bars have the colors of the calendar.
+    expect(month.bars[8].mark, MorningMark.gotUp);
+    expect(month.bars[9].mark, MorningMark.snoozed);
+    expect(month.bars[10].missed, isTrue);
+    // The longest is 5 min 40 s.
+    expect(month.lines.map((line) => line.label), ['3 min', '6 min']);
 
     await tester.tap(find.text('Year'));
     await tester.pumpAndSettle();
@@ -245,19 +247,9 @@ void main() {
     expect(figure(tester, 'Got up'), '1');
 
     await log('tue', DateTime(2026, 11, 10, 7));
-    await tester.tap(
-      find.descendant(
-        of: find.byType(WakemixNavBar),
-        matching: find.text('Alarms'),
-      ),
-    );
+    await tester.tap(findTab('Alarms'));
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(
-        of: find.byType(WakemixNavBar),
-        matching: find.text('Analytics'),
-      ),
-    );
+    await tester.tap(findTab('Analytics'));
     await tester.pumpAndSettle();
 
     expect(figure(tester, 'Got up'), '2');
@@ -300,18 +292,15 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('lays out two columns under a top bar on a laptop', (
+  testWidgets('lays out two columns beside the side panel on a laptop', (
     tester,
   ) async {
     await logWeek();
     await open(tester, size: const Size(1280, 800));
 
-    expect(
-      tester.widget<WakemixNavBar>(find.byType(WakemixNavBar)).top,
-      isTrue,
-    );
-    expect(find.byType(Wordmark), findsOneWidget);
-    expect(find.byType(AppBar), findsNothing);
+    expect(find.byType(WakemixSidePanel), findsOneWidget);
+    expect(find.byType(WakemixNavBar), findsNothing);
+    expect(find.widgetWithText(AppBar, 'Analytics'), findsOneWidget);
     // The calendar on the left, the figures on the right, side by side.
     final calendar = tester.getRect(find.byType(MonthCalendar));
     final chart = tester.getRect(find.byType(BarChart));

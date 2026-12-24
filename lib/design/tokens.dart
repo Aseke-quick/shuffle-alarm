@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-/// The colors of one Wakemix theme, dark or light: the only color values of
-/// the app (ADR-001). Widgets read them with [WakemixColors.of].
+/// The colors of one Wakemix theme, dark or light ("Vinyl"): with [ArtColors],
+/// the only color values of the app (ADR-001). Widgets read them with
+/// [WakemixColors.of].
 ///
 /// `test/design/contrast_test.dart` checks every pair of text and background,
 /// and of control and background, against WCAG AA.
@@ -12,6 +13,8 @@ class WakemixColors extends ThemeExtension<WakemixColors> {
     required this.background,
     required this.surface,
     required this.surfaceHigh,
+    required this.tint,
+    required this.tintAlt,
     required this.outline,
     required this.text,
     required this.textMuted,
@@ -20,79 +23,89 @@ class WakemixColors extends ThemeExtension<WakemixColors> {
     required this.onAccent,
     required this.accentText,
     required this.danger,
-    required this.glass,
-    required this.glassLine,
     required this.gentle,
     required this.medium,
     required this.strong,
-    required this.fieldOlive,
-    required this.fieldPine,
-    required this.fieldBronze,
-    required this.shadow,
+    required this.gotUp,
+    required this.snoozed,
+    required this.missed,
+    required this.coverStart,
+    required this.coverEnd,
+    required this.coverGlow,
+    required this.glow,
   });
 
   /// The reference design: alarms are set at night.
   static const dark = WakemixColors(
     brightness: Brightness.dark,
-    background: Color(0xFF171B12),
-    surface: Color(0xFF262B1D),
-    surfaceHigh: Color(0xFF333A27),
-    outline: Color(0xFF3C432F),
-    text: Color(0xFFF5F2E6),
-    textMuted: Color(0xFFBEBCA6),
-    textDisabled: Color(0xFF85846F),
-    accent: Color(0xFFE2D398),
-    onAccent: Color(0xFF1E2114),
-    accentText: Color(0xFFE2D398),
-    danger: Color(0xFFF0907A),
-    glass: Color(0x11FFFFFF),
-    glassLine: Color(0x1CFFFFFF),
-    gentle: Color(0xFFA9C27A),
-    medium: Color(0xFFE2D398),
-    strong: Color(0xFFE39A6B),
-    fieldOlive: Color(0x576E8438),
-    fieldPine: Color(0x662F5D46),
-    fieldBronze: Color(0x42A0662F),
-    shadow: Color(0x47000000),
+    background: Color(0xFF19131F),
+    surface: Color(0xFF2A1E31),
+    surfaceHigh: Color(0xFF3B2B44),
+    tint: Color(0xFF452638),
+    tintAlt: Color(0xFF3D2B51),
+    outline: Color(0xFF4B344C),
+    text: Color(0xFFFFF6F4),
+    textMuted: Color(0xFFD6BED2),
+    textDisabled: Color(0xFF8F7B8D),
+    accent: Color(0xFFFF8366),
+    onAccent: Color(0xFF291122),
+    accentText: Color(0xFFFF977D),
+    danger: Color(0xFFFF80A9),
+    gentle: Color(0xFFFF8366),
+    medium: Color(0xFFCE9BFF),
+    strong: Color(0xFFF998C1),
+    gotUp: Color(0xFFD5ADFF),
+    snoozed: Color(0xFFFFC574),
+    missed: Color(0xFFFF80A9),
+    coverStart: Color(0xFF372140),
+    coverEnd: Color(0xFF6C2D45),
+    coverGlow: Color(0xFFE5665A),
+    glow: Color(0x3BFF5C8A),
   );
 
   /// For a device set to light mode.
   static const light = WakemixColors(
     brightness: Brightness.light,
-    background: Color(0xFFF2EEE5),
+    background: Color(0xFFFFF5F5),
     surface: Color(0xFFFFFFFF),
-    surfaceHigh: Color(0xFFE9E4D6),
-    outline: Color(0xFFDDD6C4),
-    text: Color(0xFF20211B),
-    textMuted: Color(0xFF63614D),
-    textDisabled: Color(0xFF9C9A86),
-    accent: Color(0xFF59603A),
+    surfaceHigh: Color(0xFFF6E6EA),
+    tint: Color(0xFFFFE1DB),
+    tintAlt: Color(0xFFEFDEFF),
+    outline: Color(0xFFEBD8DF),
+    text: Color(0xFF261626),
+    textMuted: Color(0xFF685364),
+    textDisabled: Color(0xFF9C8A98),
+    accent: Color(0xFFBE2E1D),
     onAccent: Color(0xFFFFFFFF),
-    accentText: Color(0xFF4A5130),
-    danger: Color(0xFFA83A25),
-    glass: Color(0xB8FFFFFF),
-    glassLine: Color(0x1420211B),
-    gentle: Color(0xFF5C7A2E),
-    medium: Color(0xFF8A7422),
-    strong: Color(0xFFB4582C),
-    fieldOlive: Color(0x296E8438),
-    fieldPine: Color(0x1F2F5D46),
-    fieldBronze: Color(0x24A0662F),
-    shadow: Color(0x173C371E),
+    accentText: Color(0xFFB52617),
+    danger: Color(0xFF9E1B4B),
+    gentle: Color(0xFFDB3820),
+    medium: Color(0xFF9252CE),
+    strong: Color(0xFFEC5482),
+    gotUp: Color(0xFF8340B8),
+    snoozed: Color(0xFFB62717),
+    missed: Color(0xFF723156),
+    coverStart: Color(0xFFFFDBE8),
+    coverEnd: Color(0xFFFFB4C6),
+    coverGlow: Color(0xFFFF7D5F),
+    glow: Color(0x5EFA968C),
   );
 
   /// The fill of a card of a gentle sound, with [onStrength] on it: the same
   /// in both themes, as a card is a thing of its own.
-  static const gentleFill = Color(0xFFA9C27A);
+  static const gentleFill = Color(0xFFFF8366);
 
   /// The fill of a card of a medium sound.
-  static const mediumFill = Color(0xFFE2D398);
+  static const mediumFill = Color(0xFFCE9BFF);
 
   /// The fill of a card of a strong sound.
-  static const strongFill = Color(0xFFE39A6B);
+  static const strongFill = Color(0xFFF998C1);
 
   /// Text and icons on [gentleFill], [mediumFill] and [strongFill].
-  static const onStrength = Color(0xFF1E2114);
+  static const onStrength = Color(0xFF291122);
+
+  /// Meta text on them: [onStrength] at 80%.
+  static const onStrengthMuted = Color(0xCC291122);
 
   /// The colors of the theme around [context].
   static WakemixColors of(BuildContext context) =>
@@ -100,14 +113,21 @@ class WakemixColors extends ThemeExtension<WakemixColors> {
 
   final Brightness brightness;
 
-  /// The page, below the color fields.
+  /// The page.
   final Color background;
 
-  /// Solid cards: dialogs, snack bars and the bottom bar.
+  /// Panels, rows, dialogs and the side panel.
   final Color surface;
 
-  /// Inputs, pressed states and keys that are off.
+  /// Pressed states, and the tracks of switches that are off.
   final Color surfaceHigh;
+
+  /// The fill of what stands out quietly: the chosen value of a wheel, the
+  /// bedtime card, the open tab of the side panel, round buttons.
+  final Color tint;
+
+  /// A second quiet fill, purple, such as for the first figure of a period.
+  final Color tintAlt;
 
   /// Hairlines. Decoration only: too faint to be the one thing that shows a
   /// control.
@@ -123,40 +143,45 @@ class WakemixColors extends ThemeExtension<WakemixColors> {
   /// the contrast rule.
   final Color textDisabled;
 
-  /// Fills and active states.
+  /// Fills and active states: the main button, the chosen key, a switch that
+  /// is on.
   final Color accent;
 
   /// Text and icons on [accent], and on [danger].
   final Color onAccent;
 
-  /// Text in the accent color.
+  /// Text and icons in the accent color, and the outline of Snooze.
   final Color accentText;
 
   /// Errors.
   final Color danger;
 
-  /// The fill of a glass card: a little light over the color fields.
-  final Color glass;
-
-  /// The hairline around a glass card.
-  final Color glassLine;
-
-  /// A gentle sound, or a morning that went well, as a mark on the page.
+  /// A gentle sound, as a mark on the page.
   final Color gentle;
 
-  /// A medium sound, or a morning with a Snooze, as a mark on the page.
+  /// A medium sound, as a mark on the page.
   final Color medium;
 
-  /// A strong sound, or a missed morning, as a mark on the page.
+  /// A strong sound, as a mark on the page.
   final Color strong;
 
-  /// The color fields behind the page, each at its strongest (`Backdrop`).
-  final Color fieldOlive;
-  final Color fieldPine;
-  final Color fieldBronze;
+  /// A morning that went well, in the calendar and the chart.
+  final Color gotUp;
 
-  /// The soft shadow under a glass card.
-  final Color shadow;
+  /// A morning with a Snooze.
+  final Color snoozed;
+
+  /// A missed morning.
+  final Color missed;
+
+  /// The cover of the next alarm, from the left to the right: the text is on
+  /// the first two.
+  final Color coverStart;
+  final Color coverEnd;
+  final Color coverGlow;
+
+  /// The light around the record of the ringing page, at its strongest.
+  final Color glow;
 
   /// The color of a sound of [intensity], from 1 (gentle) to 3 (strong), as a
   /// mark on the page.
@@ -173,12 +198,27 @@ class WakemixColors extends ThemeExtension<WakemixColors> {
     _ => strongFill,
   };
 
+  /// The color of a morning in the calendar and the chart.
+  Color morning(MorningMark mark) => switch (mark) {
+    MorningMark.gotUp => gotUp,
+    MorningMark.snoozed => snoozed,
+    MorningMark.missed => missed,
+  };
+
+  /// The fill behind a day with a [mark], over [surface].
+  Color morningFill(MorningMark mark) => Color.alphaBlend(
+    morning(mark).withValues(alpha: brightness == Brightness.dark ? 0.15 : 0.1),
+    surface,
+  );
+
   @override
   WakemixColors copyWith({
     Brightness? brightness,
     Color? background,
     Color? surface,
     Color? surfaceHigh,
+    Color? tint,
+    Color? tintAlt,
     Color? outline,
     Color? text,
     Color? textMuted,
@@ -187,20 +227,23 @@ class WakemixColors extends ThemeExtension<WakemixColors> {
     Color? onAccent,
     Color? accentText,
     Color? danger,
-    Color? glass,
-    Color? glassLine,
     Color? gentle,
     Color? medium,
     Color? strong,
-    Color? fieldOlive,
-    Color? fieldPine,
-    Color? fieldBronze,
-    Color? shadow,
+    Color? gotUp,
+    Color? snoozed,
+    Color? missed,
+    Color? coverStart,
+    Color? coverEnd,
+    Color? coverGlow,
+    Color? glow,
   }) => WakemixColors(
     brightness: brightness ?? this.brightness,
     background: background ?? this.background,
     surface: surface ?? this.surface,
     surfaceHigh: surfaceHigh ?? this.surfaceHigh,
+    tint: tint ?? this.tint,
+    tintAlt: tintAlt ?? this.tintAlt,
     outline: outline ?? this.outline,
     text: text ?? this.text,
     textMuted: textMuted ?? this.textMuted,
@@ -209,15 +252,16 @@ class WakemixColors extends ThemeExtension<WakemixColors> {
     onAccent: onAccent ?? this.onAccent,
     accentText: accentText ?? this.accentText,
     danger: danger ?? this.danger,
-    glass: glass ?? this.glass,
-    glassLine: glassLine ?? this.glassLine,
     gentle: gentle ?? this.gentle,
     medium: medium ?? this.medium,
     strong: strong ?? this.strong,
-    fieldOlive: fieldOlive ?? this.fieldOlive,
-    fieldPine: fieldPine ?? this.fieldPine,
-    fieldBronze: fieldBronze ?? this.fieldBronze,
-    shadow: shadow ?? this.shadow,
+    gotUp: gotUp ?? this.gotUp,
+    snoozed: snoozed ?? this.snoozed,
+    missed: missed ?? this.missed,
+    coverStart: coverStart ?? this.coverStart,
+    coverEnd: coverEnd ?? this.coverEnd,
+    coverGlow: coverGlow ?? this.coverGlow,
+    glow: glow ?? this.glow,
   );
 
   @override
@@ -229,6 +273,8 @@ class WakemixColors extends ThemeExtension<WakemixColors> {
       background: mix(background, other.background),
       surface: mix(surface, other.surface),
       surfaceHigh: mix(surfaceHigh, other.surfaceHigh),
+      tint: mix(tint, other.tint),
+      tintAlt: mix(tintAlt, other.tintAlt),
       outline: mix(outline, other.outline),
       text: mix(text, other.text),
       textMuted: mix(textMuted, other.textMuted),
@@ -237,17 +283,51 @@ class WakemixColors extends ThemeExtension<WakemixColors> {
       onAccent: mix(onAccent, other.onAccent),
       accentText: mix(accentText, other.accentText),
       danger: mix(danger, other.danger),
-      glass: mix(glass, other.glass),
-      glassLine: mix(glassLine, other.glassLine),
       gentle: mix(gentle, other.gentle),
       medium: mix(medium, other.medium),
       strong: mix(strong, other.strong),
-      fieldOlive: mix(fieldOlive, other.fieldOlive),
-      fieldPine: mix(fieldPine, other.fieldPine),
-      fieldBronze: mix(fieldBronze, other.fieldBronze),
-      shadow: mix(shadow, other.shadow),
+      gotUp: mix(gotUp, other.gotUp),
+      snoozed: mix(snoozed, other.snoozed),
+      missed: mix(missed, other.missed),
+      coverStart: mix(coverStart, other.coverStart),
+      coverEnd: mix(coverEnd, other.coverEnd),
+      coverGlow: mix(coverGlow, other.coverGlow),
+      glow: mix(glow, other.glow),
     );
   }
+}
+
+/// How a morning went, as a mark in the calendar and the chart.
+enum MorningMark { gotUp, snoozed, missed }
+
+/// The inks of the drawings: the record with the sun on its label, and the
+/// covers of the genres. The same in both themes, as a printed cover is.
+abstract final class ArtColors {
+  /// The record, from its middle to its edge.
+  static const vinyl = Color(0xFF0B0510);
+  static const vinylEdge = Color(0xFF24102C);
+
+  /// The label: rays of two colors, the sun and the waves.
+  static const pink = Color(0xFFFF4F8B);
+  static const peach = Color(0xFFFFB46B);
+  static const sun = Color(0xFFFF4A00);
+  static const plum = Color(0xFF4A1038);
+  static const hole = Color(0xFFB23A63);
+
+  /// The label of the record as the mark of the app.
+  static const mark = Color(0xFFF2603A);
+
+  /// The light on the grooves.
+  static const lilac = Color(0xFFD09FFF);
+  static const violet = Color(0xFF8A4DFF);
+  static const orange = Color(0xFFFF8552);
+  static const sky = Color(0xFF5CC4FF);
+
+  /// The covers of the genres.
+  static const blush = Color(0xFFFFAACD);
+  static const cream = Color(0xFFFFE9E0);
+  static const berry = Color(0xFF8C1537);
+  static const grape = Color(0xFF74245F);
 }
 
 /// Spacing, on a 4-point grid.
@@ -256,23 +336,26 @@ abstract final class Space {
   static const s8 = 8.0;
   static const s12 = 12.0;
   static const s16 = 16.0;
+  static const s20 = 20.0;
   static const s24 = 24.0;
   static const s32 = 32.0;
+  static const s48 = 48.0;
 }
 
-/// Corner radii. Buttons, switches, chips and the tabs are fully round.
+/// Corner radii: rounded rectangles, nothing fully round but switches and
+/// small round buttons.
 abstract final class Corners {
-  /// The big cards, such as the next alarm.
-  static const hero = 28.0;
+  /// The cover of the next alarm, and Stop.
+  static const cover = 20.0;
 
-  /// Cards, rows, tiles, inputs and dialogs.
-  static const card = 24.0;
+  /// Panels, rows, dialogs and wide buttons.
+  static const panel = 17.0;
 
-  /// Day keys and the small tiles inside a row.
-  static const dayKey = 16.0;
+  /// Inputs, day keys, chips and small buttons.
+  static const key = 13.0;
 
-  /// Fully round: buttons and chips.
-  static const round = 999.0;
+  /// What lies inside a panel or a key, such as the cover of a genre.
+  static const inner = 10.0;
 }
 
 /// Motion: short and ease-out, and none at all when the platform asks for
@@ -304,26 +387,37 @@ abstract final class Motion {
 /// Font sizes, in logical pixels before the user's text scale.
 abstract final class TypeScale {
   /// The clock on the ringing screen: read half asleep.
-  static const ringClock = 96.0;
+  static const ringClock = 130.0;
 
-  /// The time on the card of the next alarm, on a wide screen.
-  static const heroWide = 148.0;
+  /// The time on the cover of the next alarm, on a wide screen.
+  static const heroWide = 154.0;
 
-  /// The time on the card of the next alarm, and the chosen value of a time
+  /// The time on the cover of the next alarm, and the chosen value of a time
   /// wheel.
-  static const hero = 88.0;
-
-  /// The big titles of a page on a wide screen, and the figures of a tile.
-  static const figure = 30.0;
+  static const hero = 78.0;
 
   /// The time in an alarm row.
-  static const rowTime = 32.0;
-  static const title = 20.0;
-  static const body = 15.0;
-  static const label = 13.0;
+  static const rowTime = 35.0;
+
+  /// The title of a tab, and Stop.
+  static const page = 34.0;
+
+  /// The figures of a tile, and the sound that plays.
+  static const figure = 30.0;
+
+  /// The title of a page above the tabs.
+  static const pageAbove = 26.0;
+
+  /// The title of a section.
+  static const title = 22.0;
+
+  /// The title of a panel or a row.
+  static const card = 17.0;
+  static const body = 16.0;
+  static const label = 14.0;
 
   /// The smallest size used.
-  static const caption = 11.0;
+  static const caption = 12.0;
 }
 
 /// Sizes of the layout.
@@ -331,7 +425,7 @@ abstract final class Layout {
   /// One column of content is at most this wide, and centered.
   static const maxContentWidth = 560.0;
 
-  /// From this width on, a page is wide: the tabs sit in a top bar and the
+  /// From this width on, a page is wide: the tabs sit in a side panel and the
   /// content can take two columns ([isWide]).
   static const wideBreakpoint = 1000.0;
 
@@ -348,6 +442,12 @@ abstract final class Layout {
 
   /// The smallest touch target: one thumb, half asleep.
   static const minTouchTarget = 48.0;
+
+  /// The width of the side panel of a wide page.
+  static const sidePanelWidth = 242.0;
+
+  /// The space between the content of a wide page and its edges.
+  static const wideGutter = 40.0;
 
   /// The height of a wide button.
   static const wideButtonHeight = 56.0;

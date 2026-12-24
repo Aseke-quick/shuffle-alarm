@@ -383,4 +383,29 @@ void main() {
       expect(chart.last.average, const Duration(seconds: 20));
     }, skip: inBerlin ? false : 'needs TZ=Europe/Berlin');
   });
+
+  group('chartStep', () {
+    test('is a round time, of which two reach the longest bar', () {
+      for (final (longest, step) in const [
+        (Duration.zero, Duration(seconds: 15)),
+        (Duration(seconds: 25), Duration(seconds: 15)),
+        (Duration(seconds: 30), Duration(seconds: 15)),
+        (Duration(seconds: 31), Duration(seconds: 30)),
+        (Duration(minutes: 1, seconds: 40), Duration(minutes: 1)),
+        (Duration(minutes: 5, seconds: 40), Duration(minutes: 3)),
+        (Duration(minutes: 10), Duration(minutes: 5)),
+        (Duration(minutes: 47), Duration(minutes: 30)),
+      ]) {
+        expect(chartStep(longest), step, reason: '$longest');
+      }
+    });
+
+    test('goes on in hours, however long the bar', () {
+      expect(chartStep(const Duration(hours: 1)), const Duration(minutes: 30));
+      expect(
+        chartStep(const Duration(hours: 5, minutes: 1)),
+        const Duration(hours: 3),
+      );
+    });
+  });
 }

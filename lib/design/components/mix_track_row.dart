@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:shuffle_alarm/design/components/sound_row.dart';
 import 'package:shuffle_alarm/design/theme.dart';
 import 'package:shuffle_alarm/design/tokens.dart';
 
@@ -87,18 +88,22 @@ class MixTrackRow extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 72),
           child: Padding(
             padding: EdgeInsets.only(
-              left: onPreview == null ? Layout.gutter : Space.s4,
+              // The button is 40 dp to the eye in a target of 48 dp.
+              left: onPreview == null ? Layout.gutter : Space.s12,
               right: Space.s8,
             ),
             child: Row(
               children: [
                 if (onPreview != null) ...[
-                  _PreviewButton(
-                    preview: preview,
-                    label: previewLabel,
+                  RoundButton(
+                    icon: preview == MixRowPreview.playing
+                        ? Icons.stop
+                        : Icons.play_arrow,
+                    loading: preview == MixRowPreview.loading,
+                    tooltip: previewLabel,
                     onPressed: onPreview,
                   ),
-                  const SizedBox(width: Space.s4),
+                  const SizedBox(width: Space.s8),
                 ],
                 Expanded(
                   child: Padding(
@@ -116,44 +121,6 @@ class MixTrackRow extends StatelessWidget {
             ),
           ),
         );
-      },
-    );
-  }
-}
-
-class _PreviewButton extends StatelessWidget {
-  const _PreviewButton({
-    required this.preview,
-    required this.label,
-    required this.onPressed,
-  });
-
-  final MixRowPreview preview;
-  final String? label;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return IconButton(
-      tooltip: label,
-      onPressed: onPressed,
-      icon: switch (preview) {
-        MixRowPreview.idle => const Icon(Icons.play_arrow),
-        MixRowPreview.playing => Icon(
-          Icons.stop,
-          color: WakemixColors.of(context).accentText,
-        ),
-        MixRowPreview.loading => SizedBox.square(
-          dimension: Space.s24,
-          child: Padding(
-            padding: const EdgeInsets.all(Space.s4),
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              // A still arc when the platform asks for less motion.
-              value: Motion.reduceMotion(context) ? 0.25 : null,
-            ),
-          ),
-        ),
       },
     );
   }

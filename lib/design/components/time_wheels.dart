@@ -5,10 +5,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:shuffle_alarm/design/components/segmented_keys.dart';
 import 'package:shuffle_alarm/design/tokens.dart';
 
 /// The time wheels: one wheel for the hours and one for the minutes, with the
-/// chosen [time] big in a band in the middle (ADR-005).
+/// chosen [time] big in a band in the middle.
 ///
 /// - Dragging or scrolling a wheel turns it, and it settles on a value. Each
 ///   wheel goes round: after 59 comes 00.
@@ -39,13 +40,17 @@ class TimeWheels extends StatefulWidget {
   final String typeLabel;
 
   /// The height of one value of a wheel.
-  static const itemExtent = 64.0;
+  static const itemExtent = 66.0;
 
-  /// How much bigger the chosen value is than the others.
-  static const magnification = 1.45;
+  /// The font size of the values above and below the chosen one, which is at
+  /// [TypeScale.hero].
+  static const otherSize = 26.0;
+
+  /// The height of the band of the chosen value.
+  static const bandHeight = 82.0;
 
   /// The height of the wheels: the chosen value and one above and below.
-  static const double height = itemExtent * 3.6;
+  static const double height = itemExtent * 2.8;
 
   @override
   State<TimeWheels> createState() => _TimeWheelsState();
@@ -175,17 +180,13 @@ class _TimeWheelsState extends State<TimeWheels> {
   @override
   Widget build(BuildContext context) {
     final c = WakemixColors.of(context);
-    final theme = Theme.of(context);
     // As the device shows a time: with AM and PM, or 24 hours.
     final twelveHour =
         !MediaQuery.alwaysUse24HourFormatOf(context) &&
         MaterialLocalizations.of(context).timeOfDayFormat() ==
             TimeOfDayFormat.h_colon_mm_space_a;
     final localizations = MaterialLocalizations.of(context);
-    final digits = theme.textTheme.displayMedium!.copyWith(
-      fontSize: 46,
-      letterSpacing: -2,
-    );
+    final digits = Theme.of(context).textTheme.displayLarge!;
     String hourText(int hour) {
       if (!twelveHour) return hour.toString().padLeft(2, '0');
       final ofPeriod = hour % TimeOfDay.hoursPerPeriod;
@@ -203,23 +204,18 @@ class _TimeWheelsState extends State<TimeWheels> {
         controller: controller,
         itemExtent: TimeWheels.itemExtent,
         physics: const FixedExtentScrollPhysics(),
-        diameterRatio: 1.7,
-        useMagnifier: true,
-        magnification: TimeWheels.magnification,
-        overAndUnderCenterOpacity: 0.42,
+        // Nearly flat: the size of a value says how far it is.
+        diameterRatio: 6,
+        perspective: 0.0001,
         onSelectedItemChanged: onTurned,
-        childDelegate: ListWheelChildLoopingListDelegate(
-          children: [
-            for (var value = 0; value < count; value++)
-              Center(
-                child: Text(
-                  text(value),
-                  style: digits,
-                  // Big already: they do not grow with the text scale.
-                  textScaler: TextScaler.noScaling,
-                ),
-              ),
-          ],
+        // No child count: it goes round, below zero too.
+        childDelegate: ListWheelChildBuilderDelegate(
+          builder: (context, index) => _WheelValue(
+            text: text(index % count),
+            style: digits,
+            index: index,
+            controller: controller,
+          ),
         ),
       ),
     );
@@ -230,23 +226,22 @@ class _TimeWheelsState extends State<TimeWheels> {
         alignment: Alignment.center,
         children: [
           // The band of the chosen value.
-          Positioned(
-            left: 0,
-            right: 0,
-            child: Container(
-              height: TimeWheels.itemExtent * TimeWheels.magnification + 8,
-              decoration: BoxDecoration(
-                color: c.glass,
-                border: Border.all(
-                  color: _showFocus
-                      ? c.accent
-                      : c.accent.withValues(alpha: 0.5),
-                  width: _showFocus ? 2 : 1.5,
-                ),
-                borderRadius: const BorderRadius.all(
-                  Radius.circular(Corners.hero),
-                ),
+          Container(
+            height: TimeWheels.bandHeight,
+            padding: const EdgeInsets.symmetric(horizontal: Space.s12),
+            decoration: BoxDecoration(
+              color: c.tint,
+              border: Border.all(
+                color: _showFocus ? c.accent : c.tint,
+                width: 2,
               ),
+              borderRadius: const BorderRadius.all(
+                Radius.circular(Corners.key),
+              ),
+            ),
+            child: const Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [_SoundMark(), _SoundMark()],
             ),
           ),
           ExcludeSemantics(
@@ -267,9 +262,7 @@ class _TimeWheelsState extends State<TimeWheels> {
                   ),
                   Text(
                     ':',
-                    style: digits.copyWith(
-                      fontSize: 46 * TimeWheels.magnification,
-                    ),
+                    style: digits.copyWith(color: c.accentText),
                     textScaler: TextScaler.noScaling,
                   ),
                   wheel(
@@ -323,43 +316,115 @@ class _TimeWheelsState extends State<TimeWheels> {
           ),
         ),
         const SizedBox(height: Space.s8),
-        Wrap(
-          alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: Space.s8,
-          runSpacing: Space.s8,
-          children: [
-            if (twelveHour)
-              SegmentedButton<DayPeriod>(
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(
-                    value: DayPeriod.am,
-                    label: Text(localizations.anteMeridiemAbbreviation),
-                  ),
-                  ButtonSegment(
-                    value: DayPeriod.pm,
-                    label: Text(localizations.postMeridiemAbbreviation),
-                  ),
-                ],
-                selected: {widget.time.period},
-                onSelectionChanged: (periods) {
-                  if (periods.single == widget.time.period) return;
-                  _step(
-                    periods.single == DayPeriod.pm
-                        ? TimeOfDay.hoursPerPeriod * TimeOfDay.minutesPerHour
-                        : -TimeOfDay.hoursPerPeriod * TimeOfDay.minutesPerHour,
-                  );
-                },
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: twelveHour
+                ? WrapAlignment.spaceBetween
+                : WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: Space.s8,
+            runSpacing: Space.s8,
+            children: [
+              if (twelveHour)
+                SegmentedKeys<DayPeriod>(
+                  keys: {
+                    DayPeriod.am: localizations.anteMeridiemAbbreviation,
+                    DayPeriod.pm: localizations.postMeridiemAbbreviation,
+                  },
+                  selected: widget.time.period,
+                  onSelected: (period) {
+                    if (period == widget.time.period) return;
+                    _step(
+                      period == DayPeriod.pm
+                          ? TimeOfDay.hoursPerPeriod * TimeOfDay.minutesPerHour
+                          : -TimeOfDay.hoursPerPeriod *
+                                TimeOfDay.minutesPerHour,
+                    );
+                  },
+                ),
+              TextButton.icon(
+                onPressed: _type,
+                icon: const Icon(Icons.keyboard_outlined, size: 22),
+                label: Text(widget.typeLabel),
               ),
-            TextButton.icon(
-              onPressed: _type,
-              icon: const Icon(Icons.keyboard_outlined, size: 20),
-              label: Text(widget.typeLabel),
-            ),
-          ],
+            ],
+          ),
         ),
       ],
+    );
+  }
+}
+
+/// One value of a wheel: big and bright in the band, small and quiet away
+/// from it, and in between while the wheel turns.
+class _WheelValue extends StatelessWidget {
+  const _WheelValue({
+    required this.text,
+    required this.style,
+    required this.index,
+    required this.controller,
+  });
+
+  final String text;
+  final TextStyle style;
+  final int index;
+  final FixedExtentScrollController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = WakemixColors.of(context);
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) {
+        final place = controller.offset / TimeWheels.itemExtent;
+        final near = (1 - (place - index).abs()).clamp(0.0, 1.0);
+        const small = TimeWheels.otherSize / TypeScale.hero;
+        // The big value is taller than its place on the wheel.
+        return OverflowBox(
+          maxHeight: TimeWheels.bandHeight,
+          child: Transform.scale(
+            scale: small + (1 - small) * near,
+            child: Center(
+              child: Text(
+                text,
+                style: style.copyWith(
+                  color: Color.lerp(c.textMuted, c.text, near),
+                ),
+                // Big already: they do not grow with the text scale.
+                textScaler: TextScaler.noScaling,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// A small sound wave at each end of the band. Decoration.
+class _SoundMark extends StatelessWidget {
+  const _SoundMark();
+
+  @override
+  Widget build(BuildContext context) {
+    final color = WakemixColors.of(context).accentText;
+    return ExcludeSemantics(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (index, height) in const [12.0, 25.0, 10.0].indexed)
+            Container(
+              width: 2.5,
+              height: height,
+              margin: EdgeInsets.only(left: index == 0 ? 0 : 4),
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: const BorderRadius.all(Radius.circular(2)),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

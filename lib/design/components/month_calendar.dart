@@ -1,14 +1,16 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
+import 'package:shuffle_alarm/design/fonts.dart';
 import 'package:shuffle_alarm/design/tokens.dart';
 
-/// A month of the calendar, Monday first, with a mark on some of its days
-/// (ADR-005).
+/// A month of the calendar, Monday first, with a mark on some of its days.
 ///
-/// A marked day is a disc in the color of its mark: [marks] gives each day of
-/// the month a strength from 1 to 3, as `WakemixColors.strengthFill` takes
-/// it. The [selected] day has a ring, [today] is bold. Every day is a button
-/// that screen readers call by [dayLabel].
+/// A marked day is a tile in the color of its mark, with the sign of the mark
+/// under the number, so it is never told by color alone. The [selected] day
+/// has a ring; the days after [today] are quiet. Every day is a button that
+/// screen readers call by [dayLabel].
 class MonthCalendar extends StatelessWidget {
   const MonthCalendar({
     required this.month,
@@ -27,8 +29,8 @@ class MonthCalendar extends StatelessWidget {
   /// Any time in the month to show.
   final DateTime month;
 
-  /// The mark of a day of the month, from 1 to 3. A day without one is plain.
-  final Map<int, int> marks;
+  /// How the morning of a day of the month went. A day without one is plain.
+  final Map<int, MorningMark> marks;
 
   /// What screen readers call a day, such as "Saturday, November 14, snoozed".
   final String Function(int day) dayLabel;
@@ -56,7 +58,7 @@ class MonthCalendar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = WakemixColors.of(context);
-    final theme = Theme.of(context);
+    final theme = Theme.of(context).textTheme;
     final localizations = MaterialLocalizations.of(context);
     final first = DateTime(month.year, month.month);
     final days = DateTime(month.year, month.month + 1, 0).day;
@@ -69,7 +71,12 @@ class MonthCalendar extends StatelessWidget {
     Widget day(int number) {
       final mark = marks[number];
       final isSelected = number == selected;
-      final fill = mark == null ? null : WakemixColors.strengthFill(mark);
+      final later = today != null && number > today!;
+      final color = mark != null
+          ? c.morning(mark)
+          : later
+          ? c.textMuted
+          : c.text;
       return Semantics(
         button: true,
         selected: isSelected,
@@ -83,26 +90,33 @@ class MonthCalendar extends StatelessWidget {
             child: Container(
               width: 38,
               height: 38,
-              alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: fill,
-                shape: BoxShape.circle,
-                border: isSelected ? Border.all(color: c.text, width: 2) : null,
-              ),
-              child: Text(
-                '$number',
-                style: theme.textTheme.labelLarge!.copyWith(
-                  color: fill != null
-                      ? WakemixColors.onStrength
-                      : number == today
-                      ? c.text
-                      : c.textMuted,
-                  fontWeight: number == today || isSelected
-                      ? FontWeight.w700
-                      : FontWeight.w500,
+                color: mark == null ? null : c.morningFill(mark),
+                borderRadius: const BorderRadius.all(
+                  Radius.circular(Corners.inner),
                 ),
-                // A disc has no room for bigger text.
-                textScaler: TextScaler.noScaling,
+                border: isSelected ? Border.all(color: color, width: 2) : null,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    '$number',
+                    style: mark != null || isSelected || number == today
+                        ? WakemixFonts.headingStyle(
+                            size: TypeScale.label,
+                            height: 1.15,
+                            color: color,
+                          )
+                        : theme.labelMedium!.copyWith(color: color),
+                    // A tile has no room for bigger text.
+                    textScaler: TextScaler.noScaling,
+                  ),
+                  if (mark != null) ...[
+                    const SizedBox(height: 3),
+                    MorningSign(mark),
+                  ],
+                ],
               ),
             ),
           ),
@@ -121,7 +135,7 @@ class MonthCalendar extends StatelessWidget {
                 header: true,
                 child: Text(
                   localizations.formatMonthYear(first),
-                  style: theme.textTheme.titleMedium,
+                  style: theme.titleLarge!.copyWith(fontSize: 20),
                 ),
               ),
             ),
@@ -146,9 +160,7 @@ class MonthCalendar extends StatelessWidget {
                   child: Center(
                     child: Text(
                       names[(column + 1) % DateTime.daysPerWeek],
-                      style: theme.textTheme.labelMedium!.copyWith(
-                        color: c.textMuted,
-                      ),
+                      style: theme.labelMedium!.copyWith(color: c.textMuted),
                     ),
                   ),
                 ),
@@ -179,4 +191,67 @@ class MonthCalendar extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The sign of a morning: a dot when it went well, a diamond with a Snooze,
+/// a cross when it was missed.
+class MorningSign extends StatelessWidget {
+  const MorningSign(this.mark, {this.size = 5, super.key});
+
+  final MorningMark mark;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    size: Size.square(size),
+    painter: _SignPainter(mark, WakemixColors.of(context).morning(mark)),
+  );
+}
+
+class _SignPainter extends CustomPainter {
+  const _SignPainter(this.mark, this.color);
+
+  final MorningMark mark;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final half = size.shortestSide / 2;
+    final paint = Paint()..color = color;
+    switch (mark) {
+      case MorningMark.gotUp:
+        canvas.drawCircle(center, half, paint);
+      case MorningMark.snoozed:
+        final side = half * math.sqrt2;
+        canvas
+          ..save()
+          ..translate(center.dx, center.dy)
+          ..rotate(math.pi / 4)
+          ..drawRect(
+            Rect.fromCenter(center: Offset.zero, width: side, height: side),
+            paint,
+          )
+          ..restore();
+      case MorningMark.missed:
+        paint
+          ..strokeWidth = math.max(1.6, half * 0.45)
+          ..strokeCap = StrokeCap.round;
+        canvas
+          ..drawLine(
+            center + Offset(-half, -half),
+            center + Offset(half, half),
+            paint,
+          )
+          ..drawLine(
+            center + Offset(half, -half),
+            center + Offset(-half, half),
+            paint,
+          );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SignPainter old) =>
+      old.mark != mark || old.color != color;
 }

@@ -30,9 +30,9 @@ import 'package:shuffle_alarm/features/settings/permissions_card.dart';
 import 'package:shuffle_alarm/features/settings/settings_button.dart';
 import 'package:shuffle_alarm/l10n/texts.dart';
 
-/// The Alarms tab: the next alarm as a big card with its mix and bedtime,
+/// The Alarms tab: the cover of the next alarm with its mix and bedtime,
 /// every alarm by time of day, and the New alarm button. Tapping an alarm
-/// changes it. Two columns on a wide screen (ADR-005).
+/// changes it. Two columns under the cover on a wide screen.
 class AlarmsScreen extends ConsumerWidget {
   const AlarmsScreen({super.key});
 
@@ -64,37 +64,51 @@ class _Alarms extends StatelessWidget {
     // Only once the alarms are there: without the database, a new alarm
     // could not be saved.
     void newAlarm() => unawaited(context.push(AlarmEditorScreen.newPath));
+    // What asks for something comes first.
+    final notices = [
+      const SnoozeCards(),
+      PermissionsCard(hasAlarms: alarms.isNotEmpty),
+      ArmCard(alarms: alarms),
+    ];
     if (Layout.isWide(context)) {
       return ContentWidth(
         wide: true,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(
+            Layout.wideGutter - Layout.gutter,
+            Layout.wideGutter,
+            Layout.wideGutter - Layout.gutter,
+            Space.s24,
+          ),
           children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.only(top: Space.s8),
-                children: [_NextAlarm(alarms: alarms)],
-              ),
-            ),
-            Expanded(
-              child: ListView(
-                children: [
-                  _Tracklist(
+            _Cover(alarms: alarms),
+            const SizedBox(height: Space.s20),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ...notices,
+                      _Tonight(alarms: alarms),
+                      KeepOpenNote(alarms: alarms),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  flex: 3,
+                  child: _Tracklist(
                     alarms: alarms,
                     action: FilledButton.icon(
                       onPressed: newAlarm,
                       icon: const Icon(Icons.add, size: 20),
                       label: Text(tr.newAlarm),
                     ),
-                    notices: [
-                      const SnoozeCards(),
-                      PermissionsCard(hasAlarms: alarms.isNotEmpty),
-                      ArmCard(alarms: alarms),
-                    ],
                   ),
-                  const SizedBox(height: Space.s16),
-                ],
-              ),
+                ),
+              ],
             ),
           ],
         ),
@@ -106,12 +120,15 @@ class _Alarms extends StatelessWidget {
           child: ContentWidth(
             child: ListView(
               children: [
-                const SnoozeCards(),
-                PermissionsCard(hasAlarms: alarms.isNotEmpty),
-                ArmCard(alarms: alarms),
-                _NextAlarm(alarms: alarms),
+                ...notices,
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: Space.s4),
+                  child: _Cover(alarms: alarms),
+                ),
+                _Tonight(alarms: alarms),
+                KeepOpenNote(alarms: alarms),
                 _Tracklist(alarms: alarms),
-                const SizedBox(height: Space.s16),
+                const SizedBox(height: Space.s8),
               ],
             ),
           ),
@@ -128,23 +145,18 @@ class _Alarms extends StatelessWidget {
   }
 }
 
-/// The card of the alarm that rings next, with its mix and when to go to bed
-/// for it; a card that says so when no alarm is on.
-class _NextAlarm extends ConsumerWidget {
-  const _NextAlarm({required this.alarms});
+/// The cover of the alarm that rings next, which opens its mix; one that says
+/// so when no alarm is on.
+class _Cover extends ConsumerWidget {
+  const _Cover({required this.alarms});
 
   final List<Alarm> alarms;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    const gutter = EdgeInsets.fromLTRB(
-      Layout.gutter,
-      Space.s8,
-      Layout.gutter,
-      0,
-    );
     final now = ref.watch(clockProvider);
     final next = soonestRing(alarms, now);
+    const gutter = EdgeInsets.symmetric(horizontal: Layout.gutter);
     if (next == null) {
       return Padding(
         padding: gutter,
@@ -161,100 +173,97 @@ class _NextAlarm extends ConsumerWidget {
     final (:alarm, :ring) = next;
     final time = TimeOfDay(hour: alarm.time.hour, minute: alarm.time.minute);
     final countdown = countdownText(ring.difference(now));
-    // Only the mix of this ring: another one may still show for a moment.
-    final mix = ref
-        .watch(tonightMixProvider)
-        .value
-        ?.takeIf(alarm: alarm, ring: ring);
-    final sounds = mix?.round.length;
-    void openMix() => unawaited(context.push(TonightMixScreen.path));
-    final bedtime = InfoTile(
-      label: tr.bedtime,
-      icon: Icons.bedtime_outlined,
-      text: sleepText(
-        sleepAdvice(ring: ring, now: now),
-        now: now,
-        clock: (time) => TimeOfDay.fromDateTime(time).format(context),
-      ),
-    );
+    final sounds = _mixOf(ref, next)?.round.length;
     return Padding(
       padding: gutter,
+      child: NextAlarmCard(
+        tagLabel: tr.nextAlarm,
+        time: time,
+        countdown: countdown,
+        details: alarmDetails(alarm),
+        onTap: sounds == null ? null : () => _openMix(context),
+        semanticsLabel: [
+          tr.nextAlarmAt(time.format(context), countdown),
+          if (sounds != null) tr.tonightsMixWith(soundCount(sounds)),
+        ].join('. '),
+      ),
+    );
+  }
+}
+
+/// Tonight's mix of the alarm that rings next, and when to go to bed for it;
+/// nothing when no alarm is on.
+class _Tonight extends ConsumerWidget {
+  const _Tonight({required this.alarms});
+
+  final List<Alarm> alarms;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final now = ref.watch(clockProvider);
+    final next = soonestRing(alarms, now);
+    if (next == null) return const SizedBox.shrink();
+    final mix = _mixOf(ref, next);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        Layout.gutter,
+        Space.s4,
+        Layout.gutter,
+        Space.s4,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          NextAlarmCard(
-            tagLabel: tr.nextAlarm,
-            time: time,
-            countdown: countdown,
-            details: alarmDetails(alarm),
-            onTap: mix == null ? null : openMix,
-            semanticsLabel: [
-              tr.nextAlarmAt(time.format(context), countdown),
-              if (sounds != null) tr.tonightsMixWith(soundCount(sounds)),
-            ].join('. '),
-          ),
-          const SizedBox(height: Space.s12),
-          if (mix == null || sounds == null)
-            bedtime
-          else
-            // The card above says it all to a screen reader and a keyboard.
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final mixTile = ExcludeSemantics(
-                  child: InfoTile(
-                    label: mixCaption(sounds),
-                    icon: Icons.arrow_outward,
-                    onTap: openMix,
-                    child: MixBars(segments: mixSegmentsOf(mix.round)),
-                  ),
-                );
-                // Side by side where both fit, also with large text.
-                final scale = MediaQuery.textScalerOf(context).scale(1);
-                if (constraints.maxWidth < 420 * scale) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      mixTile,
-                      const SizedBox(height: Space.s12),
-                      bedtime,
-                    ],
-                  );
-                }
-                return IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(flex: 5, child: mixTile),
-                      const SizedBox(width: Space.s12),
-                      Expanded(flex: 4, child: bedtime),
-                    ],
-                  ),
-                );
-              },
+          if (mix != null) ...[
+            // The cover says it all to a screen reader and a keyboard.
+            ExcludeSemantics(
+              child: InfoTile(
+                label: mixCaption(mix.round.length),
+                icon: Icons.arrow_outward,
+                onTap: () => _openMix(context),
+                child: MixBars(
+                  segments: mixSegmentsOf(mix.round),
+                  height: Layout.isWide(context) ? 48 : 20,
+                ),
+              ),
             ),
+            const SizedBox(height: Space.s8 + 2),
+          ],
+          InfoTile(
+            label: tr.bedtime,
+            icon: Icons.bedtime_outlined,
+            tinted: true,
+            text: sleepText(
+              sleepAdvice(ring: next.ring, now: now),
+              now: now,
+              clock: (time) => TimeOfDay.fromDateTime(time).format(context),
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
+/// The mix of the [next] ring only: another one may still show for a moment.
+TonightMix? _mixOf(WidgetRef ref, ({Alarm alarm, DateTime ring}) next) => ref
+    .watch(tonightMixProvider)
+    .value
+    ?.takeIf(alarm: next.alarm, ring: next.ring);
+
+void _openMix(BuildContext context) =>
+    unawaited(context.push(TonightMixScreen.path));
+
 /// "All alarms" and every alarm, by time of day; nothing without alarms,
 /// unless it has an [action] to show. An alarm that comes in while the list
 /// is open, such as one just added, moves in.
 class _Tracklist extends StatefulWidget {
-  const _Tracklist({
-    required this.alarms,
-    this.action,
-    this.notices = const [],
-  });
+  const _Tracklist({required this.alarms, this.action});
 
   final List<Alarm> alarms;
 
   /// At the end of the title, such as the New alarm button of a wide page.
   final Widget? action;
-
-  /// Between the title and the alarms, such as "Arm alarms".
-  final List<Widget> notices;
 
   @override
   State<_Tracklist> createState() => _TracklistState();
@@ -293,13 +302,11 @@ class _TracklistState extends State<_Tracklist> {
             trailing: alarms.isEmpty ? null : '${alarms.length}',
             action: widget.action,
           ),
-        ...widget.notices,
-        if (widget.notices.isNotEmpty) const SizedBox(height: Space.s8),
-        for (final alarm in alarms)
+        for (final (index, alarm) in alarms.indexed)
           EnterMotion(
             key: ValueKey(alarm.id),
             animate: _added.contains(alarm.id),
-            child: AlarmTile(alarm: alarm),
+            child: AlarmTile(alarm: alarm, tone: 1 + index % 3),
           ),
       ],
     );
@@ -309,9 +316,12 @@ class _TracklistState extends State<_Tracklist> {
 /// One alarm in the list: its time, label and repeat days, when it rings
 /// next, and its switch.
 class AlarmTile extends ConsumerWidget {
-  const AlarmTile({required this.alarm, super.key});
+  const AlarmTile({required this.alarm, this.tone = 1, super.key});
 
   final Alarm alarm;
+
+  /// The color of its small record, from 1 to 3.
+  final int tone;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -323,7 +333,7 @@ class AlarmTile extends ConsumerWidget {
       details: alarmDetails(alarm),
       status: ring == null ? tr.off : ringsIn(ring.difference(now)),
       enabled: alarm.enabled,
-      waveformSeed: alarm.id,
+      tone: tone,
       switchLabel: tr.alarmAt(time.format(context)),
       onTap: () => unawaited(context.push(AlarmEditorScreen.pathFor(alarm.id))),
       onEnabledChanged: (enabled) =>

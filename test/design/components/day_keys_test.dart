@@ -18,7 +18,7 @@ void main() {
     const colors = WakemixColors.dark;
     expect(_fill(tester, 'Mon'), colors.accent);
     expect(_fill(tester, 'Fri'), colors.accent);
-    expect(_fill(tester, 'Tue'), colors.surfaceHigh);
+    expect(_fill(tester, 'Tue'), colors.surface);
     expect(_text(tester, 'Mon').style!.color, colors.onAccent);
     expect(_text(tester, 'Tue').style!.color, colors.text);
   });

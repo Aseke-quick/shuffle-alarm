@@ -31,7 +31,7 @@ The roadmap and task checklist live in `PLAN.md`. Run `/next-task` to work on th
 - `lib/core/`: pure Dart, no Flutter imports. Models, `RotationEngine`, clip rules, adaptive weights.
 - `lib/data/`: drift database, repositories, library loader for `manifest.json`.
 - `lib/platform/`: `AlarmScheduler` and `SoundPlayer` interfaces + `android/`, `ios/`, `desktop/`, `web/` implementations.
-- `lib/design/`: the Wakemix design system (structure: ADR-001; look "Soft depth": ADR-005): tokens (the only colors in `lib/`), `WakemixTheme`, the bundled fonts and the components. Flutter and `material_ui` only, never `lib/data/` or `lib/features/`; components take plain values. Features take colors and text styles from the theme, never `Color(0x…)`. Pages lay out one column, or two from 1000 px (`Layout.isWide`), over a `Backdrop` (`PageScaffold`, `TabPage`).
+- `lib/design/`: the Wakemix design system (structure: ADR-001; look "Vinyl": docs/DECISIONS.md, 2026-12-24): tokens (the only colors in `lib/`), `WakemixTheme`, the bundled fonts and the components. Flutter and `material_ui` only, never `lib/data/` or `lib/features/`; components take plain values. Features take colors and text styles from the theme, never `Color(0x…)`. Pages lay out one column with the tabs at the bottom, or from 1000 px (`Layout.isWide`) two columns beside a side panel, over a `Backdrop` (`PageScaffold`, `TabPage`).
 - `lib/l10n/`: the texts in three languages (`app_*.arb`), the classes generated from them, and `tr` (`texts.dart`): the texts of the language the app shows now. Screens and the functions that write a text read `tr`; design components take their texts as values.
 - `lib/features/`: `alarms/`, `ringing/`, `library/`, `voice/`, `insights/` (the Analytics tab), `settings/`.
 - `assets/library/<genre>/`: audio clips + `manifest.json`. `tool/`: dev scripts. `test/` mirrors `lib/`.
@@ -44,7 +44,7 @@ The roadmap and task checklist live in `PLAN.md`. Run `/next-task` to work on th
 - `dart run build_runner build` (after changing the drift tables in `lib/data/database.dart`; commit the regenerated `database.g.dart`)
 - `flutter gen-l10n` (after changing a text in `lib/l10n/app_*.arb`; `flutter pub get` runs it too; commit the regenerated `app_localizations*.dart`)
 - `flutter analyze` (must report 0 issues)
-- `flutter test` (one file: `flutter test test/core/rotation_engine_test.dart`)
+- `flutter test -j 8` (one file: `flutter test test/core/rotation_engine_test.dart`; never two runs at once, as both write `build/native_assets`)
 - `TZ=Europe/Berlin flutter test test/core/next_ring_test.dart test/core/bedtime_test.dart test/core/morning_test.dart` (the daylight saving time tests, skipped in other zones; CI also runs them in America/New_York)
 - `flutter build web --release --base-href /<repo-name>/ --no-web-resources-cdn` (as the deploy job builds it: the site serves CanvasKit itself)
 - `dart run tool/generate_placeholder_library.dart` (after changing a placeholder clip in `tool/placeholder_library/`; commit the WAVs and `manifest.json` it writes)

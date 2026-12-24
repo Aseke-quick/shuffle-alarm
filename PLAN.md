@@ -185,6 +185,7 @@ Done when: testers can install the app on every platform.
 - 2026-12-24 · 4.3 · Android rings over the lock screen: a service plays the mix with its volume ramp, also with the app closed, swiped away or killed (emulator, docs/DECISIONS.md).
 - 2026-12-24 · 4.4 · Android explains and asks for notifications, exact alarms and full-screen notifications, and points to battery settings (emulator).
 - 2026-12-24 · 4.5 · Not run: no real Android phone yet, so Phase 4 stays open.
+- 2026-12-24 · Look "Vinyl" (the user's pictures): coral on plum or blush, a record that turns while an alarm rings, Roboto Flex for headings and numerals, and a side panel on a computer (docs/DECISIONS.md).
 
 ## References
 - Unfamiliar voices in sleep: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8896625/

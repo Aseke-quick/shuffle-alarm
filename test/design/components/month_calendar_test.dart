@@ -12,7 +12,7 @@ void main() {
     Future<List<Object>> pump(
       WidgetTester tester, {
       DateTime? month,
-      Map<int, int> marks = const {},
+      Map<int, MorningMark> marks = const {},
       int? selected,
       int? today,
       bool ends = false,
@@ -97,28 +97,41 @@ void main() {
       }
     });
 
-    testWidgets('marks days with the color of their strength', (tester) async {
-      await pump(tester, marks: const {9: 1, 10: 2, 11: 3}, selected: 10);
+    testWidgets('marks a day by a color and a sign, and rings the chosen', (
+      tester,
+    ) async {
+      const marks = {
+        9: MorningMark.gotUp,
+        10: MorningMark.snoozed,
+        11: MorningMark.missed,
+      };
+      await pump(tester, marks: marks, selected: 10, today: 14);
 
-      Color? disc(int day) =>
-          (tester
-                      .widget<Container>(
-                        find.ancestor(
-                          of: find.text('$day'),
-                          matching: find.byType(Container),
-                        ),
-                      )
-                      .decoration!
-                  as BoxDecoration)
-              .color;
-      expect(disc(9), WakemixColors.gentleFill);
-      expect(disc(10), WakemixColors.mediumFill);
-      expect(disc(11), WakemixColors.strongFill);
-      expect(disc(12), isNull);
-      expect(
-        tester.widget<Text>(find.text('9')).style!.color,
-        WakemixColors.onStrength,
+      const colors = WakemixColors.dark;
+      Finder tile(int day) => find.ancestor(
+        of: find.text('$day'),
+        matching: find.byType(Container),
       );
+      BoxDecoration look(int day) =>
+          tester.widget<Container>(tile(day)).decoration! as BoxDecoration;
+      Color? number(int day) =>
+          tester.widget<Text>(find.text('$day')).style!.color;
+      for (final MapEntry(key: day, value: mark) in marks.entries) {
+        expect(look(day).color, colors.morningFill(mark), reason: '$day');
+        expect(number(day), colors.morning(mark), reason: '$day');
+        // Never by color alone.
+        final sign = find.descendant(
+          of: tile(day),
+          matching: find.byType(MorningSign),
+        );
+        expect(tester.widget<MorningSign>(sign).mark, mark, reason: '$day');
+      }
+      expect(look(12).color, isNull);
+      expect(look(9).border, isNull);
+      expect(look(10).border!.top.color, colors.snoozed);
+      // The days that have not come yet are quiet.
+      expect(number(14), colors.text);
+      expect(number(15), colors.textMuted);
     });
 
     testWidgets('each day is a button for screen readers, by its label', (
@@ -144,33 +157,45 @@ void main() {
     testWidgets('fits a small phone with large text', (tester) async {
       setScreenSize(tester, const Size(320, 740));
       setTextScale(tester, 2);
-      await pump(tester, marks: const {9: 1}, selected: 9, today: 14);
+      await pump(
+        tester,
+        marks: const {9: MorningMark.gotUp},
+        selected: 9,
+        today: 14,
+      );
 
       expect(tester.takeException(), isNull);
     });
   });
 
   group('BarChart', () {
-    Future<void> pump(WidgetTester tester, List<ChartBar> bars) => pumpDesign(
+    Future<void> pump(
+      WidgetTester tester,
+      List<ChartBar> bars, {
+      List<ChartLine> lines = const [],
+    }) => pumpDesign(
       tester,
       Center(
         child: SizedBox(
           width: 300,
-          child: BarChart(bars: bars, semanticsLabel: 'Time to Stop'),
+          child: BarChart(
+            bars: bars,
+            lines: lines,
+            height: 100,
+            semanticsLabel: 'Time to Stop',
+          ),
         ),
       ),
     );
 
-    /// The heights of the bars, from the left.
+    /// The bars, from the left.
+    Finder bars() => find.byWidgetPredicate(
+      (widget) =>
+          widget is Container &&
+          (widget.decoration as BoxDecoration?)?.borderRadius != null,
+    );
     List<double> heights(WidgetTester tester) => [
-      for (final bar
-          in find
-              .byWidgetPredicate(
-                (widget) =>
-                    widget is Container &&
-                    (widget.decoration as BoxDecoration?)?.borderRadius != null,
-              )
-              .evaluate())
+      for (final bar in bars().evaluate())
         tester.getSize(find.byWidget(bar.widget)).height,
     ];
 
@@ -184,23 +209,47 @@ void main() {
         ChartBar(value: 0, label: 'T'),
       ]);
 
-      expect(heights(tester), [66, 132, 3, 3]);
+      // No bar without a value, and a thin one for a very short time.
+      expect(heights(tester), [50, 100, 3]);
       expect(find.text('M'), findsOneWidget);
       expect(find.text('T'), findsNWidgets(2));
     });
 
-    testWidgets('marks a flagged bar with a dot', (tester) async {
-      await pump(tester, const [ChartBar(value: 30), ChartBar(flagged: true)]);
-
-      final dots = find.byWidgetPredicate(
-        (widget) =>
-            widget is Container &&
-            (widget.decoration as BoxDecoration?)?.shape == BoxShape.circle,
+    testWidgets('names its lines, and measures the bars by the highest', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const [ChartBar(value: 60)],
+        lines: const [ChartLine(60, '1 min'), ChartLine(120, '2 min')],
       );
-      expect(dots, findsOneWidget);
+
+      expect(heights(tester), [50]);
+      final names = [
+        for (final name in ['0', '1 min', '2 min'])
+          tester.getCenter(find.text(name)).dy,
+      ];
+      expect(names[0] - names[1], 50);
+      expect(names[0] - names[2], 100);
+      // The top of the bar is on the line of its value.
+      expect(tester.getTopLeft(bars()).dy, closeTo(names[1], 2));
+    });
+
+    testWidgets('colors a bar by its morning, and signs a missed one', (
+      tester,
+    ) async {
+      await pump(tester, const [
+        ChartBar(value: 30, mark: MorningMark.snoozed),
+        ChartBar(missed: true),
+      ]);
+
       expect(
-        (tester.widget<Container>(dots).decoration! as BoxDecoration).color,
-        WakemixColors.dark.strong,
+        (tester.widget<Container>(bars()).decoration! as BoxDecoration).color,
+        WakemixColors.dark.snoozed,
+      );
+      expect(
+        tester.widget<MorningSign>(find.byType(MorningSign)).mark,
+        MorningMark.missed,
       );
     });
 
@@ -209,7 +258,8 @@ void main() {
       expect(tester.takeException(), isNull);
 
       await pump(tester, const [ChartBar(), ChartBar()]);
-      expect(heights(tester), [3, 3]);
+      expect(tester.takeException(), isNull);
+      expect(bars(), findsNothing);
     });
 
     testWidgets('says what it shows to screen readers, as one image', (

@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:shuffle_alarm/design/components/alarm_track_row.dart';
-import 'package:shuffle_alarm/design/components/mini_waveform.dart';
+import 'package:shuffle_alarm/design/components/record.dart';
 import 'package:shuffle_alarm/design/tokens.dart';
 
 import '../design_app.dart';
@@ -16,7 +16,7 @@ void main() {
     expect(find.text('7:00 AM'), findsOneWidget);
     expect(find.text('Work · Weekdays'), findsOneWidget);
     expect(find.text('Rings in 7 h 20 min'), findsOneWidget);
-    expect(find.byType(WaveformTile), findsOneWidget);
+    expect(find.byType(RecordTile), findsOneWidget);
     expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
 
     await tester.tap(find.text('7:00 AM'));
@@ -25,7 +25,7 @@ void main() {
     expect(row.switches, [false]);
   });
 
-  testWidgets('shows an alarm that is off in grey, with a grey waveform', (
+  testWidgets('shows an alarm that is off in grey, with a grey record', (
     tester,
   ) async {
     await _pumpRow(tester, enabled: false, status: 'Off');
@@ -35,10 +35,7 @@ void main() {
     expect(time.style!.color, colors.textDisabled);
     // Never by color alone: the row says "Off" too.
     expect(find.text('Off'), findsOneWidget);
-    expect(
-      tester.widget<WaveformTile>(find.byType(WaveformTile)).active,
-      isFalse,
-    );
+    expect(tester.widget<RecordTile>(find.byType(RecordTile)).active, isFalse);
   });
 
   testWidgets('names its switch for screen readers', (tester) async {
@@ -61,16 +58,35 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('leaves out the waveform when large text needs the room', (
+  testWidgets('leaves out the record when large text needs the room', (
     tester,
   ) async {
     setScreenSize(tester, const Size(360, 740));
     await _pumpRow(tester, enabled: true);
-    expect(find.byType(WaveformTile), findsOneWidget);
+    expect(find.byType(RecordTile), findsOneWidget);
 
     setTextScale(tester, 2);
     await tester.pump();
-    expect(find.byType(WaveformTile), findsNothing);
+    expect(find.byType(RecordTile), findsNothing);
+  });
+
+  testWidgets('stands the details beside the time on a wide row', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(390, 740));
+    await _pumpRow(tester, enabled: true);
+    // On a phone the status is below the time.
+    expect(
+      tester.getTopLeft(find.text('Rings in 7 h 20 min')).dx,
+      tester.getTopLeft(find.text('7:00 AM')).dx,
+    );
+
+    setScreenSize(tester, const Size(700, 740));
+    await tester.pump();
+    expect(
+      tester.getTopLeft(find.text('Rings in 7 h 20 min')).dx,
+      greaterThan(tester.getTopRight(find.text('7:00 AM')).dx),
+    );
   });
 }
 
@@ -92,7 +108,6 @@ Future<_Row> _pumpRow(
       details: 'Work · Weekdays',
       status: status,
       enabled: enabled,
-      waveformSeed: 'a1',
       switchLabel: '7:00 AM alarm',
       onTap: () => row.taps++,
       onEnabledChanged: row.switches.add,

@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:shuffle_alarm/design/components/glass_card.dart';
+import 'package:shuffle_alarm/design/components/panel.dart';
 import 'package:shuffle_alarm/design/tokens.dart';
 
 /// A card with something to do or to keep in mind, such as "Keep this tab
 /// open": an [icon], a [title], a [message], an optional [detail] line, and
 /// an optional [action] below, such as a `WideButton`.
 ///
-/// A glass card with the accent on its icon, or the danger color when
+/// A panel with the accent on its icon, or the danger color when
 /// [error] says something went wrong.
 class NoticeCard extends StatelessWidget {
   const NoticeCard({
@@ -44,7 +44,7 @@ class NoticeCard extends StatelessWidget {
         Layout.gutter,
         Space.s4,
       ),
-      child: GlassCard(
+      child: Panel(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

@@ -20,7 +20,7 @@ class WakemixType extends ThemeExtension<WakemixType> {
   /// 22:30 for 8 h of sleep".
   final TextStyle meta;
 
-  /// Captions, such as "ALL ALARMS": the smallest text.
+  /// Captions, such as the name of a figure.
   final TextStyle caption;
 
   static WakemixType of(BuildContext context) =>
@@ -40,38 +40,26 @@ class WakemixType extends ThemeExtension<WakemixType> {
   }
 }
 
-/// The type scale of the tokens on Material's text roles: Geist, heavy and
-/// tight for numerals and titles, plain for the rest.
+/// The type scale of the tokens on Material's text roles: the numerals of
+/// Roboto Flex for times, its heading cut for titles and buttons, and Geist
+/// for the rest.
 TextTheme _textTheme() {
-  TextStyle display(double size, {double height = 1.1}) => WakemixFonts.style(
-    WakemixFonts.display,
-    size: size,
-    weight: FontWeight.w600,
-    height: height,
-    // Tighter the bigger it is, as big Geist numerals want.
-    letterSpacing: -(size >= 40 ? 0.05 : 0.025) * size,
-  );
   TextStyle text(double size, FontWeight weight, {double height = 1.4}) =>
-      WakemixFonts.style(
-        WakemixFonts.text,
-        size: size,
-        weight: weight,
-        height: height,
-      );
+      WakemixFonts.style(size: size, weight: weight, height: height);
   return TextTheme(
-    displayLarge: display(TypeScale.hero, height: 1),
-    displayMedium: display(56, height: 1),
-    displaySmall: display(40, height: 1),
-    headlineLarge: display(TypeScale.figure),
-    headlineMedium: display(26),
-    headlineSmall: display(TypeScale.rowTime, height: 1.05),
-    titleLarge: display(22, height: 1.2),
-    titleMedium: text(16, FontWeight.w600, height: 1.25),
-    titleSmall: text(TypeScale.label, FontWeight.w600),
+    displayLarge: WakemixFonts.numeralsStyle(size: TypeScale.hero),
+    displayMedium: WakemixFonts.numeralsStyle(size: 60),
+    displaySmall: WakemixFonts.numeralsStyle(size: 48),
+    headlineLarge: WakemixFonts.headingStyle(size: TypeScale.page),
+    headlineMedium: WakemixFonts.headingStyle(size: TypeScale.figure),
+    headlineSmall: WakemixFonts.numeralsStyle(size: TypeScale.rowTime),
+    titleLarge: WakemixFonts.headingStyle(size: TypeScale.title),
+    titleMedium: WakemixFonts.headingStyle(size: TypeScale.card, height: 1.3),
+    titleSmall: WakemixFonts.headingStyle(size: TypeScale.label, height: 1.3),
     bodyLarge: text(TypeScale.body, FontWeight.w400),
     bodyMedium: text(TypeScale.body, FontWeight.w400),
     bodySmall: text(TypeScale.label, FontWeight.w400),
-    labelLarge: text(TypeScale.body, FontWeight.w600, height: 1.2),
+    labelLarge: WakemixFonts.headingStyle(size: TypeScale.body),
     labelMedium: text(TypeScale.label, FontWeight.w500, height: 1.2),
     labelSmall: text(TypeScale.caption, FontWeight.w500, height: 1.2),
   );
@@ -81,13 +69,11 @@ ThemeData _theme(WakemixColors c) {
   final textTheme = _textTheme().apply(bodyColor: c.text, displayColor: c.text);
   final type = WakemixType(
     meta: WakemixFonts.style(
-      WakemixFonts.meta,
       size: TypeScale.label,
       height: 1.4,
       color: c.textMuted,
     ),
     caption: WakemixFonts.style(
-      WakemixFonts.meta,
       size: TypeScale.label,
       weight: FontWeight.w500,
       height: 1.3,
@@ -98,11 +84,11 @@ ThemeData _theme(WakemixColors c) {
     brightness: c.brightness,
     primary: c.accent,
     onPrimary: c.onAccent,
-    primaryContainer: c.surfaceHigh,
+    primaryContainer: c.tint,
     onPrimaryContainer: c.text,
     secondary: c.accent,
     onSecondary: c.onAccent,
-    secondaryContainer: c.surfaceHigh,
+    secondaryContainer: c.tint,
     onSecondaryContainer: c.text,
     tertiary: c.accent,
     onTertiary: c.onAccent,
@@ -129,12 +115,13 @@ ThemeData _theme(WakemixColors c) {
     surfaceTint: Colors.transparent,
   );
   const cardShape = RoundedRectangleBorder(
-    borderRadius: BorderRadius.all(Radius.circular(Corners.card)),
+    borderRadius: BorderRadius.all(Radius.circular(Corners.panel)),
   );
-  const buttonShape = StadiumBorder();
+  const keyRadius = BorderRadius.all(Radius.circular(Corners.key));
+  const buttonShape = RoundedRectangleBorder(borderRadius: keyRadius);
   final buttonText = textTheme.labelLarge!;
   final fieldBorder = OutlineInputBorder(
-    borderRadius: const BorderRadius.all(Radius.circular(Corners.card)),
+    borderRadius: keyRadius,
     borderSide: BorderSide(color: c.textMuted),
   );
   return ThemeData(
@@ -153,7 +140,7 @@ ThemeData _theme(WakemixColors c) {
     materialTapTargetSize: MaterialTapTargetSize.padded,
     extensions: [c, type],
     appBarTheme: AppBarThemeData(
-      // The page's color fields show through ([Backdrop]).
+      // The page shows through, and the light of the ringing page.
       backgroundColor: Colors.transparent,
       foregroundColor: c.text,
       elevation: 0,
@@ -161,7 +148,10 @@ ThemeData _theme(WakemixColors c) {
       surfaceTintColor: Colors.transparent,
       centerTitle: false,
       titleSpacing: Layout.gutter,
-      titleTextStyle: textTheme.titleLarge,
+      titleTextStyle: WakemixFonts.headingStyle(
+        size: TypeScale.pageAbove,
+        color: c.text,
+      ),
       iconTheme: IconThemeData(color: c.text),
       actionsIconTheme: IconThemeData(color: c.text),
     ),
@@ -183,28 +173,11 @@ ThemeData _theme(WakemixColors c) {
       style: OutlinedButton.styleFrom(
         foregroundColor: c.text,
         disabledForegroundColor: c.textDisabled,
-        side: BorderSide(color: c.textMuted),
+        backgroundColor: c.surface,
+        side: BorderSide(color: c.accentText, width: 2),
         textStyle: buttonText,
         minimumSize: const Size(64, Layout.minTouchTarget),
         shape: buttonShape,
-      ),
-    ),
-    // Keys such as AM and PM: the chosen one is filled with the accent.
-    segmentedButtonTheme: SegmentedButtonThemeData(
-      style: ButtonStyle(
-        backgroundColor: WidgetStateProperty.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected) ? c.accent : c.glass,
-        ),
-        foregroundColor: WidgetStateProperty.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected) ? c.onAccent : c.text,
-        ),
-        side: WidgetStatePropertyAll(BorderSide(color: c.glassLine)),
-        textStyle: WidgetStatePropertyAll(buttonText),
-        minimumSize: const WidgetStatePropertyAll(
-          Size(48, Layout.minTouchTarget),
-        ),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
@@ -242,19 +215,25 @@ ThemeData _theme(WakemixColors c) {
     chipTheme: ChipThemeData(
       color: WidgetStateProperty.resolveWith(
         (states) =>
-            states.contains(WidgetState.selected) ? c.accent : c.surfaceHigh,
+            states.contains(WidgetState.selected) ? c.accent : c.surface,
       ),
-      side: BorderSide.none,
-      shape: const StadiumBorder(),
+      side: WidgetStateBorderSide.resolveWith(
+        (states) => BorderSide(
+          color: states.contains(WidgetState.selected)
+              ? Colors.transparent
+              : c.outline,
+        ),
+      ),
+      shape: buttonShape,
       // A filter chip takes this label style in every state, so its color
       // follows the fill: the text on the accent when it is selected.
-      labelStyle: textTheme.labelMedium!.copyWith(
+      labelStyle: textTheme.labelLarge!.copyWith(
         color: WidgetStateColor.resolveWith(
           (states) =>
               states.contains(WidgetState.selected) ? c.onAccent : c.text,
         ),
       ),
-      secondaryLabelStyle: textTheme.labelMedium!.copyWith(color: c.onAccent),
+      secondaryLabelStyle: textTheme.labelLarge!.copyWith(color: c.onAccent),
       checkmarkColor: c.onAccent,
       showCheckmark: true,
       padding: const EdgeInsets.symmetric(
@@ -317,18 +296,11 @@ ThemeData _theme(WakemixColors c) {
       backgroundColor: c.surface,
       shape: cardShape,
       helpTextStyle: type.caption,
-      hourMinuteShape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(Corners.card)),
-      ),
-      hourMinuteColor: c.surfaceHigh,
+      hourMinuteShape: buttonShape,
+      hourMinuteColor: c.tint,
       hourMinuteTextColor: c.text,
-      hourMinuteTextStyle: WakemixFonts.style(
-        WakemixFonts.display,
-        size: 40,
-        weight: FontWeight.w600,
-        letterSpacing: -2,
-      ),
-      dayPeriodShape: cardShape,
+      hourMinuteTextStyle: WakemixFonts.numeralsStyle(size: 44),
+      dayPeriodShape: buttonShape,
       dayPeriodBorderSide: BorderSide(color: c.textMuted),
       dayPeriodColor: WidgetStateColor.resolveWith(
         (states) => states.contains(WidgetState.selected)
@@ -351,7 +323,7 @@ ThemeData _theme(WakemixColors c) {
       ),
       inputDecorationTheme: InputDecorationThemeData(
         filled: true,
-        fillColor: c.surfaceHigh,
+        fillColor: c.tint,
         contentPadding: EdgeInsets.zero,
         border: fieldBorder.copyWith(borderSide: BorderSide.none),
         enabledBorder: fieldBorder.copyWith(borderSide: BorderSide.none),

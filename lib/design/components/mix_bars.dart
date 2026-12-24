@@ -31,16 +31,16 @@ class MixSegment {
 }
 
 /// A mix as a row of bars, one per sound in play order: as wide as its clip
-/// is long, taller and warmer for a stronger sound. Decoration: the page says
-/// in words what the mix is.
+/// is long, taller for a stronger sound and in the color of its strength.
+/// Decoration: the page says in words what the mix is.
 ///
-/// With [active], the bar of that sound is lit and the others are faint, as
-/// on the ringing page.
+/// With [active], the bar of that sound is lit, with a dot under it, and the
+/// others are faint, as on the ringing page.
 class MixBars extends StatelessWidget {
   const MixBars({
     required this.segments,
     this.active,
-    this.height = 30,
+    this.height = 20,
     super.key,
   });
 
@@ -52,34 +52,68 @@ class MixBars extends StatelessWidget {
   /// The height of the tallest bar.
   final double height;
 
+  /// What the dot under the [active] bar adds to the [height].
+  static const dotSpace = 14.0;
+
   @override
   Widget build(BuildContext context) {
     final c = WakemixColors.of(context);
+    final gap = height > 30 ? 6.0 : 5.0;
     return ExcludeSemantics(
-      child: SizedBox(
-        height: height,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            for (final (index, segment) in segments.indexed) ...[
-              if (index > 0) const SizedBox(width: 4),
-              Expanded(
-                flex: segment.length.inMilliseconds.clamp(1, 1 << 30),
-                child: Container(
-                  height: height * (0.4 + 0.3 * (segment.intensity - 1)),
-                  decoration: BoxDecoration(
-                    color: c
-                        .strength(segment.intensity)
-                        .withValues(
-                          alpha: active == null || active == index ? 1 : 0.38,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final (index, segment) in segments.indexed) ...[
+            if (index > 0) SizedBox(width: gap),
+            Expanded(
+              flex: segment.length.inMilliseconds.clamp(1, 1 << 30),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    height: height,
+                    child: Center(
+                      child: Container(
+                        height:
+                            height *
+                            const [0.42, 0.68, 1.0][segment.intensity - 1],
+                        decoration: BoxDecoration(
+                          color: c
+                              .strength(segment.intensity)
+                              .withValues(
+                                alpha: active == null || active == index
+                                    ? 1
+                                    : 0.45,
+                              ),
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(4),
+                          ),
                         ),
-                    borderRadius: const BorderRadius.all(Radius.circular(5)),
+                      ),
+                    ),
                   ),
-                ),
+                  if (active != null)
+                    SizedBox(
+                      height: dotSpace,
+                      child: active != index
+                          ? null
+                          : Align(
+                              alignment: Alignment.bottomCenter,
+                              child: Container(
+                                width: 6,
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  color: c.accent,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                            ),
+                    ),
+                ],
               ),
-            ],
+            ),
           ],
-        ),
+        ],
       ),
     );
   }

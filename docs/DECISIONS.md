@@ -677,3 +677,10 @@ Add an entry when a task makes a choice that the code does not explain by itself
 - Android stops showing its question after two refusals, so the button then opens the app's notification settings.
 - Tried on the Android 17 emulator: notifications and full screen off and on. Exact alarms cannot be switched off there (`USE_EXACT_ALARM`).
 
+## 2026-12-24 · "Vinyl": the third look, from pictures the user brought
+- The user chose Vinyl out of four directions drawn with ChatGPT ("Берём Vinyl"). It takes the place of "Soft depth" (ADR-005): coral on plum or blush, a record with a sunrise label, heavy numerals, and from 1000 px the tabs in a panel at the left. The wheels, the deck and the two columns stay.
+- `Record` is drawn in code, so it is sharp at every size. It turns only while an alarm rings, and not when the device asks for less motion. When and how an alarm rings did not change. The app icon waits for task 8.1.
+- A morning is marked by a color and a sign (`MorningMark`, `MorningSign`), never by color alone. `test/design/contrast_test.dart` holds WCAG AA for the pairs in use.
+- Geist stays for text. Headings and numerals are two fixed cuts of Roboto Flex 3.200 (OFL): google/fonts `ea38d571f5afd617cab890d5e86377c75ced3e99`, `ofl/robotoflex/RobotoFlex[GRAD,opsz,slnt,wdth,wght].ttf`, SHA-256 `9b523f7d82593df0107173849ebb8c817471a1df4b4fb2c3cbf40cfd810c8281`.
+- To make them again: fontTools 4.60.2 with `SOURCE_DATE_EPOCH=0`, `varLib.instancer --static` at `wght=790 wdth=98 opsz=34` (headings) and `wght=825 wdth=88 opsz=40` (numerals), `GRAD=0 slnt=0`, the parametric axes `=drop`; then `pyftsubset` with all features and names: Latin, Latin Extended-A, U+0400-045F, the Kazakh letters and punctuation, or for the numerals only digits, `: , . -`, dashes and spaces.
+- Checked in headless Chrome 159 on the build of the deploy job: a ring came 0.04 s after its minute, came back after a Snooze, and Stop ended it.

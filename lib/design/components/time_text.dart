@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:shuffle_alarm/design/fonts.dart';
 import 'package:shuffle_alarm/design/tokens.dart';
 
 /// A time of day as the device shows it, such as "7:00 AM" or "07:00", with
@@ -35,9 +36,14 @@ class TimeText extends StatelessWidget {
               // A plain space: the fonts have no thin one, and at the
               // smaller size it is narrow anyway.
               text: ' $period',
-              style: TextStyle(
-                fontSize: math.max(TypeScale.caption, size * 0.42),
-                letterSpacing: 0,
+              style: WakemixFonts.headingStyle(
+                // Next to a very big time it stays small.
+                size: math.max(
+                  TypeScale.caption,
+                  size * (size > 60 ? 0.22 : 0.4),
+                ),
+                height: style.height ?? 1,
+                color: color ?? style.color,
               ),
             ),
         ],

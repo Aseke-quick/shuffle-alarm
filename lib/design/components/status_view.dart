@@ -45,9 +45,8 @@ class StatusView extends StatelessWidget {
                   width: 88,
                   height: 88,
                   decoration: BoxDecoration(
-                    color: c.glass,
+                    color: c.tint,
                     shape: BoxShape.circle,
-                    border: Border.all(color: c.glassLine),
                   ),
                   child: Icon(
                     error ? Icons.error_outline : icon,

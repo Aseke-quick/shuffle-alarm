@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shuffle_alarm/app.dart';
 import 'package:shuffle_alarm/data/database.dart';
 import 'package:shuffle_alarm/data/providers.dart';
+import 'package:shuffle_alarm/design/components/nav_bar.dart';
 import 'package:shuffle_alarm/features/alarms/clock.dart';
 import 'package:shuffle_alarm/features/ringing/morning_card.dart';
 
@@ -40,6 +41,15 @@ Future<TestClock> openAlarms(
   await tester.pumpAndSettle();
   return clock;
 }
+
+/// The tab called [label]: in the bar of a phone, or in the side panel of a
+/// wide screen.
+Finder findTab(String label) => find.descendant(
+  of: find.byWidgetPredicate(
+    (widget) => widget is WakemixNavBar || widget is WakemixSidePanel,
+  ),
+  matching: find.text(label),
+);
 
 /// For the tests of what comes before the Morning card: it is turned off, so
 /// Stop goes back to the page below the ring.

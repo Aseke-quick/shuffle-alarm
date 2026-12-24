@@ -6,10 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shuffle_alarm/core/escalation.dart';
 import 'package:shuffle_alarm/core/models/ring_session.dart';
 import 'package:shuffle_alarm/core/morning.dart';
-import 'package:shuffle_alarm/design/components/glass_card.dart';
 import 'package:shuffle_alarm/design/components/layout.dart';
 import 'package:shuffle_alarm/design/components/mix_bars.dart';
 import 'package:shuffle_alarm/design/components/mix_track_row.dart';
+import 'package:shuffle_alarm/design/components/panel.dart';
 import 'package:shuffle_alarm/design/components/time_text.dart';
 import 'package:shuffle_alarm/design/components/wide_button.dart';
 import 'package:shuffle_alarm/design/theme.dart';
@@ -97,8 +97,6 @@ class _MorningCardScreenState extends ConsumerState<MorningCardScreen> {
     final session = _shown = ref.watch(morningCardProvider) ?? _shown;
     final morning = session == null ? null : Morning.of(session);
     return PageScaffold(
-      // A morning page: the warm end of the color fields.
-      warmth: 0.85,
       appBar: ContentAppBar(title: Text(tr.morningCard)),
       body: session == null || morning == null
           ? const SizedBox.shrink()
@@ -183,7 +181,7 @@ class _Card extends ConsumerWidget {
   }
 }
 
-/// When the user woke, as a glass card: the time big, how long after the
+/// When the user woke, as a panel: the time big, how long after the
 /// alarm, the snoozes and sounds, and the sounds that played as bars.
 class _Header extends StatelessWidget {
   const _Header({
@@ -209,8 +207,7 @@ class _Header extends StatelessWidget {
         Layout.gutter,
         0,
       ),
-      child: GlassCard(
-        radius: Corners.hero,
+      child: Panel(
         padding: const EdgeInsets.all(Space.s24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

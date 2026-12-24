@@ -6,8 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shuffle_alarm/core/bedtime.dart';
 import 'package:shuffle_alarm/core/next_ring.dart';
 import 'package:shuffle_alarm/data/providers.dart';
-import 'package:shuffle_alarm/design/components/glass_card.dart';
 import 'package:shuffle_alarm/design/components/layout.dart';
+import 'package:shuffle_alarm/design/components/panel.dart';
 import 'package:shuffle_alarm/design/components/section_label.dart';
 import 'package:shuffle_alarm/design/components/setting_switch_row.dart';
 import 'package:shuffle_alarm/design/tokens.dart';
@@ -70,7 +70,7 @@ class _CreditsRow extends StatelessWidget {
         Layout.gutter,
         Space.s12,
       ),
-      child: GlassCard(
+      child: Panel(
         onTap: () => unawaited(context.push(CreditsScreen.path)),
         child: Row(
           children: [
@@ -83,7 +83,12 @@ class _CreditsRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(tr.credits, style: theme.textTheme.titleMedium),
-                  Text(tr.creditsDescription, style: theme.textTheme.bodySmall),
+                  Text(
+                    tr.creditsDescription,
+                    style: theme.textTheme.bodySmall!.copyWith(
+                      color: c.textMuted,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -115,7 +120,7 @@ class _PermissionsRow extends ConsumerWidget {
         Layout.gutter,
         Space.s12,
       ),
-      child: GlassCard(
+      child: Panel(
         onTap: () => unawaited(context.push(AlarmPermissionsScreen.path)),
         child: Row(
           children: [
@@ -238,7 +243,7 @@ class _LanguageRow extends ConsumerWidget {
         Layout.gutter,
         Space.s12,
       ),
-      child: GlassCard(
+      child: Panel(
         onTap: () => unawaited(_choose(context, ref, chosen)),
         child: Row(
           children: [
