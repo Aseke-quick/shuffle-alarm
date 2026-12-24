@@ -14,5 +14,12 @@ Skip Step, Needle Drop.
   presented as made by a human, so the credits say how the clips were made.
 - **Limit:** the output of ChatGPT's *voice conversations* is for
   non-commercial use only. These clips are not from a voice conversation.
-- **Open:** neither page names Sound, so its commercial use is not confirmed.
-  Get an answer from OpenAI before a store release.
+- **OpenAI's support chat, asked on 2026-12-24** (its AI assistant, not a
+  person; the project owner has the screenshots): audio made with Sound is
+  Output, so the same ownership terms apply; it may be used commercially, also
+  inside a paid mobile app, subject to the Terms and policies; the Terms do not
+  prohibit a public repo; no attribution is required by default, but the law or
+  a store may ask to say that it is AI-made.
+- **Left:** neither terms page names Sound, and no person at OpenAI confirmed
+  this. Before a store release, read the terms again and check what the stores
+  ask about AI-made content.
